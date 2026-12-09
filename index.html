@@ -774,6 +774,20 @@ select:focus{outline:none;border-color:var(--acc)}
 
 .mqc{color:var(--ink);opacity:.75}.mqc b{color:var(--ink)}
 
+/* animation « immersive » (☆☆☆ de TCG Pocket) */
+.imm{position:fixed;inset:0;z-index:400;background:#05070f;overflow:hidden;animation:immIn .35s ease-out;cursor:pointer}
+.imm.out{opacity:0;transition:opacity .5s}
+.imm-in{position:absolute;left:50%;top:50%;width:min(88vw,60vh);aspect-ratio:600/825;background-size:cover;background-position:center;border-radius:3%;transform-origin:50% 30%;transform:translate(-50%,-50%) scale(1);animation:immZ 3.5s cubic-bezier(.35,.05,.2,1) forwards;filter:saturate(1.15) contrast(1.05)}
+@keyframes immIn{from{opacity:0}}
+@keyframes immZ{0%{transform:translate(-50%,-50%) scale(3.6) translate(3%,6%) rotate(-2deg)}45%{transform:translate(-50%,-50%) scale(2.6) translate(-3%,2%) rotate(1deg)}75%{transform:translate(-50%,-50%) scale(1.7) translate(0,0)}100%{transform:translate(-50%,-50%) scale(1)}}
+.imm-ray{position:absolute;inset:-20%;pointer-events:none;background:conic-gradient(from 0deg at 50% 40%,transparent 0 8%,rgba(255,240,200,.12) 10%,transparent 14% 30%,rgba(200,230,255,.1) 33%,transparent 37% 58%,rgba(255,240,200,.1) 61%,transparent 65% 82%,rgba(200,230,255,.12) 85%,transparent 89%);mix-blend-mode:screen;animation:immR 3.5s linear forwards}
+@keyframes immR{from{transform:rotate(0);opacity:1}to{transform:rotate(40deg);opacity:0}}
+.imm-vg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.65));animation:immV 3.5s forwards}
+@keyframes immV{0%,60%{opacity:1}100%{opacity:.2}}
+.imm-t{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#fff;font-weight:900;font-size:1.4rem;letter-spacing:.02em;text-shadow:0 2px 14px rgba(0,0,0,.8);opacity:0;animation:immT 3.5s forwards}
+@keyframes immT{0%,15%{opacity:0;transform:translateY(10px)}30%,80%{opacity:1;transform:none}100%{opacity:0}}
+.imm-s{position:absolute;left:0;right:0;bottom:5%;text-align:center;color:rgba(255,255,255,.55);font-size:.8rem;font-weight:700}
+
 /* ===== Duel de cartes ===== */
 /* Accueil */
 .dmd{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin:14px 0 10px}
@@ -1368,11 +1382,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796859925",K="pj-upd",busy=0;
+(function(){var V="1796860362",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796859925";
+window.__BV=V;window.__BV="1796860362";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2271,7 +2285,7 @@ function novelty(meta,pools){const N=240,cnt=Array(12).fill(0);
    autant d’éclairs par booster qu’avec la collection internationale (même barème : ≈ 0,3 ⚡ par booster en moyenne) */
 const PCH={2:"◆◆◆",3:"✧",4:"◆◆◆◆",5:"☆",6:"☆☆",7:"☆☆☆"};
 function pChal(meta,pools){let cand=[];[4,5,6,7].forEach(m=>{if(cand.length>=3)return;const p=chance(meta,m,pools);if(p>.0005&&p<.9&&!cand.some(c=>Math.abs(c.p-p)<1e-6))cand.push({m,p})});
-  return cand.sort((a,b)=>b.p-a.p).map((c,i)=>{const[ic,n]=CHN[i];return{k:"r",p:c.p,d:c.m>=7?"Une carte ☆☆☆ ou ♛":`Une carte ${PCH[c.m]} ou mieux`,test:l=>bestR(l)>=c.m,ic,n,i:i+1,en:RW(c.p)}})}
+  return cand.sort((a,b)=>b.p-a.p).map((c,i)=>{const[ic,n]=CHN[i];return{k:"r",p:c.p,d:c.m>=7?"Une carte ☆☆☆ ou ♛":`Une carte ${PCH[c.m]} ou mieux`,test:l=>bestR(l)>=c.m,ic,n,i:i+1,en:[1,3,10][i]}})}
 function chalFor(meta,pools){if(meta.pk&&spec(meta).kind==="pocket")return pChal(meta,pools);
   let cand=[];[3,4,5,6,7].forEach(m=>{const p=chance(meta,m,pools);if(p>.0005&&p<.9&&!cand.some(c=>Math.abs(c.p-p)<1e-6))cand.push({m,p})});
   if(cand.length>3){const a=cand[0],z=cand[cand.length-1],tg=Math.sqrt(a.p*z.p),mid=cand.slice(1,-1).reduce((x,y)=>Math.abs(Math.log(y.p/tg))<Math.abs(Math.log(x.p/tg))?y:x);cand=[a,mid,z]}
@@ -2546,6 +2560,10 @@ function settleTrain(meta,list,chal){save.tr=(save.tr||0)+1;
 
 /* Révélation : toutes les cartes sont déjà posées face visible, un appui (ou Espace / Entrée / →) montre la suivante.
    Maintenir et glisser sur une carte la fait bouger sans changer de carte. */
+/* Cartes « immersives » de TCG Pocket (☆☆☆) : imitation de leur animation — on plonge dans l'illustration puis on recule jusqu'à la carte */
+function immersive(p,sc){if(!sc||REDUCED)return;const u=cardImg(p.c);if(!u)return;const o=document.createElement("div");o.className="imm";
+  o.innerHTML=`<div class="imm-in" style="background-image:url('${u.replace(/'/g,"%27")}')"></div><div class="imm-ray"></div><div class="imm-vg"></div><p class="imm-t">${esc(nm(p.c))}</p><p class="imm-s">Touche pour passer</p>`;
+  sc.appendChild(o);snd("top");hap("x");let done=0;const end=()=>{if(done)return;done=1;o.classList.add("out");setTimeout(()=>o.remove(),550)};o.onclick=e=>{e.stopPropagation();end()};setTimeout(end,3600)}
 function reveal(S,meta,list,R){
   const sm=$("#sm"),sc=scene,n=list.length,fresh=R.fresh,chal=R.chal,mq=R.mq;let i=0,timer=0,flipped=true,busy=false,act=null;
   /* ouverture ×10 : à la fin d'un booster on enchaîne sur le suivant ; « Tout passer » va au résumé des 10 */
@@ -2558,7 +2576,7 @@ function reveal(S,meta,list,R){
   const dk=$("#dk"),cws=[...dk.children],dots=[...sm.querySelectorAll(".dots i")];
   const mount=k=>{if(k<0||k>=n)return;const w=cws[k];if(!w||w.firstElementChild)return;const p=list[k];w.innerHTML=cardHTML(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,big:1,tilt:1,on:1,attr:'tabindex="-1"'})};
   const tip=k=>k===n-1?"Touche pour voir ton résultat":save.packs<4&&k===0?"Touche pour continuer":"";
-  const describe=k=>{const p=list[k],cw=cws[k];
+  const describe=k=>{const p=list[k],cw=cws[k];if(p.c.pk&&p.c.ri===7&&!cw.dataset.im){cw.dataset.im=1;immersive(p,scene)}
     $("#h").innerHTML=`<span class="cn">${esc(nm(p.c))}</span><span class="rw1"><span class="pill a${Math.floor(p.rank)}">${labOf(p)}${p.rev?" · Reverse":p.fx?" · Holo":""}</span>${R.train?"":fresh[k]?`<span class="new">Nouveau</span>`:`<span class="dbl">Doublon</span>`}</span>`;
     const tp=$("#tp"),tt=tip(k);tp.textContent=tt;tp.classList.toggle("show",!!tt);glow(p.rank);
     if(p.rank>=5){const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),800);0}
