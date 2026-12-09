@@ -692,6 +692,11 @@ select:focus{outline:none;border-color:var(--acc)}
 .zoom .zvs button.on{background:linear-gradient(135deg,#ffe9a8,#ff9de2 55%,#8fd8ff);color:#1d1433}
 .zoom .zvs small{opacity:.7;font-weight:700}
 
+/* réglage du volume de la musique */
+.mvr{padding:0 2px 10px}
+.mvr input[type=range]{width:100%;accent-color:var(--acc,#5b7bff);height:28px}
+.mvr input:disabled{opacity:.4}
+
 /* ===== Duel de cartes ===== */
 /* Accueil */
 .dmd{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin:14px 0 10px}
@@ -1562,12 +1567,21 @@ const I_ON='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 
 let THD=false;try{THD=localStorage.getItem("pkth")==="d"}catch(e){}
 const thApply=()=>{const t=document.getElementById("thl");if(t)t.media=THD?"not all":"all";document.documentElement.dataset.th=THD?"d":"l";const q=n=>document.querySelector('meta[name="'+n+'"]'),w=(n,v)=>{const m=q(n);if(m)m.content=v};w("color-scheme",THD?"dark":"light");w("theme-color",THD?"#070b1c":"#f3f5fa");w("apple-mobile-web-app-status-bar-style",THD?"black":"default")};
 const setTh=d=>{THD=!!d;try{localStorage.setItem("pkth",THD?"d":"l")}catch(e){}thApply()};thApply();
-const setMute=()=>{$("#mu").innerHTML=mute?I_OFF:I_ON};setMute();$("#mu").onclick=()=>{mute=!mute;setMute();try{localStorage.setItem("pkmute",mute?"1":"0")}catch(e){}};
+const setMute=()=>{$("#mu").innerHTML=mute?I_OFF:I_ON};setMute();$("#mu").onclick=()=>{mute=!mute;setMute();try{localStorage.setItem("pkmute",mute?"1":"0")}catch(e){}if(mute)mApply();else music()};
 /* ---------- Sons : tout est synthétisé (bruit filtré + notes douces), volume volontairement bas ---------- */
 let NB=null,MG=null;
-function snd(t){if(mute)return;try{
-  if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.8;const cp=AC.createDynamicsCompressor();cp.threshold.value=-22;cp.knee.value=18;cp.ratio.value=5;MG.connect(cp);cp.connect(AC.destination)}
-  if(AC.state==="suspended")AC.resume();
+function acInit(){if(AC)return AC;AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.8;const cp=AC.createDynamicsCompressor();cp.threshold.value=-22;cp.knee.value=18;cp.ratio.value=5;MG.connect(cp);cp.connect(AC.destination);return AC}
+/* ---------- Retours tactiles et petits sons d'interface (réglables) ---------- */
+let UIS=true,HAP=true;try{UIS=localStorage.getItem("pkuis")!=="0";HAP=localStorage.getItem("pkhap")!=="0"}catch(e){}
+let HSW=null;
+/* vibration : API standard (Android) ; sur iPhone (iOS 18+), on passe par un interrupteur natif caché qui déclenche le retour haptique du système */
+function hap(k){if(!HAP)return;try{const pat={l:8,m:16,h:[18,60,26],x:[22,50,22,50,40]}[k]||8;
+  if(navigator.vibrate){navigator.vibrate(pat);return}
+  if(!HSW){const l=document.createElement("label"),i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");l.appendChild(i);l.style.cssText="position:fixed;left:-99px;top:-99px;width:1px;height:1px;opacity:0;pointer-events:none";l.setAttribute("aria-hidden","true");document.body.appendChild(l);HSW=l}
+  const n=Array.isArray(pat)?Math.ceil(pat.length/2):1;for(let j=0;j<n;j++)setTimeout(()=>HSW.click(),j*90)}catch(e){}}
+const HK={tear:"m",flip:"l",hit:"m",ur:"h",top:"x",coin:"l",ui:"l"};
+function snd(t){if(HK[t]&&(t!=="ui"||UIS||HAP))hap(HK[t]);if(t==="ui"&&!UIS)return;if(mute)return;try{
+  acInit();if(AC.state==="suspended")AC.resume();
   const n=AC.currentTime;
   if(!NB){const L=AC.sampleRate*2|0;NB=AC.createBuffer(1,L,AC.sampleRate);const d=NB.getChannelData(0);let y=0;for(let i=0;i<L;i++){y=y*.3+(Math.random()*2-1)*.7;d[i]=y}}
   /* une note : attaque courte puis extinction douce */
@@ -1584,9 +1598,49 @@ function snd(t){if(mute)return;try{
   else if(t==="flip"){/* « fiou » : un glissement d'air rapide, de grave à aigu, comme une carte qui passe */
     nz(0,.3,600,3800,.9,.5,.05);nz(.01,.2,2400,7500,1.3,.1,.04)}
   else if(t==="hit")[523,659,784,1047].forEach((f,i)=>{tn(f,i*.085,.5,"sine",.08,.012);tn(f*2,i*.085,.3,"sine",.02,.012)});
+  else if(t==="ur"){/* ultra rare : éclat magique, montée scintillante puis accord cristallin */
+    mDuck(2.2);nz(0,.9,900,9000,.7,.16,.25,"bandpass");
+    [784,988,1175,1568,1976,2349,3136].forEach((f,i)=>{tn(f,.05+i*.045,.35,"triangle",.03,.006)});
+    [523.25,659.25,783.99,987.77,1318.5].forEach(f=>{tn(f,.42,2.2,"sine",.055,.02);tn(f*2.01,.42,1.4,"sine",.012,.02)});
+    [2637,3136,3951,4699].forEach((f,i)=>tn(f,.55+i*.13+Math.random()*.04,.5,"sine",.018,.004))}
   else if(t==="top")[523,659,784,1047,1319,1568,2093].forEach((f,i)=>{tn(f,i*.075,.9,"sine",.075,.014);tn(f*2,i*.075,.5,"sine",.016,.014)});
+  else if(t==="ui"){/* clic d'interface : petit « tic » doux et très court */
+    tn(1320,0,.06,"sine",.035,.003);tn(2640,0,.03,"sine",.008,.002)}
   else if(t==="tick")nz(0,.04,3000,5000,2,.25,.004);
   else if(t==="coin")[988,1319].forEach((f,i)=>tn(f,i*.07,.18,"sine",.08,.008))}catch(e){}}
+
+/* sons/vibrations des boutons : seulement les vrais boutons d'interface (pas les cartes ni le booster, qui ont leurs propres sons) */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button,.btn,[role=tab],select,.sw");if(!b||b.disabled)return;
+  if(b.closest(".card,.th,.pk,.pkw,.stg,.zvs")&&!b.matches(".btn"))return;if(b.id==="mu")return;snd("ui")},true);
+
+/* ---------- Musique de fond : petite mélodie originale façon « jeu vidéo », synthétisée en direct (aucun fichier) ---------- */
+let MV=.35,MON=true;try{const v=localStorage.getItem("pkmv");if(v!=null)MV=Math.max(0,Math.min(1,+v));MON=localStorage.getItem("pkmon")!=="0"}catch(e){}
+let MU=null,MT=null,mStep=0,mNext=0,mDuckT=0;
+const mf=m=>440*Math.pow(2,(m-69)/12);
+/* 8 mesures (croches) : mélodie, accords (fondamentale + notes de l'arpège) */
+const MEL=[[76,79,81,79,76,0,74,72],[69,72,76,74,72,0,69,0],[77,76,74,72,74,0,77,0],[79,0,0,81,79,77,74,0],[79,76,84,0,83,81,79,0],[76,79,83,81,79,0,76,0],[81,79,77,81,84,0,81,0],[83,0,86,0,83,0,74,0]];
+const CHD=[[48,[60,64,67]],[45,[57,60,64]],[41,[57,60,65]],[43,[59,62,67]],[48,[60,64,67]],[40,[59,64,67]],[41,[57,60,65]],[43,[59,62,65]]];
+const mVol=()=>mute||!MON?0:MV*.55;
+function mApply(){if(!MU)return;const n=AC.currentTime;MU.gain.cancelScheduledValues(n);MU.gain.setTargetAtTime(mVol()*(n<mDuckT?.25:1),n,.15)}
+function mDuck(d){if(!MU)return;const n=AC.currentTime;mDuckT=n+d;MU.gain.cancelScheduledValues(n);MU.gain.setTargetAtTime(mVol()*.25,n,.05);MU.gain.setTargetAtTime(mVol(),n+d,.6)}
+function mNote(f,t,d,ty,v,cut){const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;let out=g;
+  if(cut){const fl=AC.createBiquadFilter();fl.type="lowpass";fl.frequency.value=cut;g.connect(fl);out=fl}
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);out.connect(MU);o.start(t);o.stop(t+d+.05)}
+function mTick(){if(!AC||!MU)return;const E8=60/96/2;
+  while(mNext<AC.currentTime+.35){const t=mNext,bar=(mStep>>3)%8,b=mStep&7,[root,ch]=CHD[bar],m=MEL[bar][b];
+    if(m){const nx=MEL[bar][b+1]===0?2:1;mNote(mf(m),t,E8*nx*.95,"square",.045,2200);mNote(mf(m)*2,t,E8*.6,"sine",.012)}
+    if(b===0||b===4)mNote(mf(root),t,E8*3.6,"triangle",.16);if(b===6)mNote(mf(root+12),t,E8*1.6,"triangle",.09);
+    mNote(mf(ch[b%3]+(b>3?12:0)),t,E8*1.4,"sine",.035);
+    if(b&1){const r=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();if(NB){r.buffer=NB;fl.type="highpass";fl.frequency.value=7000;g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(.0005,t+.05);r.connect(fl);fl.connect(g);g.connect(MU);r.start(t,Math.random());r.stop(t+.07)}}
+    mStep=(mStep+1)%64;mNext+=E8}}
+function music(){if(mute||!MON||MV<=0){if(MU)mApply();return}try{acInit();if(AC.state==="suspended")AC.resume();
+  if(!NB){const L=AC.sampleRate*2|0;NB=AC.createBuffer(1,L,AC.sampleRate);const d=NB.getChannelData(0);let y=0;for(let i=0;i<L;i++){y=y*.3+(Math.random()*2-1)*.7;d[i]=y}}
+  if(!MU){MU=AC.createGain();MU.gain.value=0;MU.connect(MG);mNext=AC.currentTime+.1;mStep=0}
+  mApply();if(!MT)MT=setInterval(mTick,60)}catch(e){}}
+const setMusic=(on,v)=>{if(on!=null)MON=on;if(v!=null)MV=v;if(MON&&MV<=0&&v==null)MV=.35;try{localStorage.setItem("pkmon",MON?"1":"0");localStorage.setItem("pkmv",String(MV))}catch(e){}if(MON&&MV>0&&!mute)music();else mApply()};
+/* le navigateur n'autorise le son qu'après un premier geste : on lance la musique à la première touche */
+["pointerdown","keydown","touchend"].forEach(ev=>document.addEventListener(ev,()=>{if(!MT||(AC&&AC.state!=="running"))music()},{passive:true}));
+document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidden)AC.suspend&&AC.suspend();else if(!mute)AC.resume&&AC.resume()});
 
 /* ---------- Textures générées (aucune image externe) ---------- */
 const svgURL=s=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`;
@@ -2361,14 +2415,14 @@ function reveal(S,meta,list,R){
   const describe=k=>{const p=list[k],cw=cws[k];
     $("#h").innerHTML=`<span class="cn">${esc(nm(p.c))}</span><span class="rw1"><span class="pill a${Math.floor(p.rank)}">${labOf(p)}${p.rev?" · Reverse":p.fx?" · Holo":""}</span>${R.train?"":fresh[k]?`<span class="new">Nouveau</span>`:`<span class="dbl">Doublon</span>`}</span>`;
     const tp=$("#tp"),tt=tip(k);tp.textContent=tt;tp.classList.toggle("show",!!tt);glow(p.rank);
-    if(p.rank>=5){const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),800);navigator.vibrate&&navigator.vibrate(p.rank>=6?[80,40,160]:60)}
+    if(p.rank>=5){const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),800);0}
     if(p.rank>=4){const a=document.createElement("i");a.className="aura";cw.appendChild(a);cw.classList.add("a"+Math.floor(p.rank))}
     if(p.rank>=5){const r=document.createElement("i");r.className="rays";cw.appendChild(r);for(let x=0;x<28;x++){const s=document.createElement("i");s.className="pt";const a=Math.random()*6.28,d=110+Math.random()*170;s.style.cssText=`--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-delay:${Math.random()*.35}s`;cw.appendChild(s)}}
     if(chal&&k===n-1){$("#h").insertAdjacentHTML("beforeend",chal.ok?`<span class="cres ok">✓ Défi réussi · +${chal.en} ${R.train?"pts":"⚡"}${chal.streak>1?` · série ${chal.streak}`:""}</span>`:`<span class="cres ko">Défi manqué${chal.lost?` · série de ${chal.lost} perdue`:""}</span>`);
       if(chal.ok){const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),800);snd("top")}}};
-  const go=()=>{if(flipped)return;clearTimeout(timer);flipped=true;const cd=cws[i].querySelector(".card"),p=list[i];cd.classList.remove("tense");cd.classList.add("on");setTimeout(()=>cd.classList.add("fl"),760);if(!(chal&&chal.ok))snd(p.rank>=6?"top":p.rank>=4?"hit":"flip");describe(i)};
+  const go=()=>{if(flipped)return;clearTimeout(timer);flipped=true;const cd=cws[i].querySelector(".card"),p=list[i];cd.classList.remove("tense");cd.classList.add("on");setTimeout(()=>cd.classList.add("fl"),760);if(!(chal&&chal.ok))snd(p.rank>=6?"top":p.rank===5?"ur":p.rank>=4?"hit":"flip");describe(i)};
   const enter=k=>{const p=list[k];i=k;mount(k);mount(k+1);if(k>=2){const o=cws[k-2];setTimeout(()=>{if(o&&!o.classList.contains("cur"))o.innerHTML=""},400)}cws[k].classList.add("cur");$("#ss").textContent=`${k+1} / ${n}`;dots.forEach((d,x)=>d.className=x<k?"d":x===k?"c":"");dk.classList.toggle("s",k<n-1);glow(0);
-    flipped=true;if(!(chal&&chal.ok&&k===n-1)&&(k||p.rank>=4))snd(p.rank>=6?"top":p.rank>=4?"hit":"flip");describe(k)};
+    flipped=true;if(!(chal&&chal.ok&&k===n-1)&&(k||p.rank>=4))snd(p.rank>=6?"top":p.rank===5?"ur":p.rank>=4?"hit":"flip");describe(k)};
   const next=()=>{if(busy)return;const old=cws[i];old.classList.remove("cur");old.classList.add("gone");glow(0);
     if(i>=n-1){busy=true;act=null;setTimeout(()=>{if(scene===sc)recap(S,meta,list,R)},170);return}
     enter(i+1)};
@@ -2520,7 +2574,11 @@ function settings(){
   const o=document.createElement("div");o.className="modal";const n=sets.filter(s=>art(s.id)).length,nEn=sets.filter(s=>s.en).length;
   o.innerHTML=`<div class="panel" role="dialog" aria-label="Réglages"><h3>Réglages</h3>
   <div class="tgl"><div><h4>Apparence</h4></div><div class="seg2" role="group" aria-label="Apparence"><button type="button" id="thl1" class="${THD?"":"on"}" aria-pressed="${!THD}">Clair</button><button type="button" id="thd1" class="${THD?"on":""}" aria-pressed="${THD}">Sombre</button></div></div>
-  <div class="tgl"><div><h4>Son</h4></div><button class="sw${mute?"":" on"}" id="tsnd" role="switch" aria-checked="${!mute}" aria-label="Son"></button></div>
+  <div class="tgl"><div><h4>Son</h4><p>Coupe tout : effets et musique.</p></div><button class="sw${mute?"":" on"}" id="tsnd" role="switch" aria-checked="${!mute}" aria-label="Son"></button></div>
+  <div class="tgl"><div><h4>Musique de fond</h4><p class="mvl">${MON&&MV>0?`Volume ${Math.round(MV*100)} %`:"Éteinte"}</p></div><button class="sw${MON?" on":""}" id="tmus" role="switch" aria-checked="${MON}" aria-label="Musique de fond"></button></div>
+  <div class="mvr"><input type="range" id="mvol" min="0" max="100" step="5" value="${Math.round(MV*100)}" aria-label="Volume de la musique"${MON?"":" disabled"}></div>
+  <div class="tgl"><div><h4>Sons des boutons</h4><p>Petit clic discret sur les boutons.</p></div><button class="sw${UIS?" on":""}" id="tuis" role="switch" aria-checked="${UIS}" aria-label="Sons des boutons"></button></div>
+  <div class="tgl"><div><h4>Vibrations</h4><p>Légères : ouverture du booster, cartes, grosses cartes. Sur iPhone, iOS 18 ou plus récent.</p></div><button class="sw${HAP?" on":""}" id="thap" role="switch" aria-checked="${HAP}" aria-label="Vibrations"></button></div>
   <div class="tgl"><div><h4>Mode libre</h4><p>Toutes les extensions ouvertes, énergie illimitée.</p></div><button class="sw${save.free?" on":""}" id="tfree" role="switch" aria-checked="${!!save.free}" aria-label="Mode libre"></button></div>
   <div class="tgl"><div><h4>Priorité aux cartes manquantes</h4><p>Les cartes que tu n’as pas ont 4 fois plus de chances de sortir. Les taux de rareté ne changent pas.</p></div><button class="sw${save.pri?" on":""}" id="tpri" role="switch" aria-checked="${!!save.pri}" aria-label="Priorité aux cartes manquantes"></button></div>
   <div class="tgl"><div><h4>Masquer les extensions en anglais</h4><p>${nEn} extensions n’ont pas leurs cartes en français dans TCGdex (mention EN).</p></div><button class="sw${save.hideEn?" on":""}" id="then" role="switch" aria-checked="${!!save.hideEn}" aria-label="Masquer les extensions en anglais"></button></div>
@@ -2534,7 +2592,7 @@ function settings(){
   <button class="btn pri" id="x">Fermer</button></div>`;
   const close=modal(o);o.onclick=e=>{if(e.target===o)close()};$("#x").onclick=close;
   const thBtn=d=>{setTh(d);$("#thl1").classList.toggle("on",!d);$("#thd1").classList.toggle("on",d);$("#thl1").setAttribute("aria-pressed",!d);$("#thd1").setAttribute("aria-pressed",d)};$("#thl1").onclick=()=>thBtn(false);$("#thd1").onclick=()=>thBtn(true);
-  $("#tsnd").onclick=()=>{$("#mu").click();close();settings()};$("#tfree").onclick=()=>{save.free=!save.free;persist();close();show()};$("#then").onclick=()=>{save.hideEn=!save.hideEn;persist();close();show()};$("#hw").onclick=()=>{close();info()};$("#tlite").onclick=()=>{save.lite=!save.lite;persist();close();settings()};$("#tpko").onclick=()=>{save.pko=save.pko===false;persist();close();settings()};$("#tpri").onclick=()=>{save.pri=!save.pri;persist();close();settings()};
+  $("#tsnd").onclick=()=>{$("#mu").click();close();settings()};$("#tuis").onclick=()=>{UIS=!UIS;try{localStorage.setItem("pkuis",UIS?"1":"0")}catch(e){}close();settings()};$("#thap").onclick=()=>{HAP=!HAP;try{localStorage.setItem("pkhap",HAP?"1":"0")}catch(e){}if(HAP)hap("m");close();settings()};const mvl=o.querySelector(".mvl");$("#tmus").onclick=()=>{setMusic(!MON);close();settings()};$("#mvol").oninput=e=>{const v=+e.target.value/100;setMusic(v>0,v);mvl.textContent=v>0?`Volume ${Math.round(v*100)} %`:"Éteinte";const sw=$("#tmus");sw.classList.toggle("on",MON);sw.setAttribute("aria-checked",MON)};$("#tfree").onclick=()=>{save.free=!save.free;persist();close();show()};$("#then").onclick=()=>{save.hideEn=!save.hideEn;persist();close();show()};$("#hw").onclick=()=>{close();info()};$("#tlite").onclick=()=>{save.lite=!save.lite;persist();close();settings()};$("#tpko").onclick=()=>{save.pko=save.pko===false;persist();close();settings()};$("#tpri").onclick=()=>{save.pri=!save.pri;persist();close();settings()};
   $("#bk").onclick=async()=>{const [f]=await pick();if(!f)return;try{localStorage.setItem("pkback",await fileToData(f,760));await loadBack();toast("Dos de carte importé");close();settings()}catch(e){toast("Image refusée ou espace de stockage plein")}};
   if($("#bkr"))$("#bkr").onclick=async()=>{try{localStorage.removeItem("pkback")}catch(e){}await loadBack();close();settings()};
   $("#bm").onclick=async()=>{const fs=await pick(true);if(fs.length){await importMany(fs);close();show()}};
@@ -2820,7 +2878,7 @@ function duelGo(pk){
     /* animation : ta carte arrive, l’adversaire dévoile la sienne, puis le vainqueur */
     const sm=$("#dsm"),so=$("#dso");so.innerHTML=`<span class="mc big bk" style="--tc:#5b6aa8"><span class="mq">?</span></span>`;
     sm.innerHTML=tile({c:mc,u:0},{cls:"big",pw:false});sm.classList.add("fly");msg(`${gold?`<b class="gdl">⭐ Manche en or</b><br>`:""}<b>${esc(mc.n)}</b> contre… la carte cachée de <b>${esc(G.name)}</b>`);
-    setTimeout(()=>{if(!live())return;drawOp();arena(r);const wn=r.w===0,pts=gold?2:1;G.sc[wn?0:1]+=pts;score();snd(wn?"coin":"tick");navigator.vibrate&&navigator.vibrate(wn?30:15);
+    setTimeout(()=>{if(!live())return;drawOp();arena(r);const wn=r.w===0,pts=gold?2:1;G.sc[wn?0:1]+=pts;score();snd(wn?"coin":"tick");hap(wn?"m":"l");
       if(wn&&r.ta)G.tw++;if(wn&&gold)G.gd++;if(G.sc[0]===0&&G.sc[1]>=2)G.trail=1;
       const bs=c=>Math.floor(DU.pw(c)),ln=(who,c,t,rr,tot,win)=>`<div class="dwr ${win?"w":"l"}"><span class="dwa">${who}</span><span class="dwb">${TLOGO(c.ty)} ${esc(c.n)}</span><span class="dwd">note ${bs(c)}${rr?` + ${DU.TRB} terrain`:""}${t?` + ${DU.TYB} type`:""} = <b>${tot}</b></span></div>`;
       const hpw=r.by==="hp"?`Égalité à ${r.da} : les PV départagent. ${esc(wn?mc.n:oc.n)} (${wn?mc.hp:oc.hp} PV) bat ${esc(wn?oc.n:mc.n)} (${wn?oc.hp:mc.hp} PV).`:`Égalité à ${r.da}${mc.hp&&mc.hp===oc.hp?` et mêmes PV (${mc.hp})`:""} : tirage au sort. ${wn?"Le sort est avec toi !":"Le sort sourit à "+esc(G.name)+"."}`;
