@@ -718,7 +718,7 @@ select:focus{outline:none;border-color:var(--acc)}
 .mqs .foot .fr .btn{font-size:.86rem;padding-left:8px;padding-right:8px;white-space:nowrap}
 /* roue de choix des boosters (3D) */
 .whw{position:relative;width:100%;max-width:1100px;margin:0 auto;overflow:hidden;padding:18px 0 0}
-.pbl.whl{position:relative;display:block!important;grid-template-columns:none;max-width:none;width:100%;padding:0;--ww:min(38vw,210px);height:calc(var(--ww)*440/240 + 64px);perspective:1100px;perspective-origin:50% 45%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}
+.pbl.whl{position:relative;display:block!important;grid-template-columns:none;max-width:none;width:100%;padding:0;--ww:min(56vw,260px);height:calc(var(--ww)*440/240 + 64px);perspective:1100px;perspective-origin:50% 45%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}
 .pbl.whl .pbt{position:absolute;left:50%;top:0;margin-left:calc(var(--ww)/-2);width:var(--ww);max-width:none;transform-style:preserve-3d;will-change:transform;padding:0;background:none!important;-webkit-tap-highlight-color:transparent}
 .pbl.whl .pbt:active{transform:none}
 .pbl.whl .pbt:hover .pbx{transform:none}
@@ -737,6 +737,13 @@ select:focus{outline:none;border-color:var(--acc)}
 @media (hover:none){.whb{display:none}}
 @media (min-width:760px){.pbl.whl{--ww:230px}.whb{width:48px;height:48px}.whw{max-width:min(1100px,96vw)}}
 @media (prefers-reduced-motion:reduce){.pbl.whl .pbt.on .pbx{animation:none}}
+
+/* iPhone : roue plus légère (pas de reflet au sol ni de fusion, qui saccadent sur Safari) */
+@media (hover:none){.pbl.whl .pbx{-webkit-box-reflect:none;box-shadow:0 18px 26px -14px rgba(0,0,0,.55)}.pbl.whl .pbx::after{mix-blend-mode:normal;background:linear-gradient(105deg,transparent 32%,rgba(255,255,255,.22) calc(46% + var(--ry,0)*.6%),transparent calc(58% + var(--ry,0)*.6%)),linear-gradient(90deg,rgba(0,0,0,.22),transparent 9%,transparent 91%,rgba(0,0,0,.22))}.pbl.whl{height:calc(var(--ww)*440/240 + 30px)}.whn{margin-top:4px}}
+/* extensions verrouillées : le gris est appliqué sur le logo lui-même (un filtre sur le conteneur fait disparaître ou dédoubler les logos sur Safari iPhone) */
+.tile.lock .lg{filter:none!important;opacity:1!important}
+.tile.lock .lg img{filter:grayscale(1)!important;opacity:.42}
+.tile.lock .lg b{opacity:.45}
 
 /* ===== Duel de cartes ===== */
 /* Accueil */
@@ -2381,20 +2388,20 @@ function wheel(L,open,sel){if(!L)return;const a=[...L.querySelectorAll(".pbt")];
   const nm=document.createElement("p");nm.className="whn";wrap.after(nm);
   const mk=(c,d)=>{const b=document.createElement("button");b.type="button";b.className="whb "+c;b.setAttribute("aria-label",d<0?"Booster précédent":"Booster suivant");b.innerHTML=d<0?"‹":"›";b.onclick=e=>{e.stopPropagation();to(Math.round(tg)+d)};wrap.appendChild(b)};mk("wp",-1);mk("wn",1);
   const N=a.length,g=x=>x<=1?x:1+(x-1)*.5;let pos=0,tg=0,raf=0,cen=-1,U=100,w=200,ready=false;
-  const geo=()=>{w=a[0].offsetWidth||200;const half=L.clientWidth/2,maxd=Math.max(1,Math.ceil((N-1)/2));U=Math.max(w*.3,Math.min(w*.95,(half-w*.36)/g(maxd)))};
-  const paint=()=>{a.forEach((b,k)=>{const d=k-pos,ad=Math.abs(d),x=Math.sign(d)*g(ad)*U,ry=Math.max(-58,Math.min(58,-d*40)),z=-Math.min(2.5,ad)*120,s=1-Math.min(2,ad)*.08;
-      b.style.transform=`translateX(${x.toFixed(1)}px) translateZ(${z.toFixed(1)}px) rotateY(${ry.toFixed(1)}deg) scale(${s.toFixed(3)})`;b.style.setProperty("--ry",ry.toFixed(1));b.style.opacity=String(Math.max(.4,1-ad*.22));b.style.zIndex=String(100-Math.round(ad*10))});
+  const geo=()=>{w=a[0].offsetWidth||200;const half=L.clientWidth/2,maxd=Math.max(1,Math.ceil((N-1)/2));U=Math.max(w*.3,Math.min(w*.95,(half-w*.3)/g(maxd)))};
+  const paint=()=>{a.forEach((b,k)=>{const d=k-pos,ad=Math.abs(d),x=Math.sign(d)*g(ad)*U,ry=Math.max(-58,Math.min(58,-d*40)),z=-Math.min(2.5,ad)*120,s=1-Math.min(2.5,ad)*.14;
+      b.style.transform=`translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${ry.toFixed(1)}deg) scale(${s.toFixed(3)})`;b.style.setProperty("--ry",ry.toFixed(1));b.style.opacity=String(Math.max(.4,1-ad*.22));b.style.zIndex=String(100-Math.round(ad*10))});
     const c=Math.max(0,Math.min(N-1,Math.round(pos)));if(c!==cen){cen=c;a.forEach((b,k)=>b.classList.toggle("on",k===c));const t=a[c].querySelector("b");nm.textContent=t?t.textContent:"";if(ready)snd("tick")}
     wrap.classList.toggle("st",Math.round(tg)<=0);wrap.classList.toggle("en",Math.round(tg)>=N-1)};
-  const anim=()=>{raf=0;pos+=(tg-pos)*.18;if(Math.abs(tg-pos)<.001)pos=tg;paint();if(pos!==tg)raf=requestAnimationFrame(anim)};
+  let lt0=0;const anim=now=>{raf=0;const dt=Math.min(50,lt0?now-lt0:16.7);lt0=now;pos+=(tg-pos)*(1-Math.pow(1-.14,dt/16.7));if(Math.abs(tg-pos)<.002)pos=tg;paint();if(pos!==tg)raf=requestAnimationFrame(anim);else lt0=0};
   const kick=()=>{if(!raf)raf=requestAnimationFrame(anim)};
   const to=k=>{tg=Math.max(0,Math.min(N-1,k));kick()};
   /* glisser (doigt ou souris) : la roue suit le geste, puis se cale sur le booster le plus proche */
   let px=null,p0=0,mv=0,lx=0,lt=0,vel=0;
   L.addEventListener("pointerdown",e=>{px=e.clientX;p0=tg=pos;mv=0;lx=e.clientX;lt=performance.now();vel=0;try{L.setPointerCapture(e.pointerId)}catch(_){}});
   L.addEventListener("pointermove",e=>{if(px==null)return;const dx=e.clientX-px;mv=Math.max(mv,Math.abs(dx));if(mv<6)return;const n=performance.now();vel=(e.clientX-lx)/Math.max(1,n-lt);lx=e.clientX;lt=n;
-    let p=p0-dx/U;if(p<0)p*=.35;if(p>N-1)p=N-1+(p-N+1)*.35;pos=tg=p;paint()});
-  const up=e=>{if(px==null)return;const moved=mv>=6;px=null;if(moved){L.dataset.dr="1";setTimeout(()=>L.dataset.dr="0",0);to(Math.round(pos-vel*6))}};
+    let p=p0-dx/(w*.8);if(p<0)p*=.35;if(p>N-1)p=N-1+(p-N+1)*.35;pos=tg=p;paint()});
+  const up=e=>{if(px==null)return;const moved=mv>=6;px=null;if(moved){L.dataset.dr="1";setTimeout(()=>L.dataset.dr="0",0);const r=Math.round(pos);to(Math.abs(vel)>.5&&Math.round(pos)===Math.round(p0)?r-Math.sign(vel):r)}};
   L.addEventListener("pointerup",up);L.addEventListener("pointercancel",up);
   a.forEach((b,k)=>b.onclick=e=>{if(L.dataset.dr==="1")return;if(k===cen&&Math.abs(pos-k)<.3){hap("m");open(b.dataset.b)}else to(k)});
   L.tabIndex=0;L.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();to(Math.round(tg)+1)}else if(e.key==="ArrowLeft"){e.preventDefault();to(Math.round(tg)-1)}else if(e.key==="Enter"){e.preventDefault();open(a[cen].dataset.b)}});
