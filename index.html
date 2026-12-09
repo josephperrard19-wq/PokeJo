@@ -772,6 +772,8 @@ select:focus{outline:none;border-color:var(--acc)}
 .pkw.go .x10l{animation:x10out .5s .1s ease-in forwards}
 @keyframes x10out{to{opacity:0;transform:translate3d(calc(var(--k)*10px),calc(var(--k)*30px),calc(var(--k)*-40px)) rotate(calc(var(--k)*2.2deg))}}
 
+.mqc{color:var(--ink);opacity:.75}.mqc b{color:var(--ink)}
+
 /* ===== Duel de cartes ===== */
 /* Accueil */
 .dmd{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin:14px 0 10px}
@@ -1366,11 +1368,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796859763",K="pj-upd",busy=0;
+(function(){var V="1796859925",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796859763";
+window.__BV=V;window.__BV="1796859925";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2266,10 +2268,10 @@ function novelty(meta,pools){const N=240,cnt=Array(12).fill(0);
   for(let i=0;i<N;i++){const l=roll(meta,pools),n=new Set(l.filter(p=>!save.own[p.c.id]).map(p=>p.c.id)).size;for(let k=0;k<=n&&k<12;k++)cnt[k]++}
   return cnt.map(c=>c/N)}
 /* Défis TCG Pocket : paliers adaptés aux 5 cartes (◆◆◆, ☆, ☆☆…) et récompense réglée pour gagner en moyenne
-   autant d’éclairs par booster qu’avec la collection internationale (≈ 0,4 à 0,5 ⚡ par booster selon le défi, 10 ⚡ au maximum) */
+   autant d’éclairs par booster qu’avec la collection internationale (même barème : ≈ 0,3 ⚡ par booster en moyenne) */
 const PCH={2:"◆◆◆",3:"✧",4:"◆◆◆◆",5:"☆",6:"☆☆",7:"☆☆☆"};
-function pChal(meta,pools){let cand=[];[2,5,6,4,7].forEach(m=>{if(cand.length>=3)return;const p=chance(meta,m,pools);if(p>.0005&&p<.9&&!cand.some(c=>Math.abs(c.p-p)<1e-6))cand.push({m,p})});
-  return cand.sort((a,b)=>b.p-a.p).map((c,i)=>{const[ic,n]=CHN[i];return{k:"r",p:c.p,d:c.m>=7?"Une carte ☆☆☆ ou ♛":`Une carte ${PCH[c.m]} ou mieux`,test:l=>bestR(l)>=c.m,ic,n,i:i+1,en:clamp(Math.round(.45/Math.max(c.p,.01)),1,10)}})}
+function pChal(meta,pools){let cand=[];[4,5,6,7].forEach(m=>{if(cand.length>=3)return;const p=chance(meta,m,pools);if(p>.0005&&p<.9&&!cand.some(c=>Math.abs(c.p-p)<1e-6))cand.push({m,p})});
+  return cand.sort((a,b)=>b.p-a.p).map((c,i)=>{const[ic,n]=CHN[i];return{k:"r",p:c.p,d:c.m>=7?"Une carte ☆☆☆ ou ♛":`Une carte ${PCH[c.m]} ou mieux`,test:l=>bestR(l)>=c.m,ic,n,i:i+1,en:RW(c.p)}})}
 function chalFor(meta,pools){if(meta.pk&&spec(meta).kind==="pocket")return pChal(meta,pools);
   let cand=[];[3,4,5,6,7].forEach(m=>{const p=chance(meta,m,pools);if(p>.0005&&p<.9&&!cand.some(c=>Math.abs(c.p-p)<1e-6))cand.push({m,p})});
   if(cand.length>3){const a=cand[0],z=cand[cand.length-1],tg=Math.sqrt(a.p*z.p),mid=cand.slice(1,-1).reduce((x,y)=>Math.abs(Math.log(y.p/tg))<Math.abs(Math.log(x.p/tg))?y:x);cand=[a,mid,z]}
