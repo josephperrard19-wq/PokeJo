@@ -2257,7 +2257,7 @@ setInterval(()=>{const a=regen(),e=$("#ec");if(e)e.innerHTML=enHTML();const q=$(
   if(typeof enbUpdate==="function")enbUpdate();if(enHook)enHook(a);if(a&&!document.hidden&&!scene)toast(`⚡ +${a} énergie`)},1000);
 
 /* ---------- Écrans ---------- */
-function show(){({pack:home,pocket:home,coll:()=>collection(),hof:trophies,btl:battleHome}[tab])();["pack","coll","hof","btl"].forEach((t,i)=>{const b=$("#n"+(i+1));if(b)b.classList.toggle("on",tab===t||(t==="pack"&&tab==="pocket"))});window.scrollTo(0,0)}
+function show(){({pack:home,pocket:home,coll:()=>collection(),hof:trophies,btl:battleHome}[tab])();["pack","coll","hof","btl"].forEach((t,i)=>{const b=$("#n"+(i+1));if(b)b.classList.toggle("on",tab===t||(t==="pack"&&tab==="pocket"))});const y=window._hy!=null&&window._ht===tab?window._hy:0;window._hy=null;window.scrollTo(0,y);if(y)requestAnimationFrame(()=>{window.scrollTo(0,y);setTimeout(()=>window.scrollTo(0,y),60)})}
 ["pack","coll","hof","btl"].forEach((t,i)=>{const b=$("#n"+(i+1));if(b)b.onclick=()=>{tab=t==="pack"&&save.bmode==="pocket"?"pocket":t;query="";filt="all";show()}});
 
 const I_LOCK='<svg class="ilk" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -2330,7 +2330,7 @@ $("#ec").onclick=info;
 
 /* ----- Scène plein écran : booster, révélation, récapitulatif ----- */
 function openScene(meta){
-  closeScene();scene=document.createElement("div");scene.className="scene op";scene.style.setProperty("--h",hue(meta.id));
+  if(!scene){window._hy=window.scrollY;window._ht=tab}closeScene();scene=document.createElement("div");scene.className="scene op";scene.style.setProperty("--h",hue(meta.id));
   scene.innerHTML=`<div class="sc-bg"></div><canvas class="sc-fx"></canvas><div class="sc-glow"></div><div class="sc-vig"></div><div class="sc-top"><button class="sc-btn" id="sb" aria-label="Retour aux extensions"><span aria-hidden="true">←</span><span class="lb"> Extensions</span></button><span class="sc-title">${esc(meta.fr)}</span><span class="sc-step" id="ss"></span><span class="sc-ec" id="sec"></span><button class="sc-btn sc-ic" id="smu" aria-label="Activer ou couper le son"></button></div><div class="sc-main" id="sm"></div>`;
   document.body.appendChild(scene);document.body.classList.add("noscroll");stat();$("#sb").onclick=()=>{closeScene();show()};scene.esc=()=>{closeScene();show()};
   const mb=$("#smu");mb.innerHTML=mute?I_OFF:I_ON;mb.onclick=()=>{$("#mu").click();mb.innerHTML=mute?I_OFF:I_ON};return scene}
