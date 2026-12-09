@@ -335,6 +335,8 @@ select option{background:#111938;color:var(--ink)}
 /* holo : l'éclat blanc suit la vraie zone brillante (carte holo classique = illustration seule ; reverse = tout sauf l'illustration) */
 [data-gm="c"]{--wt:10.5%;--wr:8%;--wb:48%;--wl:8%}
 [data-gm="m"]{--wt:11%;--wr:6.5%;--wb:49%;--wl:6.5%}
+[data-gm="e"]{--wt:0%;--wr:0%;--wb:0%;--wl:0%}
+[data-gm="e"][data-g] .gl,[data-gm="e"][data-g] .fo{clip-path:none}
 [data-hk="w"] .gl{clip-path:inset(var(--wt) var(--wr) var(--wb) var(--wl) round 1.2%)}
 [data-hk="r"] .gl{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--wl) var(--wt),var(--wl) calc(100% - var(--wb)),calc(100% - var(--wr)) calc(100% - var(--wb)),calc(100% - var(--wr)) var(--wt),var(--wl) var(--wt))}
 /* cartes manquantes : l'illustration reste visible, mais assombrie */
@@ -1695,7 +1697,7 @@ function tierFor(pools,t,rev){const i=LG.indexOf(t),has=k=>pools[LG[k]]&&pools[L
   const k=ord.find(has);return k==null?-1:k}
 function roll(meta,pools){
   const sp=spec(meta),out=[];
-  const take=(g,t,rev)=>{let c;for(let n=0;n<8;n++){c=pickC(g);if(!out.some(o=>o.c.id===c.id&&o.rev===!!rev))break}const tt=t||c.t;out.push({c,t:tt,rank:RANK[tt],rev:!!rev,fx:sp.kind==="anniv"&&RANK[tt]<3})};
+  const take=(g,t,rev)=>{if(rev){const h=g.filter(x=>!isBE(x));if(h.length)g=h}let c;for(let n=0;n<8;n++){c=pickC(g);if(!out.some(o=>o.c.id===c.id&&o.rev===!!rev))break}const tt=t||c.t;out.push({c,t:tt,rank:RANK[tt],rev:!!rev,fx:sp.kind==="anniv"&&RANK[tt]<3})};
   const add=(t,rev)=>{const k=tierFor(pools,t,rev);if(k>=0)take(pools[LG[k]],LG[k],rev)};
   const god=sp.kind==="pocket"&&sp.n>=5&&Math.random()<.0005&&["IR","SIR","HR"].some(t=>pools[t]&&pools[t].length);
   (god?sp.s.filter(l=>!l.some(x=>x[0]==="-")).map(()=>[["IR",80],["SIR",15],["HR",5]]):sp.s).forEach(sl=>{if(sp.kind==="pocket"){sl=sl.filter(x=>x[0]==="-"||pools[x[0]]&&pools[x[0]].length);if(!sl.length)return}const k=W(sl);if(k==="-")return;if(k==="rv")add(W(sp.r),1);else if(k[0]==="$"){const g=pools[k];if(g&&g.length)take(g,null,0);else add("RH")}else add(k)});
@@ -1924,7 +1926,9 @@ const pkCode=sid=>{if(sid==="30th")return"me5-5";if(sid==="g1")return"xy9-5";if(
   const c=(m[1]==="sv"&&m[4]?(m[4]==="b"?"zsv":"rsv"):m[1])+m[2]+(m[3]?"-"+m[3]:"");return PKS[c]?c:""};
 /* Cartes hors numérotation simple qui ont des images françaises et des couches chez Pokéos : 30ᵉ (« 01c »…, Mew RGB = 01m/02m/03m), Galerie de Galar (TG) et Galerie du Zénith Suprême (GG) */
 const PXN={"30th-R":"01m","30th-G":"02m","30th-B":"03m"},SUBL={"swsh9":3,"swsh12.5":3};
-const pkb=id=>{if(save.pko===false||!id)return null;const k=id.lastIndexOf("-"),sid=id.slice(0,k),c=pkCode(sid),l=id.slice(k+1);if(!c)return null;let n;
+/* Pokéos se trompe d’image pour quelques cartes (XY nᵒˢ 4 à 7 montrent des Énergies, EX Tempête de sable nᵒ 88 montre Okéoké) : on garde alors l’image TCGdex, sans couche de relief */
+const PKBAD=new Set(["xy1-4","xy1-5","xy1-6","xy1-7","ex2-88"]);
+const pkb=id=>{if(save.pko===false||!id||PKBAD.has(id))return null;const k=id.lastIndexOf("-"),sid=id.slice(0,k),c=pkCode(sid),l=id.slice(k+1);if(!c)return null;let n;
   if(/^\d+$/.test(l))n=l.padStart(3,"0");
   else if(sid==="sm115"){const m=/^SV(\d+)$/.exec(l);n=m?String(69+ +m[1]).padStart(3,"0"):""}
   else if(sid==="30th")n=PXN[id]||(/^\d+[cm]$/.test(l)?l.padStart(3,"0"):"");
@@ -1934,7 +1938,7 @@ const pko=(id,sm)=>{if(save.lite)return"";const p=pkb(id);return p?`${p.b}fr_${p
 const ALT={},FBX={"30th-B":"https://images.scrydex.com/pokemon/me55-B/large","30th-G":"https://images.scrydex.com/pokemon/me55-G/large","30th-R":"https://images.scrydex.com/pokemon/me55-R/large"};
 /* Extensions classiques (Set de Base → L’appel des Légendes) : Pokéos n'a que les scans anglais (600×825), numérotés sans zéro ; TCGdex reste en secours */
 const PKW={base1:1,base2:2,base3:3,base4:4,base5:5,gym1:6,gym2:7,neo1:8,neo2:9,neo3:10,neo4:11,lc:12,ecard1:13,ecard2:14,ecard3:15,ex1:16,ex2:17,ex3:18,ex4:19,ex5:20,ex6:21,ex7:22,ex8:23,ex9:24,ex10:25,ex11:26,ex12:27,ex13:28,ex14:29,ex15:30,ex16:31,dp1:32,dp2:33,dp3:34,dp4:35,dp5:36,dp6:37,dp7:38,pl1:39,pl2:40,pl3:41,pl4:42,hgss1:43,hgss2:44,hgss3:45,hgss4:46,col1:47};
-const pkw=(id,sm)=>{if(save.lite||save.pko===false||!id)return"";const k=id.lastIndexOf("-"),pp=PKP[id.slice(0,k)];if(pp)return`${P3}${pp}/src/${+id.slice(k+1)}_fr.png`;const p=PKW[id.slice(0,k)];if(!p)return"";let l=id.slice(k+1);l=/^\d+$/.test(l)?String(+l):/^(ONE|TWO|THREE|FOUR)$/.test(l)?l[0]+l.slice(1).toLowerCase():l.toLowerCase();return`${PKB}${p}/${sm?"thumbnails/":""}${l}.webp`};
+const pkw=(id,sm)=>{if(save.lite||save.pko===false||!id||PKBAD.has(id))return"";const k=id.lastIndexOf("-"),pp=PKP[id.slice(0,k)];if(pp)return`${P3}${pp}/src/${+id.slice(k+1)}_fr.png`;const p=PKW[id.slice(0,k)];if(!p)return"";let l=id.slice(k+1);l=/^\d+$/.test(l)?String(+l):/^(ONE|TWO|THREE|FOUR)$/.test(l)?l[0]+l.slice(1).toLowerCase():l.toLowerCase();return`${PKB}${p}/${sm?"thumbnails/":""}${l}.webp`};
 const cardImg=(c,q)=>ALT[c.id]||pko(c.id)||(!c.px&&pkw(c.id))||(c.image?`${c.image}/${q||(save.lite?MID:BIG)}`:save.lite?FBX[c.id]||"":c.px||FBX[c.id]||"");
 const nm=c=>c.fr||c.name;
 function imgErr(im){const s=im.getAttribute("src")||"";let nx=null;
@@ -1952,11 +1956,13 @@ const face=(c,q)=>{const u=cardImg(c,q);if(!u)return`<span class="noimg">${esc(n
   const fb=po?(c.image&&!FBX[c.id]?c.image+"/"+(q||(save.lite?MID:BIG)):c.px||FBX[c.id]||""):pko(c.id)||pkw(c.id)||c.px||FBX[c.id]||"";
   return`<img src="${u}"${po?` class="po"`:""}${fb&&fb!==u?` data-fb="${fb}"`:""} alt="${esc(nm(c))}" draggable="false" decoding="async" referrerpolicy="no-referrer" onerror="imgErr(this)">`};
 /* couches de relief Pokéos, chargées au premier survol : motif holo (wp / wp_ph) + gravure (etch), ajoutés en lumière autour du curseur */
-function lyr(w,cls,urls){const im=new Image();im.className=cls;im.alt="";im.draggable=false;im.decoding="async";im.referrerPolicy="no-referrer";let i=0;
-  const nx=()=>{if(i>=urls.length){im.remove();return}im.src=urls[i++]};im.onerror=nx;im.onload=()=>w.classList.add("ok");w.appendChild(im);nx()}
+const MKL=(()=>{try{return CSS.supports("mask-mode","luminance")}catch(e){return false}})();
+function lyr(w,cls,urls,cb){const im=new Image();im.className=cls;im.alt="";im.draggable=false;im.decoding="async";im.referrerPolicy="no-referrer";let i=0;
+  const nx=()=>{if(i>=urls.length){im.remove();return}im.src=urls[i++]};im.onerror=nx;im.onload=()=>{w.classList.add("ok");cb&&cb(im.src)};w.appendChild(im);nx()}
 function loadLayers(el){if(el.dataset.ly)return;const v=el.getAttribute("data-l");if(!v)return;el.dataset.ly=1;const f=el.querySelector(".front");if(!f)return;
   const [b,n]=v.split("|"),rv=el.hasAttribute("data-rv"),w=document.createElement("span");w.className="ly";const u=k=>["fr","en"].map(l=>`${b}${k}_${l}_${n}.png`);
-  lyr(w,"lw",rv?[...u("wp_ph"),...u("wp")]:[...u("wp"),...u("wp_ph")]);if(!rv)lyr(w,"le",u("etch"));f.insertBefore(w,f.querySelector(".gl"))}
+  /* reverse : le masque Pokéos (clair = zone brillante) sert aussi à découper le reflet, au pixel près, à la place de la fenêtre approximative */
+  lyr(w,"lw",rv?[...u("wp_ph"),...u("wp")]:[...u("wp"),...u("wp_ph")],rv&&MKL?src=>{if(src.indexOf("wp_ph_")<0)return;const g=f.querySelector(".gl");if(!g)return;const q=g.style;q.clipPath="none";q.webkitClipPath="none";q.maskImage=q.webkitMaskImage=`url("${src}")`;q.maskSize=q.webkitMaskSize="cover";q.maskPosition=q.webkitMaskPosition="center";q.maskRepeat=q.webkitMaskRepeat="no-repeat";q.maskMode="luminance"}:null);if(!rv)lyr(w,"le",u("etch"));f.insertBefore(w,f.querySelector(".gl"))}
 const preload=u=>{const im=new Image();im.src=u;(window._pre=window._pre||[]).push(im);return im.decode?im.decode().catch(()=>0):Promise.resolve()};
 /* logos : français, puis anglais, puis le nom en texte */
 function lgErr(im){const q=(im.dataset.q||"").split(" ").filter(Boolean);if(q.length){im.dataset.q=q.slice(1).join(" ");im.src=q[0];return}const m=byId[im.dataset.id];if(m&&im.src.indexOf("data:")!==0){im.src=genLogo(m);return}const b=document.createElement("b");b.className="ln";b.textContent=im.alt;im.replaceWith(b)}
@@ -1984,6 +1990,10 @@ ${L.map((x,i)=>`<text x='200' y='${Math.round(y0+i*fs*1.05)+fs*.35}' text-anchor
 const GS=[0,0,0,.5,.6,.7,.8,.9];
 const setOf=id=>byId[String(id).slice(0,String(id).lastIndexOf("-"))];
 const geo=id=>{const m=setOf(id);return m?m.g:"m"};
+/* Cartes Énergie : pas de fenêtre d'illustration, la brillance couvre toute la carte ; les Énergies de base ne sortent jamais en reverse (elles n'existent pas en reverse dans les boosters) */
+const isEn=c=>!!c&&(/\bEnergy$/i.test((c.name||"").trim())||/^Énergie\b/i.test(c.fr||""));
+const isBE=c=>!!c&&(/^(Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal|Fairy) Energy$/i.test(c.name||"")||/^Énergie (Plante|Feu|Eau|Électrique|Psy|Combat|Obscurité|Métal|Fée)$/i.test(c.fr||""));
+const gmOf=c=>isEn(c)?"e":geo(c.id);
 /* Motif du foil selon l'époque, comme sur les vraies cartes : starlight (Set de Base, Jungle, Fossile), cosmos (Set de Base 2 → HGSS), tinsel (Noir & Blanc), sheen (XY → Épée & Bouclier), glitter (Écarlate & Violet, Méga-Évolution) ; « rev » = reverse */
 const efOf=(id,rev)=>{const m=setOf(id);if(!m)return"";const e=m.era;if(e!=="wiz"&&e!=="ex"&&e!=="dp")return"";return rev?"rev":e==="wiz"&&/^base[123]$/.test(m.id)?"star":"cosmos"};
 const foI=ef=>ef?'<i class="fo"></i>':"";
@@ -2010,9 +2020,9 @@ function cardHTML(c,o){o=o||{};
     return `<button type="button" class="${cl}" aria-label="${esc(nm(c))}" ${o.attr||""}${o.tilt?' data-t="1"':o.hov?' data-h="1"':""} data-pp="${pi.kind||"n"}"><span class="tilt"><span class="flip"><span class="face back"></span><span class="face front">${face(c,o.q)}${ppLayer(c.id,pi)}</span></span></span></button>`}
   const cl=["card",o.on?"on fl":"",o.big?"big":"",`a${Math.floor(o.rank||0)}`,o.cls||""].filter(Boolean).join(" "),fx=!!o.fx&&!o.rev&&!o.miss&&o.rank<3&&!/^30th-/.test(c.id),hr=!o.rev&&!o.miss&&!fx&&hrId(c.id,o.rank),g=(o.rank>=3&&!o.rev)||(!!o.rev&&!o.miss)||fx||hr,hk=o.rev||fx?"r":o.rank===3||hr?"w":"";
   const pk=!save.lite&&(o.rev||fx||hr||o.rank>=3)?pkb(c.id):null,pr=!g&&!o.miss&&!save.lite&&Math.floor(o.rank||0)===2&&probeEra(c.id)&&pkHolo(c.id)===null&&!(save.hw&&save.hw[c.id]===0)?pkb(c.id):null;
-  const at=(o.tilt?' data-t="1"':o.hov?' data-h="1"':"")+(g?` data-g="1" data-hk="${hk}" data-gm="${geo(c.id)}" data-ef="${efOf(c.id,o.rev||fx)}" style="--gs:${o.rev||fx?.42:hr?.5:GS[Math.min(7,Math.floor(o.rank))]}"`:"")+(pr?` data-pk="${pr.b}|${pr.n}" data-cid="${esc(c.id)}"`:"")+(pk?` data-l="${pk.b}|${pk.n}"`:"")+(pk&&(o.rev||fx)?' data-rv="1"':"");
+  const at=(o.tilt?' data-t="1"':o.hov?' data-h="1"':"")+(g?` data-g="1" data-hk="${hk}" data-gm="${gmOf(c)}" data-ef="${efOf(c.id,o.rev||fx)}" style="--gs:${o.rev||fx?.42:hr?.5:GS[Math.min(7,Math.floor(o.rank))]}"`:"")+(pr?` data-pk="${pr.b}|${pr.n}" data-cid="${esc(c.id)}"`:"")+(pk?` data-l="${pk.b}|${pk.n}"`:"")+(pk&&(o.rev||fx)?' data-rv="1"':"");
   return `<button type="button" class="${cl}" aria-label="${esc(nm(c))}" ${o.attr||""}${at}><span class="tilt"><span class="flip"><span class="face back"></span><span class="face front">${face(c,o.q)}${g?'<i class="gl"></i>'+foI(efOf(c.id,o.rev||fx)):""}</span></span></span></button>`}
-const thumb=(e,extra)=>{const rk=e.miss?0:RANK[e.t]||0,hr=!e.miss&&hrId(e.id,rk),g=(rk>=3||hr)&&!isPkId(e.id),po=ALT[e.id]||(!e.px&&pkw(e.id,1))||((!e.image||FBX[e.id]||(e.t==="HR"&&/^me/.test(e.id)))&&pko(e.id,1))||(!e.image||FBX[e.id]?(save.lite?FBX[e.id]:e.px||FBX[e.id])||"":""),sec=po?(e.image&&!FBX[e.id]?e.image+"/"+SMALL:e.px||FBX[e.id]||""):pko(e.id,1)||pkw(e.id,1)||e.px||FBX[e.id]||"";return `<button type="button" class="th a${rk}${e.miss?" miss":""}" data-id="${esc(e.id)}" aria-label="${esc(e.fr)}${e.miss?" (manquante)":""}"${g?` data-g="1" data-gm="${geo(e.id)}" data-ef="${efOf(e.id,false)}"${rk===3||hr?' data-hk="w"':""} style="--gs:${hr?.5:GS[rk]}"`:""}><img loading="lazy" decoding="async" referrerpolicy="no-referrer" ${po?`class="po" `:""}${sec?`data-fb="${sec}" `:""}src="${po||`${e.image}/${SMALL}`}" alt="" onerror="imgErr(this)">${g?'<i class="gl"></i>'+foI(efOf(e.id,false)):""}${e.n>1?`<span class="x">×${e.n}</span>`:""}${e.miss?`<span class="no">${esc(e.no||"")}</span>`:""}${extra||""}</button>`};
+const thumb=(e,extra)=>{const rk=e.miss?0:RANK[e.t]||0,hr=!e.miss&&hrId(e.id,rk),g=(rk>=3||hr)&&!isPkId(e.id),po=ALT[e.id]||(!e.px&&pkw(e.id,1))||((!e.image||FBX[e.id]||(e.t==="HR"&&/^me/.test(e.id)))&&pko(e.id,1))||(!e.image||FBX[e.id]?(save.lite?FBX[e.id]:e.px||FBX[e.id])||"":""),sec=po?(e.image&&!FBX[e.id]?e.image+"/"+SMALL:e.px||FBX[e.id]||""):pko(e.id,1)||pkw(e.id,1)||e.px||FBX[e.id]||"";return `<button type="button" class="th a${rk}${e.miss?" miss":""}" data-id="${esc(e.id)}" aria-label="${esc(e.fr)}${e.miss?" (manquante)":""}"${g?` data-g="1" data-gm="${gmOf(e)}" data-ef="${efOf(e.id,false)}"${rk===3||hr?' data-hk="w"':""} style="--gs:${hr?.5:GS[rk]}"`:""}><img loading="lazy" decoding="async" referrerpolicy="no-referrer" ${po?`class="po" `:""}${sec?`data-fb="${sec}" `:""}src="${po||`${e.image}/${SMALL}`}" alt="" onerror="imgErr(this)">${g?'<i class="gl"></i>'+foI(efOf(e.id,false)):""}${e.n>1?`<span class="x">×${e.n}</span>`:""}${e.miss?`<span class="no">${esc(e.no||"")}</span>`:""}${extra||""}</button>`};
 
 /* ---------- Inclinaison douce du booster au survol (les cartes restent à plat) ---------- */
 const TS=new Map();let hov=null,tickId=0;
