@@ -753,6 +753,11 @@ select:focus{outline:none;border-color:var(--acc)}
 .whn{height:1.4em;contain:layout paint;overflow:hidden}
 .pbl.whl .pbt{contain:layout style}
 
+/* pile des 10 boosters (ouverture ×10) */
+.mqk{position:relative;width:min(230px,56vw,calc((100dvh - 300px)*.545));aspect-ratio:240/440;margin:10px auto 0}
+.mqk .pkw{position:absolute;inset:0;width:100%;transform:translate(calc(var(--i)*7px),calc(var(--i)*-5px)) scale(calc(1 - var(--i)*.018));transition:transform .25s;filter:brightness(calc(1 - var(--i)*.05))}
+.mqk .pkw .tz{display:none}
+
 /* ===== Duel de cartes ===== */
 /* Accueil */
 .dmd{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin:14px 0 10px}
@@ -1347,11 +1352,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796857769",K="pj-upd",busy=0;
+(function(){var V="1796858177",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796857769";
+window.__BV=V;window.__BV="1796858177";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2559,17 +2564,21 @@ async function runMulti(S,meta,pools,list0,pre0,sc){
   if(!save.free)for(let x=0;x<10;x++)spend();enFreeze=save.en;persist();stat(true);
   const lists=[list0];for(let x=1;x<10;x++)lists.push(roll(meta,pools));
   const Rs=lists.map(l=>settle(meta,l,null));
-  lists.slice(1,3).forEach(l=>l.forEach(p=>preload(cardImg(p.c))));
-  await Promise.all([sleep(620),Promise.race([pre0,sleep(3500)])]);if(scene!==sc)return;
+  lists.slice(1,3).forEach(l=>l.forEach(p=>preload(cardImg(p.c))));lists[0].forEach(p=>preload(cardImg(p.c)));
+  await sleep(420);if(scene!==sc)return;
+  /* les 10 boosters empilés se déchirent l'un après l'autre, comme dans le jeu */
+  const sm=$("#sm");sm.innerHTML=`<div class="stg mqt"><div class="mqc">10 boosters</div><div class="mqk">${Array.from({length:10},(_,i)=>pkHTML(meta,"pkm"+i)).join("")}</div><p class="tap show">Touche pour passer</p></div>`;
+  const pks=Array.from({length:10},(_,i)=>$("#pkm"+i));pks.forEach((pk,i)=>{const tp=tearPaths(hue(meta.id)+i*37);pk.style.setProperty("--ctop",tp.top);pk.style.setProperty("--cbody",tp.body);pk.style.setProperty("--h",hue(meta.id));pk.style.setProperty("--i",i);pk.style.zIndex=String(20-i)});
+  let skip=false;sm.onclick=()=>{skip=true};scene.esc=()=>{skip=true};
+  const tear=(pk,d)=>new Promise(r=>{const t0=performance.now(),st=t=>{if(!pk.isConnected)return r();const p=Math.min(1,(t-t0)/d);pk.style.setProperty("--p",p);if(p<1&&!skip)requestAnimationFrame(st);else{pk.classList.add("go");r()}};requestAnimationFrame(st)});
+  for(let i=0;i<10&&!skip;i++){if(scene!==sc)return;if(i%3===0)snd("tear");else hap("l");await tear(pks[i],i?170:300);if(!skip)await sleep(i?70:160)}
+  if(scene!==sc)return;sm.onclick=null;
+  await Promise.race([pre0,sleep(skip?600:1800)]);if(scene!==sc)return;
   const mq={k:0,n:10,lists,Rs,S,meta,sc};Rs.forEach(R=>R.mq=mq);reveal(S,meta,lists[0],Rs[0])}
-function mqNext(mq){if(scene!==mq.sc)return;if(mq.k>=mq.n-1)return mqEnd(mq);mq.k++;const k=mq.k,sm=$("#sm");
+function mqNext(mq){if(scene!==mq.sc)return;if(mq.k>=mq.n-1)return mqEnd(mq);mq.k++;const k=mq.k;
   (mq.lists[k+1]||[]).forEach(p=>preload(cardImg(p.c)));(mq.lists[k+2]||[]).forEach(p=>preload(cardImg(p.c)));
-  sm.onclick=null;glow(0);$("#ss").textContent="";
-  sm.innerHTML=`<div class="stg mqt"><div class="mqc">Booster <b>${k+1}</b> / ${mq.n}</div>${pkHTML(mq.meta,"pkm")}<p class="tap show">Touche pour passer</p></div>`;
-  const pk=$("#pkm"),tp=tearPaths(hue(mq.meta.id)+k*31);pk.style.setProperty("--ctop",tp.top);pk.style.setProperty("--cbody",tp.body);pk.style.setProperty("--h",hue(mq.meta.id));
-  let gone=false;const go=()=>{if(gone||scene!==mq.sc)return;gone=true;reveal(mq.S,mq.meta,mq.lists[k],mq.Rs[k])};
-  sm.onclick=go;scene.esc=()=>mqEnd(mq);
-  setTimeout(()=>{if(gone||!pk.isConnected)return;snd("tear");const t0=performance.now(),st=t=>{if(!pk.isConnected||gone)return;const p=Math.min(1,(t-t0)/380);pk.style.setProperty("--p",p);if(p<1)requestAnimationFrame(st);else{pk.classList.add("go");setTimeout(go,520)}};requestAnimationFrame(st)},420)}
+  /* enchaînement direct : les cartes du booster suivant arrivent à la suite */
+  reveal(mq.S,mq.meta,mq.lists[k],mq.Rs[k])}
 function mqEnd(mq){if(!scene||scene!==mq.sc)return;const sm=$("#sm");sm.onclick=null;if(window._rk){document.removeEventListener("keydown",window._rk);window._rk=null}
   glow(0);$("#ss").textContent="";enFreeze=null;mq.k=mq.n;
   const all=[];mq.lists.forEach((l,b)=>l.forEach((p,k)=>all.push({p,b,k,f:mq.Rs[b].fresh[k]})));
