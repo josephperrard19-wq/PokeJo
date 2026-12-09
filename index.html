@@ -699,7 +699,7 @@ select:focus{outline:none;border-color:var(--acc)}
 
 /* ouverture ×10 (TCG Pocket) */
 .pk2 .r .g10{margin-top:10px}
-.pk2 .r .g10 em{color:var(--gold,#d99a00);background:rgba(255,190,40,.14)}
+.pk2 .r .g10 em{color:#c98a00!important;background:rgba(255,190,40,.18)!important}
 .pk2 .r .g10:disabled{opacity:.45;cursor:not-allowed}
 .h10{margin:6px 0 0;font-size:.8rem}.h10:empty{display:none}
 .mqc{align-self:center;margin:0 auto 8px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-weight:800;font-size:.85rem;color:#cfd6f5;width:max-content}
@@ -757,6 +757,18 @@ select:focus{outline:none;border-color:var(--acc)}
 .mqk{position:relative;width:min(230px,56vw,calc((100dvh - 300px)*.545));aspect-ratio:240/440;margin:10px auto 0}
 .mqk .pkw{position:absolute;inset:0;width:100%;transform:translate(calc(var(--i)*7px),calc(var(--i)*-5px)) scale(calc(1 - var(--i)*.018));transition:transform .25s;filter:brightness(calc(1 - var(--i)*.05))}
 .mqk .pkw .tz{display:none}
+
+/* animation légère des cartes rares */
+.cw.rpop .card{animation:rpop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes rpop{0%{scale:1}35%{scale:1.045}100%{scale:1}}
+.cw .rshn{position:absolute;inset:0;z-index:8;pointer-events:none;border-radius:4.5%/3.2%;overflow:hidden;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,rgba(190,225,255,.35) 52%,transparent 65%) no-repeat;background-size:250% 100%;background-position:120% 0;mix-blend-mode:screen;animation:rshn 1.1s .15s ease-out forwards}
+@keyframes rshn{to{background-position:-60% 0}}
+.cw .rpt{box-shadow:0 0 10px 3px rgba(190,225,255,.75);width:7px;height:7px;background:radial-gradient(circle,#fff 0,#cfe6ff 40%,transparent 70%)}
+@media (prefers-reduced-motion:reduce){.cw.rpop .card,.cw .rshn{animation:none}.cw .rpt{display:none}}
+
+/* ×10 : le booster montre une petite pile derrière lui */
+.pkw.x10::before{content:"";position:absolute;inset:0;border-radius:6px;z-index:-1;background:hsl(var(--h) 40% 40% / .6);box-shadow:9px -7px 0 hsl(var(--h) 40% 40% / .45),18px -14px 0 hsl(var(--h) 40% 40% / .28);transition:opacity .25s}
+.pkw.x10.go::before{opacity:0}
 
 /* ===== Duel de cartes ===== */
 /* Accueil */
@@ -1352,11 +1364,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796858177",K="pj-upd",busy=0;
+(function(){var V="1796858622",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796858177";
+window.__BV=V;window.__BV="1796858622";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2425,8 +2437,8 @@ function wheel(L,open,sel){if(!L)return;const a=[...L.querySelectorAll(".pbt")];
   const to=k=>{tg=Math.max(0,Math.min(N-1,k));kick()};
   /* glisser (doigt ou souris) : la roue suit le geste, puis se cale sur le booster le plus proche */
   let px=null,p0=0,mv=0,lx=0,lt=0,vel=0,dq=0;
-  L.addEventListener("pointerdown",e=>{px=e.clientX;p0=tg=pos;mv=0;lx=e.clientX;lt=performance.now();vel=0;try{L.setPointerCapture(e.pointerId)}catch(_){}});
-  L.addEventListener("pointermove",e=>{if(px==null)return;const dx=e.clientX-px;mv=Math.max(mv,Math.abs(dx));if(mv<6)return;const n=performance.now();vel=(e.clientX-lx)/Math.max(1,n-lt);lx=e.clientX;lt=n;
+  let pid=null;L.addEventListener("pointerdown",e=>{px=e.clientX;p0=tg=pos;mv=0;lx=e.clientX;lt=performance.now();vel=0;pid=e.pointerId});
+  L.addEventListener("pointermove",e=>{if(px==null)return;const dx=e.clientX-px;mv=Math.max(mv,Math.abs(dx));if(mv<6)return;if(pid!=null){try{L.setPointerCapture(pid)}catch(_){}pid=null}const n=performance.now();vel=(e.clientX-lx)/Math.max(1,n-lt);lx=e.clientX;lt=n;
     let p=p0-dx/(w*.8);if(p<0)p*=.35;if(p>N-1)p=N-1+(p-N+1)*.35;pos=tg=p;if(!dq)dq=requestAnimationFrame(()=>{dq=0;paint()})});
   const up=e=>{if(px==null)return;const moved=mv>=6;px=null;if(moved){L.dataset.dr="1";setTimeout(()=>L.dataset.dr="0",0);const r=Math.round(pos);to(Math.abs(vel)>.5&&Math.round(pos)===Math.round(p0)?r-Math.sign(vel):r)}};
   L.addEventListener("pointerup",up);L.addEventListener("pointercancel",up);
@@ -2477,7 +2489,7 @@ async function openSet(id,bid){
     $("#mine").onclick=()=>{close();closeScene();tab="coll";cview="set";cur=id;show()}};
   let x0=null,moved=0,done=false,tearing=false,last=0,pr=0,tsn=0;
   let multi=1;
-  const fire=async()=>{if(done)return;if(multi>1&&!(save.free||save.en>=10))multi=1;if(multi>1){done=true;tearing=true;enHook=null;pk.classList.add("go");inf.remove();sm.querySelectorAll(".pk2 .r,#hn,.pk2 .goal").forEach(e=>e.style.opacity=0);return runMulti(S,meta,pools,list0,pre0,sc)}
+  const fire=async()=>{if(done)return;if(multi>1&&!(save.free||save.en>=10))multi=1;if(multi>1){done=true;tearing=true;enHook=null;pk.classList.add("go");inf.remove();sm.querySelectorAll(".pk2 .r,#hn,.pk2 .goal").forEach(e=>e.style.opacity=0);return runMulti(S,meta,pools,list0,pre0,sc,!cpk?null:defs[cpk-1])}
     done=true;tearing=true;enHook=null;const train=!canPay();if(!train)spend();enFreeze=save.en;persist();stat(true);pk.classList.add("go");inf.remove();sm.querySelectorAll(".pk2 .r,#hn,.pk2 .goal").forEach(e=>e.style.opacity=0);
     const chal=!cpk?null:defs[cpk-1],list=list0;
     await Promise.all([sleep(620),Promise.race([pre0,sleep(3500)])]);
@@ -2494,7 +2506,7 @@ async function openSet(id,bid){
   const rel=()=>{if(x0==null)return;const m=moved,p=pr;x0=null;if(done||tearing)return;if(m<10)autoTear(0);else if(p>=.3)autoTear(p);else pk.style.setProperty("--p",0)};
   pk.addEventListener("pointerup",rel);pk.addEventListener("pointercancel",()=>{if(!done&&!tearing){x0=null;pk.style.setProperty("--p",0)}});
   pk.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();autoTear(0)}};pk.tabIndex=0;pk.setAttribute("role","button");pk.setAttribute("aria-label","Ouvrir le booster");
-  $("#go").onclick=()=>{multi=1;autoTear(0)};if(window._m10){window._m10=0;if($("#go10")&&(save.free||save.en>=10)){multi=10;setTimeout(()=>autoTear(0),250)}}if($("#go10"))$("#go10").onclick=()=>{if(!(save.free||save.en>=10))return;multi=10;autoTear(0)};$("#go").focus({preventScroll:true});
+  $("#go").onclick=()=>{multi=1;autoTear(0)};if(window._m10){window._m10=0;if($("#go10")&&(save.free||save.en>=10)){multi=10;pk.classList.add("x10");setTimeout(()=>autoTear(0),350)}}if($("#go10"))$("#go10").onclick=()=>{if(!(save.free||save.en>=10))return;multi=10;pk.classList.add("x10");autoTear(0)};$("#go").focus({preventScroll:true});
 }
 
 /* Enregistre le booster : cartes, XP, éclats, missions, médailles, succès, déblocages. Renvoie le détail pour l'affichage. */
@@ -2541,6 +2553,9 @@ function reveal(S,meta,list,R){
     $("#h").innerHTML=`<span class="cn">${esc(nm(p.c))}</span><span class="rw1"><span class="pill a${Math.floor(p.rank)}">${labOf(p)}${p.rev?" · Reverse":p.fx?" · Holo":""}</span>${R.train?"":fresh[k]?`<span class="new">Nouveau</span>`:`<span class="dbl">Doublon</span>`}</span>`;
     const tp=$("#tp"),tt=tip(k);tp.textContent=tt;tp.classList.toggle("show",!!tt);glow(p.rank);
     if(p.rank>=5){const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),800);0}
+    /* cartes rares (Rare, Rare holo, ◆◆◆) : petite animation légère — un éclat qui balaie la carte et quelques étincelles */
+    if(p.rank>=2&&p.rank<4&&!cw.dataset.rp){cw.dataset.rp=1;cw.classList.remove("rpop");void cw.offsetWidth;cw.classList.add("rpop");const sh=document.createElement("i");sh.className="rshn";cw.appendChild(sh);setTimeout(()=>sh.remove(),1300);
+      for(let x=0;x<10;x++){const s=document.createElement("i");s.className="pt rpt";const an=Math.random()*6.28,d=70+Math.random()*90;s.style.cssText=`--dx:${Math.cos(an)*d}px;--dy:${Math.sin(an)*d}px;animation-delay:${.1+Math.random()*.25}s`;cw.appendChild(s);setTimeout(()=>s.remove(),1600)}}
     if(p.rank>=4){const a=document.createElement("i");a.className="aura";cw.appendChild(a);cw.classList.add("a"+Math.floor(p.rank))}
     if(p.rank>=5){const r=document.createElement("i");r.className="rays";cw.appendChild(r);for(let x=0;x<28;x++){const s=document.createElement("i");s.className="pt";const a=Math.random()*6.28,d=110+Math.random()*170;s.style.cssText=`--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-delay:${Math.random()*.35}s`;cw.appendChild(s)}}
     if(chal&&k===n-1){$("#h").insertAdjacentHTML("beforeend",chal.ok?`<span class="cres ok">✓ Défi réussi · +${chal.en} ${R.train?"pts":"⚡"}${chal.streak>1?` · série ${chal.streak}`:""}</span>`:`<span class="cres ko">Défi manqué${chal.lost?` · série de ${chal.lost} perdue`:""}</span>`);
@@ -2560,20 +2575,13 @@ function reveal(S,meta,list,R){
 }
 
 /* ----- Ouverture de 10 boosters d'affilée (TCG Pocket) ----- */
-async function runMulti(S,meta,pools,list0,pre0,sc){
+async function runMulti(S,meta,pools,list0,pre0,sc,chal){
   if(!save.free)for(let x=0;x<10;x++)spend();enFreeze=save.en;persist();stat(true);
   const lists=[list0];for(let x=1;x<10;x++)lists.push(roll(meta,pools));
-  const Rs=lists.map(l=>settle(meta,l,null));
+  /* le défi choisi s'applique à chacun des 10 boosters, comme si on les ouvrait un par un */
+  const Rs=lists.map(l=>settle(meta,l,chal));
   lists.slice(1,3).forEach(l=>l.forEach(p=>preload(cardImg(p.c))));lists[0].forEach(p=>preload(cardImg(p.c)));
-  await sleep(420);if(scene!==sc)return;
-  /* les 10 boosters empilés se déchirent l'un après l'autre, comme dans le jeu */
-  const sm=$("#sm");sm.innerHTML=`<div class="stg mqt"><div class="mqc">10 boosters</div><div class="mqk">${Array.from({length:10},(_,i)=>pkHTML(meta,"pkm"+i)).join("")}</div><p class="tap show">Touche pour passer</p></div>`;
-  const pks=Array.from({length:10},(_,i)=>$("#pkm"+i));pks.forEach((pk,i)=>{const tp=tearPaths(hue(meta.id)+i*37);pk.style.setProperty("--ctop",tp.top);pk.style.setProperty("--cbody",tp.body);pk.style.setProperty("--h",hue(meta.id));pk.style.setProperty("--i",i);pk.style.zIndex=String(20-i)});
-  let skip=false;sm.onclick=()=>{skip=true};scene.esc=()=>{skip=true};
-  const tear=(pk,d)=>new Promise(r=>{const t0=performance.now(),st=t=>{if(!pk.isConnected)return r();const p=Math.min(1,(t-t0)/d);pk.style.setProperty("--p",p);if(p<1&&!skip)requestAnimationFrame(st);else{pk.classList.add("go");r()}};requestAnimationFrame(st)});
-  for(let i=0;i<10&&!skip;i++){if(scene!==sc)return;if(i%3===0)snd("tear");else hap("l");await tear(pks[i],i?170:300);if(!skip)await sleep(i?70:160)}
-  if(scene!==sc)return;sm.onclick=null;
-  await Promise.race([pre0,sleep(skip?600:1800)]);if(scene!==sc)return;
+  await Promise.all([sleep(620),Promise.race([pre0,sleep(3500)])]);if(scene!==sc)return;
   const mq={k:0,n:10,lists,Rs,S,meta,sc};Rs.forEach(R=>R.mq=mq);reveal(S,meta,lists[0],Rs[0])}
 function mqNext(mq){if(scene!==mq.sc)return;if(mq.k>=mq.n-1)return mqEnd(mq);mq.k++;const k=mq.k;
   (mq.lists[k+1]||[]).forEach(p=>preload(cardImg(p.c)));(mq.lists[k+2]||[]).forEach(p=>preload(cardImg(p.c)));
@@ -2583,9 +2591,9 @@ function mqEnd(mq){if(!scene||scene!==mq.sc)return;const sm=$("#sm");sm.onclick=
   glow(0);$("#ss").textContent="";enFreeze=null;mq.k=mq.n;
   const all=[];mq.lists.forEach((l,b)=>l.forEach((p,k)=>all.push({p,b,k,f:mq.Rs[b].fresh[k]})));
   const best=all.reduce((a,x)=>(x.p.rank>a.p.rank?x:a),all[0]),nn=all.filter(x=>x.f).length,xp=mq.Rs.reduce((a,R)=>a+R.xp,0),en=mq.Rs.reduce((a,R)=>a+(R.en||0),0),unl=[...new Map(mq.Rs.flatMap(R=>R.unl).map(s=>[s.id,s])).values()],hits=all.filter(x=>x.p.rank>=4).length;
-  const can10=()=>save.free||save.en>=10,meta=mq.meta,S=mq.S;
+  const can10=()=>save.free||save.en>=10,meta=mq.meta,S=mq.S;const chs=mq.Rs.filter(R=>R.chal),chw=chs.length?{ok:chs.filter(R=>R.chal.ok).length}:null;
   sm.innerHTML=`<div class="stg rcp mqs"><div class="rt"><h3>10 boosters ouverts</h3><p>Meilleure carte : <b>${esc(nm(best.p.c))}</b> · ${labOf(best.p)}</p></div>
-   <div class="stats"><div><b>${nn}</b><small>nouvelle${nn>1?"s":""}</small></div><div><b>${hits}</b><small>carte${hits>1?"s":""} rare${hits>1?"s":""}</small></div><div><b>+${xp}</b><small>XP</small></div>${en?`<div class="g"><b>+${en}</b><small>⚡</small></div>`:""}</div>
+   <div class="stats"><div><b>${nn}</b><small>nouvelle${nn>1?"s":""}</small></div><div><b>${hits}</b><small>carte${hits>1?"s":""} rare${hits>1?"s":""}</small></div>${chw?`<div><b>${chw.ok}/10</b><small>défis réussis</small></div>`:`<div><b>+${xp}</b><small>XP</small></div>`}${en?`<div class="g"><b>+${en}</b><small>⚡</small></div>`:""}</div>
    ${unl.length?`<div class="unl"><b>Nouvelle extension débloquée</b><span>${unl.map(s=>esc(s.fr)).join(" · ")}</span></div>`:""}
    <div class="mqg">${mq.lists.map((l,b)=>`<div class="mqr"><span class="mqn">${b+1}</span><div class="mql">${l.map((p,k)=>`<div class="rc">${cardHTML(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,on:1,hov:1,attr:`data-b="${b}" data-k="${k}"`})}${mq.Rs[b].fresh[k]?'<div class="tag"><span class="new">NOUVEAU</span></div>':""}</div>`).join("")}</div></div>`).join("")}</div>
    <p class="hint" id="bal"></p>
