@@ -1570,7 +1570,10 @@ const setTh=d=>{THD=!!d;try{localStorage.setItem("pkth",THD?"d":"l")}catch(e){}t
 const setMute=()=>{$("#mu").innerHTML=mute?I_OFF:I_ON};setMute();$("#mu").onclick=()=>{mute=!mute;setMute();try{localStorage.setItem("pkmute",mute?"1":"0")}catch(e){}if(mute)mApply();else music()};
 /* ---------- Sons : tout est synthétisé (bruit filtré + notes douces), volume volontairement bas ---------- */
 let NB=null,MG=null;
-function acInit(){if(AC)return AC;AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.8;const cp=AC.createDynamicsCompressor();cp.threshold.value=-22;cp.knee.value=18;cp.ratio.value=5;MG.connect(cp);cp.connect(AC.destination);return AC}
+let FV=1,MCP=null;try{const v=localStorage.getItem("pkfv");if(v!=null)FV=Math.max(0,Math.min(1,+v))}catch(e){}
+function acInit(){if(AC)return AC;AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.8*FV;const cp=AC.createDynamicsCompressor();cp.threshold.value=-22;cp.knee.value=18;cp.ratio.value=5;MG.connect(cp);cp.connect(AC.destination);MCP=cp;return AC}
+/* volume des effets (déchirure, cartes, clics…), indépendant de la musique */
+const setFx=v=>{FV=Math.max(0,Math.min(1,v));try{localStorage.setItem("pkfv",String(FV))}catch(e){}if(MG)MG.gain.setTargetAtTime(.8*FV,AC.currentTime,.05)};
 /* ---------- Retours tactiles et petits sons d'interface (réglables) ---------- */
 let UIS=true,HAP=true;try{UIS=localStorage.getItem("pkuis")!=="0";HAP=localStorage.getItem("pkhap")!=="0"}catch(e){}
 let HSW=null;
@@ -1580,7 +1583,7 @@ function hap(k){if(!HAP)return;try{const pat={l:8,m:16,h:[18,60,26],x:[22,50,22,
   if(!HSW){const l=document.createElement("label"),i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");l.appendChild(i);l.style.cssText="position:fixed;left:-99px;top:-99px;width:1px;height:1px;opacity:0;pointer-events:none";l.setAttribute("aria-hidden","true");document.body.appendChild(l);HSW=l}
   const n=Array.isArray(pat)?Math.ceil(pat.length/2):1;for(let j=0;j<n;j++)setTimeout(()=>HSW.click(),j*90)}catch(e){}}
 const HK={tear:"m",flip:"l",hit:"m",ur:"h",top:"x",coin:"l",ui:"l"};
-function snd(t){if(HK[t]&&(t!=="ui"||UIS||HAP))hap(HK[t]);if(t==="ui"&&!UIS)return;if(mute)return;try{
+function snd(t){if(HK[t]&&(t!=="ui"||UIS||HAP))hap(HK[t]);if(t==="ui"&&!UIS)return;if(mute||FV<=0)return;try{
   acInit();if(AC.state==="suspended")AC.resume();
   const n=AC.currentTime;
   if(!NB){const L=AC.sampleRate*2|0;NB=AC.createBuffer(1,L,AC.sampleRate);const d=NB.getChannelData(0);let y=0;for(let i=0;i<L;i++){y=y*.3+(Math.random()*2-1)*.7;d[i]=y}}
@@ -1620,7 +1623,7 @@ const mf=m=>440*Math.pow(2,(m-69)/12);
 /* 8 mesures (croches) : mélodie, accords (fondamentale + notes de l'arpège) */
 const MEL=[[76,79,81,79,76,0,74,72],[69,72,76,74,72,0,69,0],[77,76,74,72,74,0,77,0],[79,0,0,81,79,77,74,0],[79,76,84,0,83,81,79,0],[76,79,83,81,79,0,76,0],[81,79,77,81,84,0,81,0],[83,0,86,0,83,0,74,0]];
 const CHD=[[48,[60,64,67]],[45,[57,60,64]],[41,[57,60,65]],[43,[59,62,67]],[48,[60,64,67]],[40,[59,64,67]],[41,[57,60,65]],[43,[59,62,65]]];
-const mVol=()=>mute||!MON?0:MV*.55;
+const mVol=()=>mute||!MON?0:MV*.44;
 function mApply(){if(!MU)return;const n=AC.currentTime;MU.gain.cancelScheduledValues(n);MU.gain.setTargetAtTime(mVol()*(n<mDuckT?.25:1),n,.15)}
 function mDuck(d){if(!MU)return;const n=AC.currentTime;mDuckT=n+d;MU.gain.cancelScheduledValues(n);MU.gain.setTargetAtTime(mVol()*.25,n,.05);MU.gain.setTargetAtTime(mVol(),n+d,.6)}
 function mNote(f,t,d,ty,v,cut){const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;let out=g;
@@ -1635,7 +1638,7 @@ function mTick(){if(!AC||!MU)return;const E8=60/96/2;
     mStep=(mStep+1)%64;mNext+=E8}}
 function music(){if(mute||!MON||MV<=0){if(MU)mApply();return}try{acInit();if(AC.state==="suspended")AC.resume();
   if(!NB){const L=AC.sampleRate*2|0;NB=AC.createBuffer(1,L,AC.sampleRate);const d=NB.getChannelData(0);let y=0;for(let i=0;i<L;i++){y=y*.3+(Math.random()*2-1)*.7;d[i]=y}}
-  if(!MU){MU=AC.createGain();MU.gain.value=0;MU.connect(MG);mNext=AC.currentTime+.1;mStep=0}
+  if(!MU){MU=AC.createGain();MU.gain.value=0;MU.connect(MCP);mNext=AC.currentTime+.1;mStep=0}
   mApply();if(!MT)MT=setInterval(mTick,60)}catch(e){}}
 const setMusic=(on,v)=>{if(on!=null)MON=on;if(v!=null)MV=v;if(MON&&MV<=0&&v==null)MV=.35;try{localStorage.setItem("pkmon",MON?"1":"0");localStorage.setItem("pkmv",String(MV))}catch(e){}if(MON&&MV>0&&!mute)music();else mApply()};
 /* le navigateur n'autorise le son qu'après un premier geste : on lance la musique à la première touche */
@@ -2575,6 +2578,8 @@ function settings(){
   o.innerHTML=`<div class="panel" role="dialog" aria-label="Réglages"><h3>Réglages</h3>
   <div class="tgl"><div><h4>Apparence</h4></div><div class="seg2" role="group" aria-label="Apparence"><button type="button" id="thl1" class="${THD?"":"on"}" aria-pressed="${!THD}">Clair</button><button type="button" id="thd1" class="${THD?"on":""}" aria-pressed="${THD}">Sombre</button></div></div>
   <div class="tgl"><div><h4>Son</h4><p>Coupe tout : effets et musique.</p></div><button class="sw${mute?"":" on"}" id="tsnd" role="switch" aria-checked="${!mute}" aria-label="Son"></button></div>
+  <div class="tgl"><div><h4>Effets sonores</h4><p class="fvl">${FV>0?`Volume ${Math.round(FV*100)} %`:"Coupés"}</p></div></div>
+  <div class="mvr"><input type="range" id="fvol" min="0" max="100" step="5" value="${Math.round(FV*100)}" aria-label="Volume des effets sonores"></div>
   <div class="tgl"><div><h4>Musique de fond</h4><p class="mvl">${MON&&MV>0?`Volume ${Math.round(MV*100)} %`:"Éteinte"}</p></div><button class="sw${MON?" on":""}" id="tmus" role="switch" aria-checked="${MON}" aria-label="Musique de fond"></button></div>
   <div class="mvr"><input type="range" id="mvol" min="0" max="100" step="5" value="${Math.round(MV*100)}" aria-label="Volume de la musique"${MON?"":" disabled"}></div>
   <div class="tgl"><div><h4>Sons des boutons</h4><p>Petit clic discret sur les boutons.</p></div><button class="sw${UIS?" on":""}" id="tuis" role="switch" aria-checked="${UIS}" aria-label="Sons des boutons"></button></div>
@@ -2592,7 +2597,7 @@ function settings(){
   <button class="btn pri" id="x">Fermer</button></div>`;
   const close=modal(o);o.onclick=e=>{if(e.target===o)close()};$("#x").onclick=close;
   const thBtn=d=>{setTh(d);$("#thl1").classList.toggle("on",!d);$("#thd1").classList.toggle("on",d);$("#thl1").setAttribute("aria-pressed",!d);$("#thd1").setAttribute("aria-pressed",d)};$("#thl1").onclick=()=>thBtn(false);$("#thd1").onclick=()=>thBtn(true);
-  $("#tsnd").onclick=()=>{$("#mu").click();close();settings()};$("#tuis").onclick=()=>{UIS=!UIS;try{localStorage.setItem("pkuis",UIS?"1":"0")}catch(e){}close();settings()};$("#thap").onclick=()=>{HAP=!HAP;try{localStorage.setItem("pkhap",HAP?"1":"0")}catch(e){}if(HAP)hap("m");close();settings()};const mvl=o.querySelector(".mvl");$("#tmus").onclick=()=>{setMusic(!MON);close();settings()};$("#mvol").oninput=e=>{const v=+e.target.value/100;setMusic(v>0,v);mvl.textContent=v>0?`Volume ${Math.round(v*100)} %`:"Éteinte";const sw=$("#tmus");sw.classList.toggle("on",MON);sw.setAttribute("aria-checked",MON)};$("#tfree").onclick=()=>{save.free=!save.free;persist();close();show()};$("#then").onclick=()=>{save.hideEn=!save.hideEn;persist();close();show()};$("#hw").onclick=()=>{close();info()};$("#tlite").onclick=()=>{save.lite=!save.lite;persist();close();settings()};$("#tpko").onclick=()=>{save.pko=save.pko===false;persist();close();settings()};$("#tpri").onclick=()=>{save.pri=!save.pri;persist();close();settings()};
+  $("#tsnd").onclick=()=>{$("#mu").click();close();settings()};$("#tuis").onclick=()=>{UIS=!UIS;try{localStorage.setItem("pkuis",UIS?"1":"0")}catch(e){}close();settings()};$("#thap").onclick=()=>{HAP=!HAP;try{localStorage.setItem("pkhap",HAP?"1":"0")}catch(e){}if(HAP)hap("m");close();settings()};const mvl=o.querySelector(".mvl");const fvl=o.querySelector(".fvl");let fvt=0;$("#fvol").oninput=ev=>{const v=+ev.target.value/100;setFx(v);fvl.textContent=v>0?`Volume ${Math.round(v*100)} %`:"Coupés";clearTimeout(fvt);fvt=setTimeout(()=>snd("coin"),120)};$("#tmus").onclick=()=>{setMusic(!MON);close();settings()};$("#mvol").oninput=e=>{const v=+e.target.value/100;setMusic(v>0,v);mvl.textContent=v>0?`Volume ${Math.round(v*100)} %`:"Éteinte";const sw=$("#tmus");sw.classList.toggle("on",MON);sw.setAttribute("aria-checked",MON)};$("#tfree").onclick=()=>{save.free=!save.free;persist();close();show()};$("#then").onclick=()=>{save.hideEn=!save.hideEn;persist();close();show()};$("#hw").onclick=()=>{close();info()};$("#tlite").onclick=()=>{save.lite=!save.lite;persist();close();settings()};$("#tpko").onclick=()=>{save.pko=save.pko===false;persist();close();settings()};$("#tpri").onclick=()=>{save.pri=!save.pri;persist();close();settings()};
   $("#bk").onclick=async()=>{const [f]=await pick();if(!f)return;try{localStorage.setItem("pkback",await fileToData(f,760));await loadBack();toast("Dos de carte importé");close();settings()}catch(e){toast("Image refusée ou espace de stockage plein")}};
   if($("#bkr"))$("#bkr").onclick=async()=>{try{localStorage.removeItem("pkback")}catch(e){}await loadBack();close();settings()};
   $("#bm").onclick=async()=>{const fs=await pick(true);if(fs.length){await importMany(fs);close();show()}};
