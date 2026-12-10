@@ -1382,11 +1382,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796860362",K="pj-upd",busy=0;
+(function(){var V="1796860966",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796860362";
+window.__BV=V;window.__BV="1796860966";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2529,7 +2529,7 @@ async function openSet(id,bid){
   const rel=()=>{if(x0==null)return;const m=moved,p=pr;x0=null;if(done||tearing)return;if(m<10)autoTear(0);else if(p>=.3)autoTear(p);else pk.style.setProperty("--p",0)};
   pk.addEventListener("pointerup",rel);pk.addEventListener("pointercancel",()=>{if(!done&&!tearing){x0=null;pk.style.setProperty("--p",0)}});
   pk.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();autoTear(0)}};pk.tabIndex=0;pk.setAttribute("role","button");pk.setAttribute("aria-label","Ouvrir le booster");
-  $("#go").onclick=()=>{multi=1;autoTear(0)};if(window._m10){window._m10=0;if($("#go10")&&(save.free||save.en>=10)){multi=10;x10Stack(pk);setTimeout(()=>autoTear(0),350)}}if($("#go10"))$("#go10").onclick=()=>{if(!(save.free||save.en>=10))return;multi=10;x10Stack(pk);autoTear(0)};$("#go").focus({preventScroll:true});
+  $("#go").onclick=()=>{multi=1;autoTear(0)};if(window._m10){window._m10=0;if($("#go10")&&(save.free||save.en>=10)){/* « Encore ×10 » : la pile est prête, on attend l'appui du joueur */multi=10;x10Stack(pk);const g10=$("#go10"),g1=$("#go");g10.classList.add("pri");g1.classList.remove("pri");g10.focus({preventScroll:true})}}if($("#go10"))$("#go10").onclick=()=>{if(!(save.free||save.en>=10))return;multi=10;x10Stack(pk);autoTear(0)};$("#go").focus({preventScroll:true});
 }
 
 /* Enregistre le booster : cartes, XP, éclats, missions, médailles, succès, déblocages. Renvoie le détail pour l'affichage. */
