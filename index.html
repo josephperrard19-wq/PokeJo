@@ -1385,11 +1385,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796861085",K="pj-upd",busy=0;
+(function(){var V="1796861175",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796861085";
+window.__BV=V;window.__BV="1796861175";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2632,7 +2632,7 @@ function mqEnd(mq){if(!scene||scene!==mq.sc)return;const sm=$("#sm");sm.onclick=
    <p class="hint" id="bal"></p>
    <div class="foot"><div class="fr"><button class="btn" id="fin">Terminer</button><button class="btn" id="ag1">Encore ×1</button><button class="btn pri" id="ag10">Encore ×10</button></div></div></div>`;
   sm.scrollTop=0;
-  sm.querySelectorAll(".card").forEach(c=>c.onclick=()=>{const p=mq.lists[c.dataset.b][c.dataset.k];zoom(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,sub:`${meta.fr} · n° ${p.c.localId}`})});
+  sm.querySelectorAll(".card").forEach(c=>c.onclick=()=>{const p=mq.lists[c.dataset.b][c.dataset.k];zoom(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,imm:isImm(p.c),sub:`${meta.fr} · n° ${p.c.localId}`})});
   const bal=()=>{const b=$("#bal"),a10=$("#ag10"),a1=$("#ag1");if(!b||!b.isConnected){enHook=null;return}b.innerHTML=save.free?"":`Énergie : <b style="color:var(--gold)">⚡ ${enTxt()}</b>${save.en<ENMAX?` · prochain dans ${mmss(enWait())}`:""}`;a10.disabled=!can10();a1.disabled=!canPay()};bal();enHook=bal;
   $("#fin").onclick=()=>{closeScene();show()};scene.esc=()=>{closeScene();show()};
   $("#ag1").onclick=()=>openSet(S.id,PBO[S.id]);$("#ag10").onclick=()=>{if(!can10())return;window._m10=1;openSet(S.id,PBO[S.id])};
@@ -2662,7 +2662,7 @@ function recap(S,meta,list,R){
   <div class="foot">${u0?`<button class="btn pri big" id="gou">Ouvrir « ${esc(u0.fr)} »</button>`:""}<div class="fr"><button class="btn" id="fin">Terminer</button><button class="btn${u0?"":" pri"}" id="again">${agT()}</button></div></div></div></div></div>`;
   sm.scrollTop=0;
   sm.querySelectorAll(".goal.gb").forEach(b=>b.onclick=()=>openColl(b.dataset.coll));
-  sm.querySelectorAll(".card").forEach(c=>c.onclick=()=>{const p=list[c.dataset.k];zoom(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,sub:`${meta.fr} · n° ${p.c.localId}`})});
+  sm.querySelectorAll(".card").forEach(c=>c.onclick=()=>{const p=list[c.dataset.k];zoom(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,imm:isImm(p.c),sub:`${meta.fr} · n° ${p.c.localId}`})});
   enHook=()=>{const b=$("#bal"),ag=$("#again");if(!b||!ag||!ag.isConnected){enHook=null;return}b.innerHTML=balT();ag.textContent=agT();ag.classList.toggle("pri",!u0&&canPay())};
   $("#again").onclick=()=>openSet(S.id,isP(byId[S.id])?PBO[S.id]:PPV[S.id]!=null?"v"+PPV[S.id]:undefined);if($("#gou"))$("#gou").onclick=()=>openSet(u0.id);$("#fin").onclick=()=>{closeScene();show()};scene.esc=()=>{closeScene();show()};($("#gou")||$("#again")).focus({preventScroll:true});
   if(R.en)stat(true);
