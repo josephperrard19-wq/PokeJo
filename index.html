@@ -788,6 +788,9 @@ select:focus{outline:none;border-color:var(--acc)}
 @keyframes immT{0%,15%{opacity:0;transform:translateY(10px)}30%,80%{opacity:1;transform:none}100%{opacity:0}}
 .imm-s{position:absolute;left:0;right:0;bottom:5%;text-align:center;color:rgba(255,255,255,.55);font-size:.8rem;font-weight:700}
 
+.zoom .zim{display:block;margin:10px auto 0;appearance:none;border:0;border-radius:99px;padding:9px 18px;font:inherit;font-weight:800;font-size:.9rem;color:#1d1433;background:linear-gradient(135deg,#ffe9a8,#ff9de2 55%,#8fd8ff);cursor:pointer;position:relative;z-index:5;box-shadow:0 6px 18px -8px rgba(0,0,0,.5)}
+.imm{z-index:5000}
+
 /* ===== Duel de cartes ===== */
 /* Accueil */
 .dmd{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin:14px 0 10px}
@@ -1382,11 +1385,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796860966",K="pj-upd",busy=0;
+(function(){var V="1796861085",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796860966";
+window.__BV=V;window.__BV="1796861085";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2561,7 +2564,7 @@ function settleTrain(meta,list,chal){save.tr=(save.tr||0)+1;
 /* Révélation : toutes les cartes sont déjà posées face visible, un appui (ou Espace / Entrée / →) montre la suivante.
    Maintenir et glisser sur une carte la fait bouger sans changer de carte. */
 /* Cartes « immersives » de TCG Pocket (☆☆☆) : imitation de leur animation — on plonge dans l'illustration puis on recule jusqu'à la carte */
-function immersive(p,sc){if(!sc||REDUCED)return;const u=cardImg(p.c);if(!u)return;const o=document.createElement("div");o.className="imm";
+function immersive(p,sc,force){if(!sc||(REDUCED&&!force))return;const u=cardImg(p.c);if(!u)return;const o=document.createElement("div");o.className="imm";
   o.innerHTML=`<div class="imm-in" style="background-image:url('${u.replace(/'/g,"%27")}')"></div><div class="imm-ray"></div><div class="imm-vg"></div><p class="imm-t">${esc(nm(p.c))}</p><p class="imm-s">Touche pour passer</p>`;
   sc.appendChild(o);snd("top");hap("x");let done=0;const end=()=>{if(done)return;done=1;o.classList.add("out");setTimeout(()=>o.remove(),550)};o.onclick=e=>{e.stopPropagation();end()};setTimeout(end,3600)}
 function reveal(S,meta,list,R){
@@ -2665,14 +2668,17 @@ function recap(S,meta,list,R){
   if(R.en)stat(true);
   if(R.unl.length||R.up){snd("top");const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),800)}else if(list[top].rank>=4)snd("hit");else if(R.en)snd("coin");
 }
+/* carte immersive (☆☆☆) de TCG Pocket ? (dans le classeur, on retrouve sa rareté depuis les données Pocket) */
+const PIM={};function isImm(c){if(c.ri!=null)return!!c.pk&&c.ri===7;const k=c.id.lastIndexOf("-"),code=c.id.slice(0,k),n=+c.id.slice(k+1);if(!/^[A-Z]/.test(code))return false;
+  if(!PIM[code]){PIM[code]=new Set();const p=PKD.find(x=>x.c===code);if(p)p.k.split("|").forEach(r=>{const f=r.split("~");if(+f[3]===7)PIM[code].add(+f[0])})}return PIM[code].has(n)}
 function zoom(c,o){
   const el=document.createElement("div");el.className="zoom";
   const draw=o=>`<div class="cw${o.rank>=4?" a"+Math.floor(o.rank):""}">${o.rank>=4?'<i class="aura"></i>':""}${cardHTML(c,Object.assign({},o,{on:1,big:1,tilt:1}))}</div><p class="hint"><b style="color:#fff">${esc(nm(c))}</b>${o.t?" · "+LAB[o.t]+(o.rev?" · Reverse":o.fx?" · Holo":""):""}${o.sub?"<br>"+esc(o.sub):""}</p>`;
   /* versions possédées (classeur) : normale et/ou reverse (ou holo du 30ᵉ) ; on ne montre que celles qu'on a obtenues */
   const vs=o.vs&&o.vs.length>1?o.vs:null;let cur=o.vs&&o.vs.length?o.vs[0]:null;
-  const paint=()=>{const oo=cur?Object.assign({},o,cur.o):o;el.innerHTML=(vs?`<div class="zvs" role="tablist">${vs.map((v,i)=>`<button type="button" data-i="${i}" class="${v===cur?"on":""}">${v.l}${v.n>1?` <small>×${v.n}</small>`:""}</button>`).join("")}</div>`:"")+draw(oo)+`<p class="tap show">Touche pour fermer · maintiens et glisse pour incliner</p>`;
+  const paint=()=>{const oo=cur?Object.assign({},o,cur.o):o;const imb=o.imm?`<button type="button" class="zim">▶ Animation immersive</button>`:"";el.innerHTML=(vs?`<div class="zvs" role="tablist">${vs.map((v,i)=>`<button type="button" data-i="${i}" class="${v===cur?"on":""}">${v.l}${v.n>1?` <small>×${v.n}</small>`:""}</button>`).join("")}</div>`:"")+draw(oo)+imb+`<p class="tap show">Touche pour fermer · maintiens et glisse pour incliner</p>`;const zb=el.querySelector(".zim");if(zb)zb.onclick=e=>{e.stopPropagation();immersive({c},document.body,1)};
     const zv=el.querySelector(".zvs");if(zv)zv.onclick=e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;cur=vs[+b.dataset.i];paint()}};
-  paint();const close=modal(el);el.onclick=e=>{if(e.target.closest(".zvs"))return;close()}}
+  paint();const close=modal(el);el.onclick=e=>{if(e.target.closest(".zvs,.zim"))return;close()}}
 /* versions d'une carte possédée, pour le classeur */
 function cvers(c,t){const n=save.own[c.id]||0,r=(save.rv||{})[c.id]||0,x=(save.fx||{})[c.id]||0,nn=Math.max(0,n-r-x),rk=RANK[t]||0,v=[];
   if(nn)v.push({l:"Normale",n:nn,o:{}});if(r)v.push({l:"Reverse",n:r,o:{rev:true}});if(x)v.push({l:"Holo",n:x,o:{fx:true,rank:Math.min(rk,2)}});return v}
@@ -2720,7 +2726,7 @@ async function collAll(){
     const mb=$("#cmiss");if(mb){const sb=byId[CF.s];mb.hidden=!sb;if(sb)mb.textContent=`Voir aussi les cartes manquantes de « ${sb.fr} » (${own(sb.id)} / ${sb.tot})`}
     shown=0;grid.innerHTML="";more();if(!io)while(shown<E.length)more();
     const tot=E.reduce((a,e)=>a+e.n,0);$("#cc").textContent=E.length?`${E.length} carte${E.length>1?"s":""} différente${E.length>1?"s":""} · ${tot} au total`:"Aucune carte ne correspond à ces filtres."};
-  grid.onclick=e=>{const b=e.target.closest(".th");if(!b)return;const c=cmCard(b.dataset.id),en=save.cm[b.dataset.id];zoom(c,{t:c.t,rank:RANK[c.t]||0,vs:cvers(c,c.t),sub:`${(byId[en[3]]||{}).fr||""} · n° ${en[4]} · ×${save.own[c.id]}`})};
+  grid.onclick=e=>{const b=e.target.closest(".th");if(!b)return;const c=cmCard(b.dataset.id),en=save.cm[b.dataset.id];zoom(c,{t:c.t,rank:RANK[c.t]||0,vs:cvers(c,c.t),imm:isImm(c),sub:`${(byId[en[3]]||{}).fr||""} · n° ${en[4]} · ×${save.own[c.id]}`})};
   $("#cq").oninput=e=>{CF.q=e.target.value;draw()};$("#cs").onchange=e=>{CF.s=e.target.value;draw()};$("#co").onchange=e=>{CF.o=e.target.value;draw()};
   $("#cmiss").onclick=()=>{if(byId[CF.s]){cview="set";cur=CF.s;collection(CF.s)}};
   $("#ca").querySelectorAll(".cgp button").forEach(b=>b.onclick=()=>{CF.g=b.dataset.g;collAll()});
@@ -2737,7 +2743,7 @@ async function collSet(id,f){
     $("#cc").innerHTML=`<div class="prog"><span>${o} / ${S.cards.length} cartes${ml?`<span class="mdl">${MEDAL[ml-1]}</span>`:""}</span><span class="pg"><i style="width:${S.cards.length?o/S.cards.length*100:0}%"></i></span></div>
     ${o<S.cards.length?`<p class="hint" style="margin:-4px 0 12px;font-size:.82rem">Les cartes sombres sont celles qu’il te reste à obtenir.</p>`:""}
     ${list.length?`<div class="gridc" id="sg">${list.map(c=>{const n=save.own[c.id];return thumb({id:c.id,fr:nm(c),image:c.image,px:c.px,t:c.t,n,miss:!n,no:c.localId})}).join("")}</div>`:`<p class="msg">${f==="own"?"Aucune carte pour l’instant : ouvre un booster !":"Tu as toutes les cartes de cette extension."}</p>`}`;
-    const sg=$("#sg");if(sg)sg.onclick=e=>{const b=e.target.closest(".th");if(!b)return;const c=S.cards.find(x=>x.id===b.dataset.id),n=save.own[c.id];zoom(c,n?{t:c.t,rank:RANK[c.t]||0,vs:cvers(c,c.t),sub:`${meta.fr} · n° ${c.localId} · ×${n}`}:{t:c.t,rank:0,miss:1,cls:"miss",sub:`${meta.fr} · n° ${c.localId} · carte manquante`})}}
+    const sg=$("#sg");if(sg)sg.onclick=e=>{const b=e.target.closest(".th");if(!b)return;const c=S.cards.find(x=>x.id===b.dataset.id),n=save.own[c.id];zoom(c,n?{t:c.t,rank:RANK[c.t]||0,vs:cvers(c,c.t),imm:isImm(c),sub:`${meta.fr} · n° ${c.localId} · ×${n}`}:{t:c.t,rank:0,miss:1,cls:"miss",sub:`${meta.fr} · n° ${c.localId} · carte manquante`})}}
   catch(e){$("#cc").innerHTML=`<p class="msg">Extension indisponible.</p>`}
 }
 
