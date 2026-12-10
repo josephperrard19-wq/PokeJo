@@ -350,6 +350,11 @@ select option{background:#111938;color:var(--ink)}
 .ly.lp .lpc{filter:saturate(0) contrast(1.5);z-index:1}
 .ly.lpp .lpt{mix-blend-mode:screen;z-index:2}
 
+/* relief des cartes dorées visible au repos */
+.lyx{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;overflow:hidden;mix-blend-mode:soft-light;opacity:0;transition:opacity .5s}
+.lyx.ok{opacity:.68}
+.lyx img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+
 /* ===== Combats ===== */
 .te{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);vertical-align:-2px;margin:0 1px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .rk{display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,var(--panel),var(--panel2));border:1px solid var(--line2);border-radius:var(--r);padding:18px 20px;margin:14px 0;box-shadow:0 0 0 1px color-mix(in srgb,var(--rc) 28%,transparent),0 10px 36px -18px var(--rc)}
@@ -1385,11 +1390,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796861298",K="pj-upd",busy=0;
+(function(){var V="1796930631",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796861298";
+window.__BV=V;window.__BV="1796930631";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -1633,7 +1638,7 @@ const TX={C:"Common",U:"Uncommon",R:"Rare",RH:"Rare Holo",UR:"Ultra Rare",IR:"Il
 const PKB="https://s3.pokeos.com/pokeos-uploads/tcg/eng/",OID={},RID={},RAW={};
 const ENIMG=new Set(["dp1","dp2","dp4","dp5","dp6","dp7","sm115","sm3.5","sm7.5"]);
 /* Énergie ⚡ : 1 booster = 1 ⚡. La réserve se recharge toute seule jusqu'à ENMAX ; les gains (défis, cadeau, missions…) peuvent la dépasser. */
-const ENMAX=5,ENT=3*60*1000,TRN=20;
+const ENMAX=5,ENT=3*60*1000,TRN=10;
 let sets=[],byId={},cache={},filt="all",tab="pack",cur=null,mute=false,AC,backSrc="neutre",query="",cview="all";
 const D0=()=>({packs:0,total:0,own:{},hof:[],best:0,ach:{},xp:0,en:null,enT:0,tr:0,unl:{},unlN:0,free:false,cm:{},ms:{},pb:{},day:null,streak:{n:0,last:"",gift:""},hideEn:false,lite:false,pko:true,pri:false,tp:0,bt:BT.D0(),ch:{pick:1,streak:0,won:0,tot:0,best:0}});
 let save=D0();
@@ -2146,7 +2151,11 @@ function lyr(w,cls,urls,cb){const im=new Image();im.className=cls;im.alt="";im.d
 function loadLayers(el){if(el.dataset.ly)return;const v=el.getAttribute("data-l");if(!v)return;el.dataset.ly=1;const f=el.querySelector(".front");if(!f)return;
   const [b,n]=v.split("|"),rv=el.hasAttribute("data-rv"),w=document.createElement("span");w.className="ly";const u=k=>["fr","en"].map(l=>`${b}${k}_${l}_${n}.png`);
   /* reverse : le masque Pokéos (clair = zone brillante) sert aussi à découper le reflet, au pixel près, à la place de la fenêtre approximative */
-  lyr(w,"lw",rv?[...u("wp_ph"),...u("wp")]:[...u("wp"),...u("wp_ph")],rv&&MKL?src=>{if(src.indexOf("wp_ph_")<0)return;const g=f.querySelector(".gl");if(!g)return;const q=g.style;q.clipPath="none";q.webkitClipPath="none";q.maskImage=q.webkitMaskImage=`url("${src}")`;q.maskSize=q.webkitMaskSize="cover";q.maskPosition=q.webkitMaskPosition="center";q.maskRepeat=q.webkitMaskRepeat="no-repeat";q.maskMode="luminance"}:null);if(!rv)lyr(w,"le",u("etch"));f.insertBefore(w,f.querySelector(".gl"))}
+  lyr(w,"lw",rv?[...u("wp_ph"),...u("wp")]:[...u("wp"),...u("wp_ph")],rv&&MKL?src=>{if(src.indexOf("wp_ph_")<0)return;const g=f.querySelector(".gl");if(!g)return;const q=g.style;q.clipPath="none";q.webkitClipPath="none";q.maskImage=q.webkitMaskImage=`url("${src}")`;q.maskSize=q.webkitMaskSize="cover";q.maskPosition=q.webkitMaskPosition="center";q.maskRepeat=q.webkitMaskRepeat="no-repeat";q.maskMode="luminance"}:null);if(!rv)lyr(w,"le",u("etch"));f.insertBefore(w,f.querySelector(".gl"));
+  /* cartes dorées / très rares : la gravure (relief) reste visible au repos, sinon l'illustration paraît toute plate */
+  if(el.hasAttribute("data-pre")&&!rv){const x=document.createElement("span");x.className="lyx";lyr(x,"lx",u("etch"));f.insertBefore(x,w)}}
+/* on charge tout de suite le relief des cartes très rares affichées (révélation, résultat, classeur, zoom) */
+new MutationObserver(ms=>{for(const m of ms)for(const nd of m.addedNodes){if(nd.nodeType!==1)continue;(nd.matches&&nd.matches(".card[data-pre]")?[nd]:[]).concat([...(nd.querySelectorAll?nd.querySelectorAll(".card[data-pre]"):[])]).forEach(c=>{if(!c.dataset.ly)loadLayers(c)})}}).observe(document.documentElement,{childList:true,subtree:true});
 const preload=u=>{const im=new Image();im.src=u;(window._pre=window._pre||[]).push(im);return im.decode?im.decode().catch(()=>0):Promise.resolve()};
 /* logos : français, puis anglais, puis le nom en texte */
 function lgErr(im){const q=(im.dataset.q||"").split(" ").filter(Boolean);if(q.length){im.dataset.q=q.slice(1).join(" ");im.src=q[0];return}const m=byId[im.dataset.id];if(m&&im.src.indexOf("data:")!==0){im.src=genLogo(m);return}const b=document.createElement("b");b.className="ln";b.textContent=im.alt;im.replaceWith(b)}
@@ -2204,7 +2213,7 @@ function cardHTML(c,o){o=o||{};
     return `<button type="button" class="${cl}" aria-label="${esc(nm(c))}" ${o.attr||""}${o.tilt?' data-t="1"':o.hov?' data-h="1"':""} data-pp="${pi.kind||"n"}"><span class="tilt"><span class="flip"><span class="face back"></span><span class="face front">${face(c,o.q)}${ppLayer(c.id,pi)}</span></span></span></button>`}
   const cl=["card",o.on?"on fl":"",o.big?"big":"",`a${Math.floor(o.rank||0)}`,o.cls||""].filter(Boolean).join(" "),fx=!!o.fx&&!o.rev&&!o.miss&&o.rank<3&&!/^30th-/.test(c.id),hr=!o.rev&&!o.miss&&!fx&&hrId(c.id,o.rank),g=(o.rank>=3&&!o.rev)||(!!o.rev&&!o.miss)||fx||hr,hk=o.rev||fx?"r":o.rank===3||hr?"w":"";
   const pk=!save.lite&&(o.rev||fx||hr||o.rank>=3)?pkb(c.id):null,pr=!g&&!o.miss&&!save.lite&&Math.floor(o.rank||0)===2&&probeEra(c.id)&&pkHolo(c.id)===null&&!(save.hw&&save.hw[c.id]===0)?pkb(c.id):null;
-  const at=(o.tilt?' data-t="1"':o.hov?' data-h="1"':"")+(g?` data-g="1" data-hk="${hk}" data-gm="${gmOf(c)}" data-ef="${efOf(c.id,o.rev||fx)}" style="--gs:${o.rev||fx?.42:hr?.5:GS[Math.min(7,Math.floor(o.rank))]}"`:"")+(pr?` data-pk="${pr.b}|${pr.n}" data-cid="${esc(c.id)}"`:"")+(pk?` data-l="${pk.b}|${pk.n}"`:"")+(pk&&(o.rev||fx)?' data-rv="1"':"");
+  const at=(o.tilt?' data-t="1"':o.hov?' data-h="1"':"")+(g?` data-g="1" data-hk="${hk}" data-gm="${gmOf(c)}" data-ef="${efOf(c.id,o.rev||fx)}" style="--gs:${o.rev||fx?.42:hr?.5:GS[Math.min(7,Math.floor(o.rank))]}"`:"")+(pr?` data-pk="${pr.b}|${pr.n}" data-cid="${esc(c.id)}"`:"")+(pk?` data-l="${pk.b}|${pk.n}"`:"")+(pk&&(o.rev||fx)?' data-rv="1"':"")+(pk&&!o.rev&&!fx&&(o.rank||0)>=6?' data-pre="1"':"");
   return `<button type="button" class="${cl}" aria-label="${esc(nm(c))}" ${o.attr||""}${at}><span class="tilt"><span class="flip"><span class="face back"></span><span class="face front">${face(c,o.q)}${g?'<i class="gl"></i>'+foI(efOf(c.id,o.rev||fx)):""}</span></span></span></button>`}
 const thumb=(e,extra)=>{const rk=e.miss?0:RANK[e.t]||0,hr=!e.miss&&hrId(e.id,rk),g=(rk>=3||hr)&&!isPkId(e.id),po=ALT[e.id]||(!e.px&&pkw(e.id,1))||((!e.image||FBX[e.id]||(e.t==="HR"&&/^me/.test(e.id)))&&pko(e.id,1))||(!e.image||FBX[e.id]?(save.lite?FBX[e.id]:e.px||FBX[e.id])||"":""),sec=po?(e.image&&!FBX[e.id]?e.image+"/"+SMALL:e.px||FBX[e.id]||""):pko(e.id,1)||pkw(e.id,1)||e.px||FBX[e.id]||"";return `<button type="button" class="th a${rk}${e.miss?" miss":""}" data-id="${esc(e.id)}" aria-label="${esc(e.fr)}${e.miss?" (manquante)":""}"${g?` data-g="1" data-gm="${gmOf(e)}" data-ef="${efOf(e.id,false)}"${rk===3||hr?' data-hk="w"':""} style="--gs:${hr?.5:GS[rk]}"`:""}><img loading="lazy" decoding="async" referrerpolicy="no-referrer" ${po?`class="po" `:""}${sec?`data-fb="${sec}" `:""}src="${po||`${e.image}/${SMALL}`}" alt="" onerror="imgErr(this)">${g?'<i class="gl"></i>'+foI(efOf(e.id,false)):""}${e.n>1?`<span class="x">×${e.n}</span>`:""}${!e.miss&&((save.rv||{})[e.id]||(save.fx||{})[e.id])?`<span class="rvb" title="Version holo obtenue">✦</span>`:""}${e.miss?`<span class="no">${esc(e.no||"")}</span>`:""}${extra||""}</button>`};
 
@@ -2981,7 +2990,7 @@ function rulesModal(){const o=document.createElement("div");o.className="modal";
    <li><span class="i">4</span><span><b>Lis son jeu.</b> Le robot est imprévisible : il tire sa carte au sort, avec plus de chances pour les plus fortes (sa meilleure carte sort environ 4 fois sur 10, un peu plus en manche en or). La jauge sous ses cartes te dit si sa main restante est plus forte ou plus faible que la tienne. Sacrifie une carte faible quand il va sortir sa carte forte, garde tes meilleures cartes pour la manche en or et pour les types qui l’écrasent, et compte les points : c’est la réflexion qui fait gagner.</span></li>
    <li><span class="i">5</span><span><b>Manche en or ⭐.</b> Un duel sur cinq en contient une. Elle vaut 2 points et elle est annoncée avant que tu choisisses : garde ta meilleure carte pour elle… ou pas.</span></li>
    <li><span class="i">6</span><span><b>Terrain.</b> Chaque duel a un terrain : les cartes de ce type gagnent +${DU.TRB}, pour les deux joueurs.</span></li>
-   <li><span class="i">7</span><span><b>Classement.</b> Bronze, Argent, Or, Platine, Diamant, Élite, Champion, puis Unreal. L’adversaire est toujours le même, quel que soit ton rang : ta réussite dépend de ta chance au tirage et de ta façon de jouer tes cartes. Une victoire rapporte beaucoup de points, une défaite en retire peu, et enchaîner les victoires donne un bonus. Chaque victoire classée rapporte aussi 1 ⚡. L’entraînement ne compte pas pour le rang.</span></li>
+   <li><span class="i">7</span><span><b>Classement.</b> Bronze, Argent, Or, Platine, Diamant, Élite, Champion, puis Unreal. L’adversaire est toujours le même, quel que soit ton rang : ta réussite dépend de ta chance au tirage et de ta façon de jouer tes cartes. Une victoire rapporte beaucoup de points, une défaite en retire peu, et enchaîner les victoires donne un bonus. Chaque victoire classée rapporte des ⚡ selon ta série en cours : 1 ⚡ pour une victoire, 5 ⚡ pour la 5ᵉ d’affilée, jusqu’à 10 ⚡ à partir de la 10ᵉ. Une défaite remet la série à zéro. L’entraînement ne compte pas pour le rang.</span></li>
   </ul><h4 class="dth">Types</h4><ul class="dtc">${chart}</ul><div class="row"><button class="btn pri" id="x">Compris</button></div></div>`;
   const close=modal(o);o.onclick=e=>{if(e.target===o)close()};$("#x").onclick=close}
 function battleHome(){
@@ -3101,7 +3110,7 @@ function duelGo(pk){
     const b=$("#dq");if(b.classList.contains("warn")){G.forfeit=1;finish(false);return}
     b.classList.add("warn");b.textContent="Abandonner ?";setTimeout(()=>{if(b.isConnected){b.classList.remove("warn");b.textContent="←"}},3200)};
   const finish=win=>{if(G.over||!live())return;G.over=1;G.phase="end";const bt=save.bt;let rk=null,got=0,ach=[];
-    if(G.ranked){rk=BT.applyResult(bt,win);bt.seed=1+Math.floor(Math.random()*1e9);got=(win?1:0)+(rk.en||0);if(got)earn(got);gain(win?25:8);
+    if(G.ranked){rk=BT.applyResult(bt,win);bt.seed=1+Math.floor(Math.random()*1e9);/* éclairs de victoire = longueur de la série en cours (1re victoire 1 ⚡, 5e d'affilée 5 ⚡… jusqu'à 10) ; une défaite remet la série à 0 */got=(win?Math.min(10,bt.s):0)+(rk.en||0);if(got)earn(got);gain(win?25:8);
       bt.tw=(bt.tw||0)+G.tw;bt.gd=(bt.gd||0)+G.gd;
       if(win){if(G.sc[1]===0)bt.pf=(bt.pf||0)+1;if(G.trail)bt.cb=(bt.cb||0)+1;const t=G.dec&&G.dec.ty;if(t){bt.sx=bt.sx||[];if(!bt.sx.includes(t))bt.sx.push(t)}}
       ach=checkAch()||[];persist()}
@@ -3111,7 +3120,7 @@ function duelGo(pk){
     const ov=document.createElement("div");ov.className="bres";
     ov.innerHTML=`<div class="brp"><h2 class="${win?"w":"l"}">${win?"Victoire !":G.forfeit?"Abandon":"Défaite"}</h2><p class="dn">${win?"Tu as battu":"Tu as perdu contre"} ${esc(G.name)} · <b>${G.sc[0]} – ${G.sc[1]}</b></p>
      ${G.log.length?`<div class="drt">${G.log.map((x,k)=>{const why=x.tie?(x.by==="hp"?"égalité, les PV départagent":"égalité, tirage au sort"):(x.w?x.ta:x.tb)?"avantage de type":"meilleure note";return `<div class="drw ${x.w?"w":"l"}"><b>${k+1}</b><span class="dn1">${TLOGO(x.mty)} ${esc(x.mn)} <em>${x.a}</em></span><i>${x.w?"✓":"✗"}</i><span class="dn1">${TLOGO(x.oty)} ${esc(x.on)} <em>${x.b}</em></span><small>${x.g?"⭐ 2 pts · ":""}${x.w?"tu gagnes":"il gagne"} : ${why}</small></div>`}).join("")}</div>`:""}
-     <div class="brk">${rk?`<span class="rkd ${rk.dl>0?"u":rk.dl<0?"d":""}">${rk.dl>0?"+":""}${rk.dl} ${rk.from==="Unreal"?"Elo":"pts"}</span><p>${rk.from===rk.to?esc(rk.to)+(rk.elo1?` · Elo ${rk.elo1}`:""):`${esc(rk.from)} → <b>${esc(rk.to)}</b>`}</p>${win?`<p class="pro">⚡ +1 pour la victoire</p>`:""}${win&&G.trail?`<p class="pro">Remontada : tu étais mené 0–2 !</p>`:""}${win&&rk.bonus?`<p class="pro">🔥 Série de ${bt.s} victoires · +${rk.bonus} pts bonus</p>`:""}${rk.promo.map(p=>`<p class="pro">${esc(p.name)} atteint · +${p.en} ⚡</p>`).join("")}`:`<p class="dn">Entraînement : le classement ne change pas.</p>`}${ach.map(a=>`<p class="pro">Succès : ${esc(a.t)} · +${a.e} ⚡</p>`).join("")}</div>
+     <div class="brk">${rk?`<span class="rkd ${rk.dl>0?"u":rk.dl<0?"d":""}">${rk.dl>0?"+":""}${rk.dl} ${rk.from==="Unreal"?"Elo":"pts"}</span><p>${rk.from===rk.to?esc(rk.to)+(rk.elo1?` · Elo ${rk.elo1}`:""):`${esc(rk.from)} → <b>${esc(rk.to)}</b>`}</p>${win?`<p class="pro">⚡ +${Math.min(10,bt.s)} pour la victoire${bt.s>1?` · série de ${bt.s}`:""}</p>`:""}${win&&G.trail?`<p class="pro">Remontada : tu étais mené 0–2 !</p>`:""}${win&&rk.bonus?`<p class="pro">🔥 Série de ${bt.s} victoires · +${rk.bonus} pts bonus</p>`:""}${rk.promo.map(p=>`<p class="pro">${esc(p.name)} atteint · +${p.en} ⚡</p>`).join("")}`:`<p class="dn">Entraînement : le classement ne change pas.</p>`}${ach.map(a=>`<p class="pro">Succès : ${esc(a.t)} · +${a.e} ⚡</p>`).join("")}</div>
      ${hand}
      ${tip?`<p class="dn dtip">💡 Son booster était plus fort que le tien (${oa} de puissance moyenne contre ${ma}). C’est le jeu : au prochain tirage, ce sera peut-être toi !</p>`:""}
      <div class="row"><button class="btn pri" id="bra">Rejouer</button><button class="btn" id="brf">Terminer</button></div></div>`;
