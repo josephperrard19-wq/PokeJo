@@ -846,6 +846,8 @@ select:focus{outline:none;border-color:var(--acc)}
 .zoom .zfv{display:block;margin:12px auto 0;padding:9px 18px;border-radius:999px;border:1px solid rgba(255,207,74,.5);background:rgba(255,207,74,.1);color:#ffcf4a;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.zoom .zfv.on{background:#ffcf4a;color:#1b1400}
 .mvn{color:#ffcf4a!important}
 .stats .mvs b{color:#ffcf4a}
+/* version pas encore obtenue : grisée comme les cartes manquantes du classeur */
+.zoom .cw.zmiss .card{filter:brightness(.38) grayscale(.85) contrast(.95)}.zoom .cw.zmiss .aura{display:none}
 
 /* ===== Duel de cartes ===== */
 /* Accueil */
@@ -1444,11 +1446,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797021257",K="pj-upd",busy=0;
+(function(){var V="1797021577",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797021257";
+window.__BV=V;window.__BV="1797021577";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2813,10 +2815,10 @@ const PIM={};function isImm(c){if(c.ri!=null)return!!c.pk&&c.ri===7;const k=c.id
   if(!PIM[code]){PIM[code]=new Set();const p=PKD.find(x=>x.c===code);if(p)p.k.split("|").forEach(r=>{const f=r.split("~");if(+f[3]===7)PIM[code].add(+f[0])})}return PIM[code].has(n)}
 function zoom(c,o){
   const el=document.createElement("div");el.className="zoom";
-  const draw=o=>`<div class="cw${o.rank>=4?" a"+Math.floor(o.rank):""}">${o.rank>=4?'<i class="aura"></i>':""}${cardHTML(c,Object.assign({},o,{on:1,big:1,tilt:1}))}</div><p class="hint"><b style="color:#fff">${esc(nm(c))}</b>${o.t?" · "+LAB[o.t]+(o.rev?" · Reverse":o.fx?" · Holo":""):""}${o.sub?"<br>"+esc(o.sub):""}</p>`;
+  const draw=o=>`<div class="cw${o.rank>=4?" a"+Math.floor(o.rank):""}${o.vmiss?" zmiss":""}">${o.rank>=4?'<i class="aura"></i>':""}${cardHTML(c,Object.assign({},o,{on:1,big:1,tilt:1}))}</div><p class="hint"><b style="color:#fff">${esc(nm(c))}</b>${o.t?" · "+LAB[o.t]+(o.rev?" · Reverse":o.fx?" · Holo":""):""}${o.sub?"<br>"+esc(o.sub):""}</p>`;
   /* versions possédées (classeur) : normale et/ou reverse (ou holo du 30ᵉ) ; on ne montre que celles qu'on a obtenues */
   const vs=o.vs&&o.vs.length>1?o.vs:null;let cur=o.vs&&o.vs.length?o.vs.find(v=>v.n)||o.vs[0]:null;
-  const paint=()=>{const oo=cur?Object.assign({},o,cur.o):o;const imb=o.imm?`<button type="button" class="zim">▶ Animation immersive</button>`:"";const fv=o.vs?(save.fav||[]).find(f=>f.id===c.id):null,fvb=o.vs?`<button type="button" class="zfv${fv?" on":""}">${fv?"★ Dans tes favoris":"☆ Ajouter aux favoris"}</button>`:"";el.innerHTML=(vs?`<div class="zvs" role="tablist">${vs.map((v,i)=>`<button type="button" data-i="${i}" class="${v===cur?"on":""}${v.n?"":" no"}">${v.l}${v.n>1?` <small>×${v.n}</small>`:v.n?"":` <small>pas obtenue</small>`}</button>`).join("")}</div>`:"")+draw(oo)+imb+fvb+`<p class="tap show">Touche pour fermer · maintiens et glisse pour incliner</p>`;const zb=el.querySelector(".zim");if(zb)zb.onclick=e=>{e.stopPropagation();immersive({c},document.body,1)};
+  const paint=()=>{const oo=cur?Object.assign({},o,cur.o,{vmiss:!cur.n}):o;const imb=o.imm?`<button type="button" class="zim">▶ Animation immersive</button>`:"";const fv=o.vs?(save.fav||[]).find(f=>f.id===c.id):null,fvb=o.vs?`<button type="button" class="zfv${fv?" on":""}">${fv?"★ Dans tes favoris":"☆ Ajouter aux favoris"}</button>`:"";el.innerHTML=(vs?`<div class="zvs" role="tablist">${vs.map((v,i)=>`<button type="button" data-i="${i}" class="${v===cur?"on":""}${v.n?"":" no"}">${v.l}${v.n>1?` <small>×${v.n}</small>`:v.n?"":` <small>pas obtenue</small>`}</button>`).join("")}</div>`:"")+draw(oo)+imb+fvb+`<p class="tap show">Touche pour fermer · maintiens et glisse pour incliner</p>`;const zb=el.querySelector(".zim");if(zb)zb.onclick=e=>{e.stopPropagation();immersive({c},document.body,1)};
     const zf=el.querySelector(".zfv");if(zf)zf.onclick=e=>{e.stopPropagation();save.fav=save.fav||[];const i=save.fav.findIndex(f=>f.id===c.id);
       if(i>=0)save.fav.splice(i,1);else save.fav.unshift({id:c.id,v:cur&&cur.o.rev?"r":cur&&cur.o.fx?"x":""});persist();hap&&hap();paint()};
     const zv=el.querySelector(".zvs");if(zv)zv.onclick=e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;cur=vs[+b.dataset.i];paint()}};
