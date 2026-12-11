@@ -796,6 +796,22 @@ select:focus{outline:none;border-color:var(--acc)}
 .zoom .zim{display:block;margin:10px auto 0;appearance:none;border:0;border-radius:99px;padding:9px 18px;font:inherit;font-weight:800;font-size:.9rem;color:#1d1433;background:linear-gradient(135deg,#ffe9a8,#ff9de2 55%,#8fd8ff);cursor:pointer;position:relative;z-index:5;box-shadow:0 6px 18px -8px rgba(0,0,0,.5)}
 .imm{z-index:5000}
 
+/* tableau du bonus de rareté (écran d'ouverture) */
+.chal.hb .hbs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0 0}
+.chal.hb .hbc{white-space:nowrap;padding:4px 10px;border-radius:99px;background:rgba(127,140,190,.12);border:1px solid rgba(127,140,190,.22);font-size:.78rem;font-weight:700}
+.chal.hb .hbc b{color:#c98a00;margin-left:2px}
+
+/* panneau des taux : lisible, une info par ligne */
+.panel .rts{text-align:left;margin:10px 0}
+.panel .rts h4{margin:0 0 6px}
+.panel .rts .rtl{margin:10px 0 3px;font-weight:800;font-size:.88rem}
+.panel .rts .rtl span{font-weight:600}
+.panel .rts .rtn{margin:6px 0;font-size:.82rem;opacity:.75}
+.panel .rts ul{margin:0;padding:0 0 0 2px;list-style:none;display:flex;flex-direction:column;gap:3px}
+.panel .rts li{font-size:.86rem;padding-left:14px;position:relative}
+.panel .rts li::before{content:"•";position:absolute;left:2px;opacity:.55}
+.panel .rts li b{color:#c98a00}
+
 /* ===== Duel de cartes ===== */
 /* Accueil */
 .dmd{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin:14px 0 10px}
@@ -1390,11 +1406,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796930631",K="pj-upd",busy=0;
+(function(){var V="1796984767",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796930631";
+window.__BV=V;window.__BV="1796984767";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -1886,11 +1902,14 @@ function tierFor(pools,t,rev){const i=LG.indexOf(t),has=k=>pools[LG[k]]&&pools[L
   const k=ord.find(has);return k==null?-1:k}
 function roll(meta,pools){
   const sp=spec(meta),out=[];
-  const take=(g,t,rev)=>{if(rev){const h=g.filter(x=>!isBE(x));if(h.length)g=h}let c;for(let n=0;n<8;n++){c=pickC(g);if(!out.some(o=>o.c.id===c.id&&o.rev===!!rev))break}const tt=t||c.t;out.push({c,t:tt,rank:RANK[tt],rev:!!rev,fx:sp.kind==="anniv"&&RANK[tt]<3})};
+  const take=(g,t,rev)=>{if(rev){const h=g.filter(x=>!isBE(x));if(h.length)g=h}let c;for(let n=0;n<8;n++){c=pickC(g);if(!out.some(o=>o.c.id===c.id&&o.rev===!!rev))break}const tt=t||c.t;out.push({c,t:tt,rank:RANK[tt],rev:!!rev,fx:sp.kind==="anniv"&&RANK[tt]<3,si})};
   const add=(t,rev)=>{const k=tierFor(pools,t,rev);if(k>=0)take(pools[LG[k]],LG[k],rev)};
   const god=sp.kind==="pocket"&&sp.n>=5&&Math.random()<.0005&&(sp.rare?sp.rare.some(x=>pools[x[0]]&&pools[x[0]].length):["IR","SIR","HR"].some(t=>pools[t]&&pools[t].length));
-  (god?sp.s.filter(l=>!l.some(x=>x[0]==="-")).map(()=>sp.rare||[["IR",80],["SIR",15],["HR",5]]):sp.s).forEach(sl=>{if(sp.kind==="pocket"){sl=sl.filter(x=>x[0]==="-"||pools[x[0]]&&pools[x[0]].length);if(!sl.length)return}const k=W(sl);if(k==="-")return;if(k==="rv")add(W(sp.r),1);else if(k[0]==="$"){const g=pools[k];if(g&&g.length)take(g,null,0);else add("RH")}else add(k)});
+  let si=0;(god?sp.s.filter(l=>!l.some(x=>x[0]==="-")).map(()=>sp.rare||[["IR",80],["SIR",15],["HR",5]]):sp.s).forEach((sl,ix)=>{si=ix;if(sp.kind==="pocket"){sl=sl.filter(x=>x[0]==="-"||pools[x[0]]&&pools[x[0]].length);if(!sl.length)return}const k=W(sl);if(k==="-")return;if(k==="rv")add(W(sp.r),1);else if(k[0]==="$"){const g=pools[k];if(g&&g.length)take(g,null,0);else add("RH")}else add(k)});
   /* ordre réel : communes, peu communes, reverse(s), puis la rare, puis le « hit » ; la meilleure carte est donc toujours la dernière */
+  /* Écarlate & Violet / Méga-Évolution : ordre des emplacements du vrai booster — l'illustration rare (ou SIR, hyper rare) prend la place
+     de la 2ᵉ reverse, puis vient la rare (rare, ex, ultra rare) en dernier */
+  if(sp.kind==="modern"){out.forEach((o,i)=>o.k=o.si*100+i);return out.sort((a,b)=>a.k-b.k)}
   const grp=o=>o.rev?1:o.rank>=2?2:0;out.forEach(o=>o.k=grp(o)*10+o.rank+Math.random()*.1);return out.sort((a,b)=>a.k-b.k);
 }
 const RN={R:"rare",RH:"rare holo",DR:"double rare",UR:"ultra rare / EX / GX / V…",IR:"illustration rare",SIR:"illustration spéciale rare",HR:"hyper rare / secrète"};
@@ -1929,7 +1948,7 @@ const streakShow=()=>{const s=save.streak;return s.last===today()||s.last===yest
 function giftState(){if(save.streak.gift===today())return{ok:false};return{ok:true,n:save.streak.last===yest()?save.streak.n+1:1}}
 function claimGift(){const g=giftState();if(!g.ok)return 0;const amt=GIFT[(g.n-1)%7];save.streak={n:g.n,last:today(),gift:today()};earn(amt);const w=checkAch();persist();stat(true);snd("coin");toast(`Cadeau du jour : +${amt} ⚡`+(w.length?` · Succès : ${w[0].t}`:""));return amt}
 /* ---------- Succès : g = catégorie, e = ⚡ offerts. A(…) = succès qui se compte (affiche « 3 / 10 »), B(…) = succès sans compteur ---------- */
-const AG=["Boosters","Collection","Duels","Défis","Progression"];
+const AG=["Boosters","Collection","Duels","Bonus","Progression"];
 const A=(id,g,t,d,e,v,n)=>({id,g,t,d,e,p:s=>[Math.min(n,v(s)||0),n],ok:s=>(v(s)||0)>=n});
 const B=(id,g,t,d,e,f)=>({id,g,t,d,e,ok:f});
 const nOwn=s=>Object.keys(s.own).length,nRk=(s,m)=>Object.values(s.cm||{}).filter(x=>RANK[x[2]]>=m).length,
@@ -1990,15 +2009,15 @@ const ACH=[
  B("r5","Duels","Rang Élite","Atteins le rang Élite",3,s=>rkI(s)>=5),
  B("r6","Duels","Rang Champion","Atteins le rang Champion",4,s=>rkI(s)>=6),
  B("r7","Duels","Rang Unreal","Atteins le rang Unreal",5,s=>rkI(s)>=7),
- A("ch1","Défis","Premier défi","Réussis un défi de booster",1,s=>s.ch.won,1),
- A("ch10","Défis","Chanceux","Réussis 10 défis de booster",2,s=>s.ch.won,10),
- A("ch25","Défis","Veinard","Réussis 25 défis de booster",3,s=>s.ch.won,25),
- A("ch50","Défis","Roi du hasard","Réussis 50 défis de booster",5,s=>s.ch.won,50),
- A("ch3","Défis","Sur une lancée","Réussis 3 défis de suite",1,s=>s.ch.best,3),
- A("ch5","Défis","Série dorée","Réussis 5 défis de suite",3,s=>s.ch.best,5),
- A("gt","Défis","Gros tirage !","Réussis un Gros tirage",2,s=>(s.ch.by||{})["Gros tirage"],1),
- A("jp","Défis","Jackpot !","Réussis un Jackpot",4,s=>(s.ch.by||{})["Jackpot"],1),
- A("jp3","Défis","Roi du jackpot","Réussis 3 Jackpots",6,s=>(s.ch.by||{})["Jackpot"],3),
+ A("ch1","Bonus","Premier bonus","Gagne un bonus de rareté",1,s=>s.ch.won,1),
+ A("ch10","Bonus","Chanceux","Gagne 10 bonus de rareté",2,s=>s.ch.won,10),
+ A("ch25","Bonus","Veinard","Gagne 25 bonus de rareté",3,s=>s.ch.won,25),
+ A("ch50","Bonus","Roi du hasard","Gagne 50 bonus de rareté",5,s=>s.ch.won,50),
+ A("ch3","Bonus","Sur une lancée","Bonus de rareté sur 3 boosters de suite",1,s=>s.ch.best,3),
+ A("ch5","Bonus","Série dorée","Bonus de rareté sur 5 boosters de suite",3,s=>s.ch.best,5),
+ A("gt","Bonus","Gros tirage !","Tire une ultra rare ou une illustration rare (ou mieux)",2,s=>(s.ch.by||{})["Gros tirage"],1),
+ A("jp","Bonus","Jackpot !","Tire une illustration spéciale rare ou une hyper rare",4,s=>(s.ch.by||{})["Jackpot"],1),
+ A("jp3","Bonus","Roi du jackpot","Tire 3 illustrations spéciales rares ou hyper rares",6,s=>(s.ch.by||{})["Jackpot"],3),
  A("l5","Progression","Dresseur confirmé","Atteins le niveau 5",1,s=>lvOf(s.xp),5),
  A("l10","Progression","Dresseur d’élite","Atteins le niveau 10",2,s=>lvOf(s.xp),10),
  A("l20","Progression","Dresseur de légende","Atteins le niveau 20",3,s=>lvOf(s.xp),20),
@@ -2298,6 +2317,18 @@ function novelty(meta,pools){const N=240,cnt=Array(12).fill(0);
 const PCH={2:"◆◆◆",3:"✧",4:"◆◆◆◆",5:"☆",6:"☆☆",7:"☆☆☆"};
 function pChal(meta,pools){let cand=[];[4,5,6,7].forEach(m=>{if(cand.length>=3)return;const p=chance(meta,m,pools);if(p>.0005&&p<.9&&!cand.some(c=>Math.abs(c.p-p)<1e-6))cand.push({m,p})});
   return cand.sort((a,b)=>b.p-a.p).map((c,i)=>{const[ic,n]=CHN[i];return{k:"r",p:c.p,d:c.m>=7?"Une carte ☆☆☆ ou ♛":`Une carte ${PCH[c.m]} ou mieux`,test:l=>bestR(l)>=c.m,ic,n,i:i+1,en:[1,3,10][i]}})}
+/* Bonus d'éclairs selon la meilleure carte du booster (remplace les défis).
+   Plus la carte est difficile à obtenir DANS CETTE EXTENSION, plus elle rapporte : ⚡ ≈ c ÷ (chance d'avoir au moins
+   une carte de ce niveau par booster), de 1 à 8, avec c réglé pour que chaque extension rende la même moyenne. Une ex de Méga-Évolution (fréquente) rapporte donc moins
+   qu'une EX de XY (plus rare). En moyenne ≈ 0,4 à 0,6 ⚡ par booster, comme les anciens défis. */
+function hitLv(meta,pools,r){if(!pools.__hb){const P={};for(let k=4;k<=8;k++)P[k]=k>7?0:chance(meta,k,pools);
+    /* on cherche le barème qui donne ≈ 0,45 ⚡ par booster en moyenne dans CETTE extension (même rendement partout) */
+    const tab=c=>{const e={};let m=0;for(let k=4;k<=7;k++){const p=P[k];e[k]=p>=.45||p<=0?0:Math.max(m,clamp(Math.round(c/Math.max(p,.005)),1,8));if(e[k])m=e[k]}return e},
+      ev=e=>{let v=0;for(let k=4;k<=7;k++)if(e[k])v+=(P[k]-P[k+1])*e[k];return v};
+    let best=null;for(let c=.05;c<=1.2;c+=.01){const e=tab(c),d=Math.abs(ev(e)-.45);if(!best||d<best.d)best={e,d}}pools.__hb=best.e}
+  return pools.__hb[r]||0}
+function hitEn(meta,pools,list){const b=list.filter(p=>!p.rev).reduce((a,p)=>!a||p.rank>a.rank?p:a,null);if(!b||b.rank<4)return{en:0,p:b};return{en:hitLv(meta,pools,Math.floor(b.rank)),p:b}}
+function hitTable(meta,pools){const o=[];[4,5,6,7].forEach(r=>{const e=hitLv(meta,pools,r);if(e&&!o.some(x=>x.r===r))o.push({r,e})});return o}
 function chalFor(meta,pools){if(meta.pk&&spec(meta).kind==="pocket")return pChal(meta,pools);
   let cand=[];[3,4,5,6,7].forEach(m=>{const p=chance(meta,m,pools);if(p>.0005&&p<.9&&!cand.some(c=>Math.abs(c.p-p)<1e-6))cand.push({m,p})});
   if(cand.length>3){const a=cand[0],z=cand[cand.length-1],tg=Math.sqrt(a.p*z.p),mid=cand.slice(1,-1).reduce((x,y)=>Math.abs(Math.log(y.p/tg))<Math.abs(Math.log(x.p/tg))?y:x);cand=[a,mid,z]}
@@ -2396,7 +2427,7 @@ function info(){
   const o=document.createElement("div");o.className="modal";
   o.innerHTML=`<div class="panel" role="dialog" aria-label="Comment ça marche"><h3>Comment ça marche</h3><ul class="how">
    <li><span class="i">1</span><span><b>1 booster = 1 énergie ⚡.</b> Tu pars avec ${ENMAX} ⚡. Elle se recharge toute seule : +1 ⚡ toutes les ${ENT/60000} minutes, même page fermée, jusqu’à ${ENMAX}.</span></li>
-   <li><span class="i">2</span><span><b>Les défis rendent de l’énergie.</b> Avant d’ouvrir, choisis un défi : plus il est rare, plus il rapporte (de 1 à 12 ⚡). Il se joue sur la dernière carte.</span></li>
+   <li><span class="i">2</span><span><b>Les grosses cartes rendent de l’énergie.</b> Ta meilleure carte du booster te rapporte des ⚡ (de 1 à 8) : plus elle est rare dans l’extension, plus elle rapporte.</span></li>
    <li><span class="i">3</span><span><b>Sans énergie, entraîne-toi.</b> Cartes et XP ne sont pas enregistrés, mais chaque booster charge une jauge : ${TRN} points = 1 ⚡.</span></li>
    <li><span class="i">4</span><span><b>Débloque la suite.</b> Obtiens 10 à 30 cartes différentes d’une extension pour ouvrir la suivante.</span></li>
    <li><span class="i">5</span><span><b>Autres sources.</b> Cadeau et missions du jour, médailles d’extension, succès, niveaux et victoires en duel classé.</span></li>
@@ -2482,6 +2513,10 @@ function wheel(L,open,sel){if(!L)return;const a=[...L.querySelectorAll(".pbt")];
   addEventListener("resize",()=>{if(!L.isConnected)return;geo();paint()});
   const k0=sel!=null?a.findIndex(b=>b.dataset.b===String(sel)):-1;pos=tg=k0>=0?k0:Math.floor((N-1)/2);
   requestAnimationFrame(()=>{geo();paint();setTimeout(()=>{ready=true},200)})}
+/* taux de tirage : une info par ligne (phrases séparées, listes en puces) */
+function ratesHTML(s){return s.split(/\.\s+(?=[A-ZÀ-Ý0-9«◆☆✧♛(])/).map(x=>x.replace(/\.$/,"").trim()).filter(Boolean).map(x=>{const m=x.match(/^([^:]{2,60}?)\s:\s(.+)$/);
+  if(!m)return`<p class="rtn">${esc(x)}.</p>`;const it=[];let dep=0,cur="";for(let i=0;i<m[2].length;i++){const ch=m[2][i];if(ch==="("||ch==="«")dep++;else if(ch===")"||ch==="»")dep--;if(ch===","&&m[2][i+1]===" "&&!dep){it.push(cur.trim());cur="";i++;continue}cur+=ch}if(cur.trim())it.push(cur.trim());if(it.length>1&&/ et /.test(it[it.length-1])&&!/\d\s?%/.test(it[it.length-1])){const z=it.pop().split(/ et /);it.push(...z)}
+  return it.length>1?`<p class="rtl">${esc(m[1])}</p><ul>${it.map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:`<p class="rtl">${esc(m[1])} : <span>${esc(m[2])}</span></p>`}).join("")}
 async function openSet(id,bid){
   const meta=byId[id];if(!meta)return;if(!isOpen(meta)){lockModal(meta);return}
   if(isP(meta)&&bid===undefined)return pocketPick(meta);
@@ -2496,9 +2531,8 @@ async function openSet(id,bid){
   const enN=S.cards.filter(c=>c.enImg).length;
   const defs=chalFor(meta,pools);let cpk=defs.length?Math.max(1,Math.min(save.ch.pick||1,defs.length)):0;let real=canPay();
   const cdesc=()=>{const c=defs[cpk-1];return c?`${c.d} · ≈ ${pct(c.p)} % · +${real?c.en+" ⚡":c.en*2+" pts"}`:""};
-  const chalHTML=()=>`<div class="chal">${!real||save.ch.streak?`<div class="ch-h"><small>${!real?"Entraînement":`Série ${save.ch.streak}`}</small></div>`:""}
-    <div class="cos">${defs.map(c=>`<button class="co${cpk===c.i?" on":""}" data-c="${c.i}"><b>${c.n}</b></button>`).join("")}</div>
-    <p class="cd" id="cd">${cdesc()}</p></div>`;
+  const HT=hitTable(meta,pools),hl=r=>meta.pk?({4:"◆◆◆◆",5:"☆",6:"☆☆",7:"☆☆☆"})[r]:({4:"Double rare",5:"Illus. / ultra rare",6:"Illus. spéciale",7:"Hyper rare"})[r];
+  const chalHTML=()=>"";
   /* le booster est tiré dès l'arrivée sur l'écran : les images se chargent pendant que le joueur choisit son défi, l'ouverture est donc fluide */
   const list0=roll(meta,pools),first0=[0,1,2,list0.length-1],pre0=Promise.all(first0.map(k=>preload(cardImg(list0[k].c)))).then(()=>list0.forEach((p,k)=>{if(!first0.includes(k))preload(cardImg(p.c))}));
   sm.innerHTML=`<div class="stg open"><div class="pk2"><div class="l">${pkHTML(meta,"pk")}${goalHTML(meta)}<p class="hint" id="hn"></p></div>
@@ -2515,7 +2549,8 @@ async function openSet(id,bid){
   $("#more").onclick=()=>{const o=document.createElement("div");o.className="modal";const nb=save.pb[id]||0;
     o.innerHTML=`<div class="panel" role="dialog" aria-label="${esc(meta.fr)}"><h3>${esc(meta.fr)}</h3>
      <p class="dn">${nb} booster${nb>1?"s":""} ouvert${nb>1?"s":""} dans cette extension.</p>
-     <div><h4>Taux de tirage</h4><p>${ratesTxt(meta)}</p></div>
+     <div class="rts"><h4>Taux de tirage</h4>${ratesHTML(ratesTxt(meta))}</div>
+     ${HT.length?`<div class="rts"><h4>Bonus d’éclairs</h4><p class="rtn">Ta meilleure carte du booster rapporte :</p><ul>${HT.map(x=>`<li>${hl(x.r)}${x.r<7?" (ou mieux)":""} <b>⚡ ${x.e}</b></li>`).join("")}</ul><p class="rtn">En entraînement, c’est le double en points.</p></div>`:""}
      ${enN?`<p class="dn">${enN>S.cards.length/2?"Version française sans illustrations dans TCGdex : les images sont en anglais.":`${enN} carte${enN>1?"s":""} avec une illustration en anglais (version française indisponible).`}</p>`:""}
      <div class="row"><button class="btn sm" id="mine">Voir mes cartes</button><button class="btn sm" id="art">${art(id)?"Changer le visuel":"Ajouter un visuel"}</button></div>
      <button class="btn pri" id="x">Fermer</button></div>`;
@@ -2524,9 +2559,9 @@ async function openSet(id,bid){
     $("#mine").onclick=()=>{close();closeScene();tab="coll";cview="set";cur=id;show()}};
   let x0=null,moved=0,done=false,tearing=false,last=0,pr=0,tsn=0;
   let multi=1;
-  const fire=async()=>{if(done)return;if(multi>1&&!(save.free||save.en>=10))multi=1;if(multi>1){done=true;tearing=true;enHook=null;pk.classList.add("go");inf.remove();sm.querySelectorAll(".pk2 .r,#hn,.pk2 .goal").forEach(e=>e.style.opacity=0);return runMulti(S,meta,pools,list0,pre0,sc,!cpk?null:defs[cpk-1])}
+  const fire=async()=>{if(done)return;if(multi>1&&!(save.free||save.en>=10))multi=1;if(multi>1){done=true;tearing=true;enHook=null;pk.classList.add("go");inf.remove();sm.querySelectorAll(".pk2 .r,#hn,.pk2 .goal").forEach(e=>e.style.opacity=0);return runMulti(S,meta,pools,list0,pre0,sc,{auto:1,meta,pools})}
     done=true;tearing=true;enHook=null;const train=!canPay();if(!train)spend();enFreeze=save.en;persist();stat(true);pk.classList.add("go");inf.remove();sm.querySelectorAll(".pk2 .r,#hn,.pk2 .goal").forEach(e=>e.style.opacity=0);
-    const chal=!cpk?null:defs[cpk-1],list=list0;
+    const chal={auto:1,meta,pools},list=list0;
     await Promise.all([sleep(620),Promise.race([pre0,sleep(3500)])]);
     const R=train?settleTrain(meta,list,chal):settle(meta,list,chal);if(scene===sc)reveal(S,meta,list,R)};
   /* un simple appui déchire le booster ; on peut aussi le déchirer en glissant */
@@ -2555,7 +2590,8 @@ function settle(meta,list,chal){
   save.mh=Math.max(save.mh||0,list.filter(p=>!p.rev&&p.rank>=4).length);save.packs++;save.total+=list.length;save.pb[meta.id]=(save.pb[meta.id]||0)+1;
   const R={fresh,dup,xpc,xp,missions:[],bonus:0,mast:[],won:[],unl:[],up:0,L0};
   R.up=gain(xp).up;
-  if(chal){const c=chal,ch=save.ch,pot=c.en,ok=!!c.test(list,fresh);ch.tot++;
+  if(chal&&chal.auto){const h=hitEn(chal.meta,chal.pools,list),ch=save.ch;ch.tot++;if(h.en){earn(h.en);ch.won++;ch.streak++;ch.best=Math.max(ch.best||0,ch.streak);ch.by=ch.by||{};const r=Math.floor(h.p.rank);if(r>=5)ch.by["Gros tirage"]=(ch.by["Gros tirage"]||0)+1;if(r>=6)ch.by["Jackpot"]=(ch.by["Jackpot"]||0)+1}else ch.streak=0;R.chal={auto:1,ok:h.en>0,en:h.en,pot:h.en,p:h.p,streak:0}}
+  else if(chal){const c=chal,ch=save.ch,pot=c.en,ok=!!c.test(list,fresh);ch.tot++;
     if(ok){ch.by=ch.by||{};ch.by[c.n]=(ch.by[c.n]||0)+1;ch.streak++;ch.won++;ch.best=Math.max(ch.best||0,ch.streak);earn(pot);R.chal={c,ok:true,pot,en:pot,streak:ch.streak}}
     else{const lost=ch.streak;ch.streak=0;R.chal={c,ok:false,pot,en:0,streak:0,lost}}}
   const mt=dayTrack(meta,list,fresh);R.missions=mt.done;R.bonus=mt.bonus;mt.done.forEach(m=>earn(m.en));earn(mt.bonus);
@@ -2566,7 +2602,8 @@ function settle(meta,list,chal){
 function settleTrain(meta,list,chal){save.tr=(save.tr||0)+1;
   const seen=new Set(),fr=list.map(p=>{const f=!save.own[p.c.id]&&!seen.has(p.c.id);seen.add(p.c.id);return f});
   let pts=1,R={train:1,fresh:list.map(()=>false),dup:[],xpc:[],xp:0,en:0,missions:[],bonus:0,mast:[],won:[],unl:[],up:0,L0:lv(),L1:lv(),chal:null};
-  if(chal){const ok=!!chal.test(list,fr),pot=chal.en*2;if(ok)pts+=pot;R.chal={c:chal,ok,pot,en:pot,streak:0,train:1}}
+  if(chal&&chal.auto){const h=hitEn(chal.meta,chal.pools,list),pot=h.en*2;if(pot)pts+=pot;R.chal={auto:1,ok:pot>0,en:pot,pot,p:h.p,streak:0,train:1}}
+  else if(chal){const ok=!!chal.test(list,fr),pot=chal.en*2;if(ok)pts+=pot;R.chal={c:chal,ok,pot,en:pot,streak:0,train:1}}
   save.tp=(save.tp||0)+pts;let e=0;while(save.tp>=TRN&&save.en<ENMAX){save.tp-=TRN;e++;earn(1)}if(save.tp>=TRN)save.tp=TRN-1;
   R.pts=pts;R.en=e;R.tp=save.tp;persist();stat();return R}
 
@@ -2597,11 +2634,12 @@ function reveal(S,meta,list,R){
       for(let x=0;x<10;x++){const s=document.createElement("i");s.className="pt rpt";const an=Math.random()*6.28,d=70+Math.random()*90;s.style.cssText=`--dx:${Math.cos(an)*d}px;--dy:${Math.sin(an)*d}px;animation-delay:${.1+Math.random()*.25}s`;cw.appendChild(s);setTimeout(()=>s.remove(),1600)}}
     if(p.rank>=4){const a=document.createElement("i");a.className="aura";cw.appendChild(a);cw.classList.add("a"+Math.floor(p.rank))}
     if(p.rank>=5){const r=document.createElement("i");r.className="rays";cw.appendChild(r);for(let x=0;x<28;x++){const s=document.createElement("i");s.className="pt";const a=Math.random()*6.28,d=110+Math.random()*170;s.style.cssText=`--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-delay:${Math.random()*.35}s`;cw.appendChild(s)}}
-    if(chal&&k===n-1){$("#h").insertAdjacentHTML("beforeend",chal.ok?`<span class="cres ok">✓ Défi réussi · +${chal.en} ${R.train?"pts":"⚡"}${chal.streak>1?` · série ${chal.streak}`:""}</span>`:`<span class="cres ko">Défi manqué${chal.lost?` · série de ${chal.lost} perdue`:""}</span>`);
-      if(chal.ok){const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),800);snd("top")}}};
+    if(chal&&chal.auto){if(chal.ok&&chal.p&&list[k]===chal.p)$("#h").insertAdjacentHTML("beforeend",`<span class="cres ok">⚡ +${chal.en} ${R.train?"pts":"éclair"+(chal.en>1?"s":"")} pour cette carte</span>`)}
+    else if(chal&&k===n-1){$("#h").insertAdjacentHTML("beforeend",chal.ok?`<span class="cres ok">✓ Défi réussi · +${chal.en} ${R.train?"pts":"⚡"}${chal.streak>1?` · série ${chal.streak}`:""}</span>`:`<span class="cres ko">Défi manqué${chal.lost?` · série de ${chal.lost} perdue`:""}</span>`);
+      if(chal.ok&&!chal.auto){const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),800);snd("top")}}};
   const go=()=>{if(flipped)return;clearTimeout(timer);flipped=true;const cd=cws[i].querySelector(".card"),p=list[i];cd.classList.remove("tense");cd.classList.add("on");setTimeout(()=>cd.classList.add("fl"),760);if(!(chal&&chal.ok))snd(p.rank>=6?"top":p.rank===5?"ur":p.rank>=4?"hit":"flip");describe(i)};
   const enter=k=>{const p=list[k];i=k;mount(k);mount(k+1);if(k>=2){const o=cws[k-2];setTimeout(()=>{if(o&&!o.classList.contains("cur"))o.innerHTML=""},400)}cws[k].classList.add("cur");$("#ss").textContent=`${k+1} / ${n}`;dots.forEach((d,x)=>d.className=x<k?"d":x===k?"c":"");dk.classList.toggle("s",k<n-1);glow(0);
-    flipped=true;if(!(chal&&chal.ok&&k===n-1)&&(k||p.rank>=4))snd(p.rank>=6?"top":p.rank===5?"ur":p.rank>=4?"hit":"flip");describe(k)};
+    flipped=true;if(!(chal&&chal.ok&&!chal.auto&&k===n-1)&&(k||p.rank>=4))snd(p.rank>=6?"top":p.rank===5?"ur":p.rank>=4?"hit":"flip");describe(k)};
   const next=()=>{if(busy)return;const old=cws[i];old.classList.remove("cur");old.classList.add("gone");glow(0);
     if(i>=n-1){busy=true;act=null;setTimeout(()=>{if(scene===sc)end()},170);return}
     enter(i+1)};
@@ -2633,9 +2671,9 @@ function mqEnd(mq){if(!scene||scene!==mq.sc)return;const sm=$("#sm");sm.onclick=
   glow(0);$("#ss").textContent="";enFreeze=null;mq.k=mq.n;
   const all=[];mq.lists.forEach((l,b)=>l.forEach((p,k)=>all.push({p,b,k,f:mq.Rs[b].fresh[k]})));
   const best=all.reduce((a,x)=>(x.p.rank>a.p.rank?x:a),all[0]),nn=all.filter(x=>x.f).length,xp=mq.Rs.reduce((a,R)=>a+R.xp,0),en=mq.Rs.reduce((a,R)=>a+(R.en||0),0),unl=[...new Map(mq.Rs.flatMap(R=>R.unl).map(s=>[s.id,s])).values()],hits=all.filter(x=>x.p.rank>=4).length;
-  const can10=()=>save.free||save.en>=10,meta=mq.meta,S=mq.S;const chs=mq.Rs.filter(R=>R.chal),chw=chs.length?{ok:chs.filter(R=>R.chal.ok).length}:null;
+  const can10=()=>save.free||save.en>=10,meta=mq.meta,S=mq.S;const chs=mq.Rs.filter(R=>R.chal&&!R.chal.auto),chw=chs.length?{ok:chs.filter(R=>R.chal.ok).length}:null,hb=mq.Rs.reduce((a,R)=>a+(R.chal&&R.chal.auto?R.chal.en:0),0);
   sm.innerHTML=`<div class="stg rcp mqs"><div class="rt"><h3>10 boosters ouverts</h3><p>Meilleure carte : <b>${esc(nm(best.p.c))}</b> · ${labOf(best.p)}</p></div>
-   <div class="stats"><div><b>${nn}</b><small>nouvelle${nn>1?"s":""}</small></div><div><b>${hits}</b><small>carte${hits>1?"s":""} rare${hits>1?"s":""}</small></div>${chw?`<div><b>${chw.ok}/10</b><small>défis réussis</small></div>`:`<div><b>+${xp}</b><small>XP</small></div>`}${en?`<div class="g"><b>+${en}</b><small>⚡</small></div>`:""}</div>
+   <div class="stats"><div><b>${nn}</b><small>nouvelle${nn>1?"s":""}</small></div><div><b>${hits}</b><small>carte${hits>1?"s":""} rare${hits>1?"s":""}</small></div>${chw?`<div><b>${chw.ok}/10</b><small>défis réussis</small></div>`:hb?`<div><b>+${hb} ⚡</b><small>bonus rareté</small></div>`:`<div><b>+${xp}</b><small>XP</small></div>`}${en?`<div class="g"><b>+${en}</b><small>⚡</small></div>`:""}</div>
    ${unl.length?`<div class="unl"><b>Nouvelle extension débloquée</b><span>${unl.map(s=>esc(s.fr)).join(" · ")}</span></div>`:""}
    <div class="mqg">${mq.lists.map((l,b)=>`<div class="mqr"><span class="mqn">${b+1}</span><div class="mql">${l.map((p,k)=>`<div class="rc">${cardHTML(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,on:1,hov:1,attr:`data-b="${b}" data-k="${k}"`})}${mq.Rs[b].fresh[k]?'<div class="tag"><span class="new">NOUVEAU</span></div>':""}</div>`).join("")}</div></div>`).join("")}</div>
    <p class="hint" id="bal"></p>
@@ -2655,7 +2693,7 @@ function recap(S,meta,list,R){
   R.missions.forEach(m=>evs.push(["a4",`Mission : ${m.t} · +${m.en} ⚡`]));if(R.bonus)evs.push(["a6",`Missions du jour terminées · +${R.bonus} ⚡`]);
   R.mast.forEach(m=>evs.push(["a6",`« ${m.s.fr} » à ${m.t} · +${m.en} ⚡`]));
   R.won.forEach(w=>evs.push(["a5",`Succès : ${w.t} · +${w.e} ⚡`]));
-  const ch=R.chal,vd=ch?`<div class="vd ${ch.ok?"ok":"ko"}"><b>${ch.ok?"Défi réussi":"Défi manqué"}</b><span>${esc(ch.c.n)}${ch.ok?` · +${ch.en} ${R.train?"pts":"⚡"}${ch.streak>1?` · série ${ch.streak}`:""}`:(ch.lost?` · série de ${ch.lost} perdue`:"")}</span></div>`:"";
+  const ch=R.chal,vd=ch&&ch.auto?(ch.ok?`<div class="vd ok"><b>Bonus de rareté · +${ch.en} ${R.train?"pts":"⚡"}</b><span>${esc(nm(ch.p.c))} · ${labOf(ch.p)}</span></div>`:""):ch?`<div class="vd ${ch.ok?"ok":"ko"}"><b>${ch.ok?"Défi réussi":"Défi manqué"}</b><span>${esc(ch.c.n)}${ch.ok?` · +${ch.en} ${R.train?"pts":"⚡"}${ch.streak>1?` · série ${ch.streak}`:""}`:(ch.lost?` · série de ${ch.lost} perdue`:"")}</span></div>`:"";
   const nx=meta.next,h=own(meta.id),nd=goal(meta),bar=v=>`<span class="bar"><i style="width:${Math.min(100,v)}%"></i></span>`;
   const goalB=R.train?`<div class="goal"><span>Charge d’entraînement : <b>${save.tp||0}</b> / ${TRN}${R.en?" · +1 ⚡ gagné":""}</span>${bar((save.tp||0)/TRN*100)}</div>`:nx&&!isOpen(nx)?`<button type="button" class="goal gb" data-coll="${meta.id}"><span>Pour débloquer « ${esc(nx.fr)} » : <b>${h}</b> / ${nd} <i class="chev">›</i></span>${bar(h/nd*100)}</button>`:`<button type="button" class="goal gb" data-coll="${meta.id}"><span>Voir la collection : <b>${h}</b> / ${meta.tot} <i class="chev">›</i></span>${bar(meta.tot?h/meta.tot*100:0)}</button>`;
   const u0=R.unl[0],balT=()=>R.train?"Entraînement : cartes et XP non enregistrés":save.free?"":`Énergie : <b style="color:var(--gold)">⚡ ${enTxt()}</b>${save.en<ENMAX?` · prochain dans ${mmss(enWait())}`:""}`,agT=()=>canPay()?`Encore un booster${save.free?"":" · ⚡ 1"}`:"S’entraîner encore";
@@ -2775,7 +2813,7 @@ function trophies(){
   app.innerHTML=`<section class="prof"><div class="pf-l"><b>${L}</b><small>Niveau</small></div><div class="pf-r"><span class="pg"><i style="width:${Math.round((save.xp-a)/(b-a)*100)}%"></i></span><small>${save.xp-a} / ${b-a} XP pour le niveau ${L+1}</small></div></section>
   <div class="kpis"><div class="kpi"><b>${save.packs}</b><span>Boosters ouverts</span></div><div class="kpi"><b>${ks}</b><span>Cartes différentes</span></div><div class="kpi"><b class="s">${save.packs?bl:"—"}</b><span>Meilleure rareté</span></div></div>
   <div class="rows"><button class="row2" id="gobt"><span>Rang classé</span><span class="rv">${RK.name}${save.bt.rp>=1700?" · Elo "+(save.bt.elo||1000):""} · ${save.bt.w} V / ${save.bt.l} D</span></button></div>
-  <p class="sub">Défis réussis : ${save.ch.won} / ${save.ch.tot} · Entraînements : ${save.tr||0}${sk?` · Série : ${sk} jour${sk>1?"s":""}`:""}</p>
+  <p class="sub">Bonus de rareté : ${save.ch.won} / ${save.ch.tot} boosters · Entraînements : ${save.tr||0}${sk?` · Série : ${sk} jour${sk>1?"s":""}`:""}</p>
   ${AGH}
   ${ms.length?`<h3 class="h3">Maîtrise des extensions</h3><div class="mast">${ms.map(s=>{const o=own(s.id),t=s.tot||1,ml=masteryLv(s);return `<div><span>${ml?MEDAL[ml-1]+" ":""}${esc(s.fr)}</span><span class="pg"><i style="width:${Math.min(100,o/t*100)}%"></i></span><small>${o} / ${t} cartes</small></div>`}).join("")}</div>`:""}
   <h3 class="h3">Meilleures cartes tirées</h3>
