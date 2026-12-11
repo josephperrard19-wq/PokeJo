@@ -845,6 +845,7 @@ select:focus{outline:none;border-color:var(--acc)}
 @media (prefers-reduced-motion:reduce){.cw .fxr,.cw .fxl,.cw .fxs{display:none}.cw.hxs .card{animation:none}}
 .zoom .zfv{display:block;margin:12px auto 0;padding:9px 18px;border-radius:999px;border:1px solid rgba(255,207,74,.5);background:rgba(255,207,74,.1);color:#ffcf4a;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.zoom .zfv.on{background:#ffcf4a;color:#1b1400}
 .mvn{color:#ffcf4a!important}
+.stats .mvs b{color:#ffcf4a}
 
 /* ===== Duel de cartes ===== */
 /* Accueil */
@@ -1443,11 +1444,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797020737",K="pj-upd",busy=0;
+(function(){var V="1797021257",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797020737";
+window.__BV=V;window.__BV="1797021257";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2789,8 +2790,8 @@ function recap(S,meta,list,R){
   const nx=meta.next,h=own(meta.id),nd=goal(meta),bar=v=>`<span class="bar"><i style="width:${Math.min(100,v)}%"></i></span>`;
   const goalB=R.train?`<div class="goal"><span>Charge d’entraînement : <b>${save.tp||0}</b> / ${TRN}${R.en?" · +1 ⚡ gagné":""}</span>${bar((save.tp||0)/TRN*100)}</div>`:nx&&!isOpen(nx)?`<button type="button" class="goal gb" data-coll="${meta.id}"><span>Pour débloquer « ${esc(nx.fr)} » : <b>${h}</b> / ${nd} <i class="chev">›</i></span>${bar(h/nd*100)}</button>`:`<button type="button" class="goal gb" data-coll="${meta.id}"><span>Voir la collection : <b>${h}</b> / ${meta.tot} <i class="chev">›</i></span>${bar(meta.tot?h/meta.tot*100:0)}</button>`;
   const u0=R.unl[0],balT=()=>R.train?"Entraînement : cartes et XP non enregistrés":save.free?"":`Énergie : <b style="color:var(--gold)">⚡ ${enTxt()}</b>${save.en<ENMAX?` · prochain dans ${mmss(enWait())}`:""}`,agT=()=>canPay()?"Retour au booster":"S’entraîner encore";
-  const stats=R.train?`<div class="stats"><div><b>+${R.pts}</b><small>point${R.pts>1?"s":""}</small></div><div><b>${save.tp||0}/${TRN}</b><small>charge</small></div>${R.en?`<div class="g"><b>+${R.en}</b><small>⚡</small></div>`:""}</div>`:`<div class="stats"><div><b>${nn}</b><small>nouvelle${nn>1?"s":""}</small></div><div><b>+${R.xp}</b><small>XP</small></div>${R.en?`<div class="g"><b>+${R.en}</b><small>⚡</small></div>`:""}</div>`;
-  sm.innerHTML=`<div class="stg rcp"><div class="rcx"><div class="rcl"><div class="recap${n===10||n===5?" n5":n===9?" n3":""}">${list.map((p,k)=>`<div class="rc">${cardHTML(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,on:1,hov:1,attr:`data-k="${k}"`})}${R.fresh[k]||p.rev?`<div class="tag">${R.fresh[k]?'<span class="new">NOUVEAU</span>':'<span>Reverse</span>'}</div>`:""}</div>`).join("")}</div><p class="hint">Touche une carte pour l’agrandir</p></div>
+  const nmv=(R.mv||[]).filter(Boolean).length;const stats=R.train?`<div class="stats"><div><b>+${R.pts}</b><small>point${R.pts>1?"s":""}</small></div><div><b>${save.tp||0}/${TRN}</b><small>charge</small></div>${R.en?`<div class="g"><b>+${R.en}</b><small>⚡</small></div>`:""}</div>`:`<div class="stats"><div><b>${nn}</b><small>nouvelle${nn>1?"s":""}</small></div>${nmv?`<div class="mvs"><b>✦ ${nmv}</b><small>master set</small></div>`:""}<div><b>+${R.xp}</b><small>XP</small></div>${R.en?`<div class="g"><b>+${R.en}</b><small>⚡</small></div>`:""}</div>`;
+  sm.innerHTML=`<div class="stg rcp"><div class="rcx"><div class="rcl"><div class="recap${n===10||n===5?" n5":n===9?" n3":""}">${list.map((p,k)=>`<div class="rc">${cardHTML(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,on:1,hov:1,attr:`data-k="${k}"`})}${R.fresh[k]||p.rev||(R.mv||[])[k]?`<div class="tag">${R.fresh[k]?'<span class="new">NOUVEAU</span>':(R.mv||[])[k]?'<span class="new mvn">✦ MASTER</span>':'<span>Reverse</span>'}</div>`:""}</div>`).join("")}</div><p class="hint">Touche une carte pour l’agrandir</p></div>
   <div class="rcr"><div class="rt"><h3>${R.train?"Entraînement":"Résultat"}</h3><p>Meilleure carte : <b>${esc(nm(list[top].c))}</b> · ${labOf(list[top])}</p></div>
   ${stats}${vd}
   ${R.unl.length?`<div class="unl"><b>Nouvelle extension débloquée</b><span>${R.unl.map(s=>esc(s.fr)).join(" · ")}</span></div>`:""}
@@ -2826,7 +2827,7 @@ function zoom(c,o){
 function cvers(c,t){const n=save.own[c.id]||0,r=(save.rv||{})[c.id]||0,x=(save.fx||{})[c.id]||0,nn=Math.max(0,n-r-x),rk=RANK[t]||0,v=[];
   const sid=(save.cm[c.id]||[])[3]||c.id.slice(0,c.id.lastIndexOf("-")),m=byId[sid],sp=m?spec(m):{},an=sp.kind==="anniv"&&rk<3,
     rvOk=!c.pk&&sp.kind!=="pocket"&&(sp.r||[]).some(y=>y[0]===t&&y[1]>0)&&!isBE(c);
-  if(!an||nn)v.push({l:"Normale",n:nn,o:{}});if(rvOk||r)v.push({l:"Reverse",n:r,o:{rev:true}});if(an||x)v.push({l:"Holo",n:x,o:{fx:true,rank:Math.min(rk,2)}});
+  if(!an||nn)v.push({l:rk>=3||hrId(c.id,rk)?"Holo":"Normale",n:nn,o:{}});if(rvOk||r)v.push({l:"Reverse",n:r,o:{rev:true}});if(an||x)v.push({l:"Holo",n:x,o:{fx:true,rank:Math.min(rk,2)}});
   if(!v.some(y=>y.n)&&v.length)v[0].n=n;return v}
 
 /* ----- Classeur : toutes les cartes ou une extension ----- */
