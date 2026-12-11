@@ -844,6 +844,7 @@ select:focus{outline:none;border-color:var(--acc)}
 @keyframes hxs{0%{scale:.94}45%{scale:1.06}100%{scale:1}}
 @media (prefers-reduced-motion:reduce){.cw .fxr,.cw .fxl,.cw .fxs{display:none}.cw.hxs .card{animation:none}}
 .zoom .zfv{display:block;margin:12px auto 0;padding:9px 18px;border-radius:999px;border:1px solid rgba(255,207,74,.5);background:rgba(255,207,74,.1);color:#ffcf4a;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.zoom .zfv.on{background:#ffcf4a;color:#1b1400}
+.mvn{color:#ffcf4a!important}
 
 /* ===== Duel de cartes ===== */
 /* Accueil */
@@ -1442,11 +1443,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797020108",K="pj-upd",busy=0;
+(function(){var V="1797020737",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797020108";
+window.__BV=V;window.__BV="1797020737";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2584,6 +2585,8 @@ function wheel(L,open,sel){if(!L)return;const a=[...L.querySelectorAll(".pbt")];
 function ratesHTML(s){return s.split(/\.\s+(?=[A-ZÀ-Ý0-9«◆☆✧♛(])/).map(x=>x.replace(/\.$/,"").trim()).filter(Boolean).map(x=>{const m=x.match(/^([^:]{2,60}?)\s:\s(.+)$/);
   if(!m)return`<p class="rtn">${esc(x)}.</p>`;const it=[];let dep=0,cur="";for(let i=0;i<m[2].length;i++){const ch=m[2][i];if(ch==="("||ch==="«")dep++;else if(ch===")"||ch==="»")dep--;if(ch===","&&m[2][i+1]===" "&&!dep){it.push(cur.trim());cur="";i++;continue}cur+=ch}if(cur.trim())it.push(cur.trim());if(it.length>1&&/ et /.test(it[it.length-1])&&!/\d\s?%/.test(it[it.length-1])){const z=it.pop().split(/ et /);it.push(...z)}
   return it.length>1?`<p class="rtl">${esc(m[1])}</p><ul>${it.map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:`<p class="rtl">${esc(m[1])} : <span>${esc(m[2])}</span></p>`}).join("")}
+/* « Retour au booster » : on revient directement sur l'écran d'ouverture du même booster, sans repasser par le choix de l'illustration */
+const backBid=id=>isP(byId[id])?PBO[id]:ppN(id)>1?"v"+(PPV[id]!=null?PPV[id]:0):undefined;
 async function openSet(id,bid){
   const meta=byId[id];if(!meta)return;if(!isOpen(meta)){lockModal(meta);return}
   if(isP(meta)&&bid===undefined)return pocketPick(meta);
@@ -2651,11 +2654,15 @@ function settle(meta,list,chal){
   const before=openIds(),L0=lv(),en0=save.en,seen=new Set(),fresh=[],dup=[],xpc=[];let xp=12;
   list.forEach((p,k)=>{const c=p.c,r=Math.floor(p.rank),f=!save.own[c.id]&&!seen.has(c.id);seen.add(c.id);fresh[k]=f;
     if(f){xpc[k]=XPN[r];xp+=XPN[r];if(!save.cm[c.id])save.cm[c.id]=[nm(c),c.image||"",c.t,meta.id,c.localId,c.name,c.px||""]}else{dup[k]=VAL[r];xp+=VAL[r]}});
+  /* set déjà complet : une version qu'on n'avait pas encore (reverse, holo ou normale) compte pour le master set → petit badge au tirage */
+  const mv=[],sv=new Set(),setDone=(save.ms[meta.id]||0)>=4;
+  if(setDone)list.forEach((p,k)=>{if(fresh[k])return;const id=p.c.id,key=id+(p.rev?"r":p.fx?"x":"n");if(sv.has(key))return;sv.add(key);
+    const n=save.own[id]||0,r=(save.rv||{})[id]||0,x=(save.fx||{})[id]||0;if(p.rev?!r:p.fx?!x:n-r-x<=0)mv[k]=1});
   list.forEach(p=>{save.own[p.c.id]=(save.own[p.c.id]||0)+1;if(p.rev)(save.rv||(save.rv={}))[p.c.id]=(save.rv[p.c.id]||0)+1;else if(p.fx)(save.fx||(save.fx={}))[p.c.id]=(save.fx[p.c.id]||0)+1;if(!p.rev){if(p.rank>=(save.best||0)){save.best=p.rank;save.bestT=p.t}if(p.rank>=4)save.hof.push({id:p.c.id,fr:nm(p.c),image:p.c.image,rank:p.rank,t:p.t,rs:p.c.rs,set:meta.fr})}});
   OCm=null;
   save.hof=[...new Map(save.hof.sort((a,b)=>b.rank-a.rank).map(h=>[h.id,h])).values()].slice(0,36);
   save.mh=Math.max(save.mh||0,list.filter(p=>!p.rev&&p.rank>=4).length);save.packs++;save.total+=list.length;save.pb[meta.id]=(save.pb[meta.id]||0)+1;
-  const R={fresh,dup,xpc,xp,missions:[],bonus:0,mast:[],won:[],unl:[],up:0,L0};
+  const R={fresh,mv,dup,xpc,xp,missions:[],bonus:0,mast:[],won:[],unl:[],up:0,L0};
   R.up=gain(xp).up;
   if(chal&&chal.auto){const h=hitEn(chal.meta,chal.pools,list),ch=save.ch;ch.tot++;if(h.en){earn(h.en);ch.won++;ch.streak++;ch.best=Math.max(ch.best||0,ch.streak);ch.by=ch.by||{};const r=Math.floor(h.p.rank);if(r>=5)ch.by["Gros tirage"]=(ch.by["Gros tirage"]||0)+1;if(r>=6)ch.by["Jackpot"]=(ch.by["Jackpot"]||0)+1}else ch.streak=0;R.chal={auto:1,ok:h.en>0,en:h.en,pot:h.en,p:h.p,hs:h.hs,streak:0}}
   else if(chal){const c=chal,ch=save.ch,pot=c.en,ok=!!c.test(list,fresh);ch.tot++;
@@ -2704,7 +2711,7 @@ function reveal(S,meta,list,R){
   const mount=k=>{if(k<0||k>=n)return;const w=cws[k];if(!w||w.firstElementChild)return;const p=list[k];w.innerHTML=cardHTML(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,big:1,tilt:1,on:1,attr:'tabindex="-1"'})};
   const tip=k=>k===n-1?"Touche pour voir ton résultat":save.packs<4&&k===0?"Touche pour continuer":"";
   const describe=k=>{const p=list[k],cw=cws[k];
-    $("#h").innerHTML=`<span class="cn">${esc(nm(p.c))}</span><span class="rw1"><span class="pill a${Math.floor(p.rank)}">${labOf(p)}${p.rev?" · Reverse":p.fx?" · Holo":""}</span>${R.train?"":fresh[k]?`<span class="new">Nouveau</span>`:`<span class="dbl">Doublon</span>`}</span>`;
+    $("#h").innerHTML=`<span class="cn">${esc(nm(p.c))}</span><span class="rw1"><span class="pill a${Math.floor(p.rank)}">${labOf(p)}${p.rev?" · Reverse":p.fx?" · Holo":""}</span>${R.train?"":fresh[k]?`<span class="new">Nouveau</span>`:R.mv&&R.mv[k]?`<span class="new mvn">✦ Master set</span>`:`<span class="dbl">Doublon</span>`}</span>`;
     const tp=$("#tp"),tt=tip(k);tp.textContent=tt;tp.classList.toggle("show",!!tt);glow(p.rank);
     if(p.rank>=5){const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),800);0}
     /* cartes rares (Rare, Rare holo, ◆◆◆) : petite animation légère — un éclat qui balaie la carte et quelques étincelles */
@@ -2760,14 +2767,14 @@ function mqEnd(mq){if(!scene||scene!==mq.sc)return;const sm=$("#sm");sm.onclick=
    <div class="stats"><div><b>${nn}</b><small>nouvelle${nn>1?"s":""}</small></div><div><b>${hits}</b><small>carte${hits>1?"s":""} rare${hits>1?"s":""}</small></div>${chw?`<div><b>${chw.ok}/10</b><small>défis réussis</small></div>`:hb?`<div><b>+${hb} ⚡</b><small>bonus rareté</small></div>`:`<div><b>+${xp}</b><small>XP</small></div>`}${en?`<div class="g"><b>+${en}</b><small>⚡</small></div>`:""}</div>
    ${mqEvs(mq)}
    ${unl.length?`<div class="unl"><b>Nouvelle extension débloquée</b><span>${unl.map(s=>esc(s.fr)).join(" · ")}</span></div>`:""}
-   <div class="mqg">${mq.lists.map((l,b)=>`<div class="mqr"><span class="mqn">${b+1}</span><div class="mql">${l.map((p,k)=>`<div class="rc">${cardHTML(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,on:1,hov:1,attr:`data-b="${b}" data-k="${k}"`})}${mq.Rs[b].fresh[k]?'<div class="tag"><span class="new">NOUVEAU</span></div>':""}</div>`).join("")}</div></div>`).join("")}</div>
+   <div class="mqg">${mq.lists.map((l,b)=>`<div class="mqr"><span class="mqn">${b+1}</span><div class="mql">${l.map((p,k)=>`<div class="rc">${cardHTML(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,on:1,hov:1,attr:`data-b="${b}" data-k="${k}"`})}${mq.Rs[b].fresh[k]?'<div class="tag"><span class="new">NOUVEAU</span></div>':(mq.Rs[b].mv||[])[k]?'<div class="tag"><span class="new mvn">✦ MASTER</span></div>':""}</div>`).join("")}</div></div>`).join("")}</div>
    <p class="hint" id="bal"></p>
    <div class="foot"><div class="fr"><button class="btn" id="fin">Terminer</button><button class="btn pri" id="ag1">Retour au booster</button></div></div></div>`;
   sm.scrollTop=0;
   sm.querySelectorAll(".card").forEach(c=>c.onclick=()=>{const p=mq.lists[c.dataset.b][c.dataset.k];zoom(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,sub:`${meta.fr} · n° ${p.c.localId}`})});
   const bal=()=>{const b=$("#bal");if(!b||!b.isConnected){enHook=null;return}b.innerHTML=save.free?"":`Énergie : <b style="color:var(--gold)">⚡ ${enTxt()}</b>${save.en<ENMAX?` · prochain dans ${mmss(enWait())}`:""}`;};bal();enHook=bal;
   $("#fin").onclick=()=>{closeScene();show()};scene.esc=()=>{closeScene();show()};
-  $("#ag1").onclick=()=>openSet(S.id,PBO[S.id]);
+  $("#ag1").onclick=()=>openSet(S.id,backBid(S.id));
   stat(true);if(unl.length||mq.Rs.some(R=>R.up)){snd("top")}else if(best.p.rank>=4)snd("hit")}
 function recap(S,meta,list,R){
   if(!scene)return;const sm=$("#sm");sm.onclick=null;if(window._rk){document.removeEventListener("keydown",window._rk);window._rk=null}
@@ -2796,7 +2803,7 @@ function recap(S,meta,list,R){
   sm.querySelectorAll(".goal.gb").forEach(b=>b.onclick=()=>openColl(b.dataset.coll));
   sm.querySelectorAll(".card").forEach(c=>c.onclick=()=>{const p=list[c.dataset.k];zoom(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,sub:`${meta.fr} · n° ${p.c.localId}`})});
   enHook=()=>{const b=$("#bal"),ag=$("#again");if(!b||!ag||!ag.isConnected){enHook=null;return}b.innerHTML=balT();ag.textContent=agT();ag.classList.toggle("pri",!u0&&canPay())};
-  $("#again").onclick=()=>openSet(S.id,isP(byId[S.id])?PBO[S.id]:PPV[S.id]!=null?"v"+PPV[S.id]:undefined);if($("#gou"))$("#gou").onclick=()=>openSet(u0.id);$("#fin").onclick=()=>{closeScene();show()};scene.esc=()=>{closeScene();show()};($("#gou")||$("#again")).focus({preventScroll:true});
+  $("#again").onclick=()=>openSet(S.id,backBid(S.id));if($("#gou"))$("#gou").onclick=()=>openSet(u0.id);$("#fin").onclick=()=>{closeScene();show()};scene.esc=()=>{closeScene();show()};($("#gou")||$("#again")).focus({preventScroll:true});
   if(R.en)stat(true);
   if(R.unl.length||R.up){snd("top");const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),800)}else if(list[top].rank>=4)snd("hit");else if(R.en)snd("coin");
 }
