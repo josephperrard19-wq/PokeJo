@@ -1425,11 +1425,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796999845",K="pj-upd",busy=0;
+(function(){var V="1797000144",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796999845";
+window.__BV=V;window.__BV="1797000144";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2785,12 +2785,11 @@ async function collAll(){
   app.innerHTML=segHTML()+`<div id="ca">${miss.length?`<p class="msg">Mise à jour de ton classeur… <b id="hpg">0</b> %</p>`:""}</div>`;bindSeg();
   if(miss.length){await hydrate(p=>{const e=$("#hpg");if(e)e.textContent=Math.round(p*100)});if(tab!=="coll"||cview!=="all")return}
   const total=Object.keys(save.own).length;
-  if(!total){$("#ca").innerHTML=`<p class="msg">Ton classeur est vide pour l’instant.<br>Ouvre un booster pour commencer !<br><br><button class="btn pri" id="go1">Ouvrir un booster</button></p>`;$("#go1").onclick=()=>{tab="pack";show()};return}
   const order={};sets.forEach((s,i)=>order[s.id]=i);
   const ents=Object.keys(save.cm).filter(k=>save.own[k]).map((k,i)=>{const e=save.cm[k];return{id:k,fr:e[0],image:e[1],px:e[6]||"",t:e[2],s:e[3],lid:e[4],name:e[5]||e[0],n:save.own[k],idx:i,rank:RANK[e[2]]||0,so:order[e[3]]==null?999:order[e[3]]}});
-  const has=new Set(ents.map(e=>e.s)),owned=sets.filter(s=>inG(s.id)&&(has.has(s.id)||isOpen(s)||s.id===CF.s)).map(s=>s.id).sort((a,b)=>order[b]-order[a]);if(CF.s!=="all"&&!owned.includes(CF.s))CF.s="all";
+  const has=new Set(ents.map(e=>e.s)),owned=sets.filter(s=>inG(s.id)).map(s=>s.id).sort((a,b)=>order[b]-order[a]);if(CF.s!=="all"&&!owned.includes(CF.s))CF.s="all";
   $("#ca").innerHTML=grpHTML()+`<div class="ctl"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="cq" type="search" placeholder="Rechercher une carte (nom français ou anglais)" autocomplete="off" value="${esc(CF.q)}" aria-label="Rechercher une carte"></label>
-    <select id="cs" aria-label="Extension"><option value="all">Toutes les extensions</option>${owned.map(s=>`<option value="${s}"${CF.s===s?" selected":""}>${esc(byId[s].fr)}</option>`).join("")}</select>
+    <select id="cs" aria-label="Extension"><option value="all">Toutes les extensions</option>${owned.map(s=>`<option value="${s}"${CF.s===s?" selected":""}>${esc(byId[s].fr)}${isOpen(byId[s])?"":" (verrouillée)"}</option>`).join("")}</select>
     <select id="co" aria-label="Trier">${SOL.map(o=>`<option value="${o[0]}"${CF.o===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div>
     <div id="xh"></div><p class="cnt" id="cc"></p><div class="gridc" id="cg"></div><div class="more" id="cm"></div>`;
   let E=[],shown=0;const PG=96,grid=$("#cg");
@@ -2815,9 +2814,10 @@ async function collAll(){
       catch(e){grid.innerHTML=`<p class="msg">Extension indisponible.</p>`}})();return}
     grid.onclick=gclick;
     shown=0;grid.innerHTML="";more();if(!io)while(shown<E.length)more();
+    if(!total&&!sb){$("#cc").textContent="";grid.innerHTML=`<p class="msg">Ton classeur est vide pour l’instant.<br>Ouvre un booster, ou choisis une extension ci-dessus pour voir ses cartes.<br><br><button class="btn pri" id="go1">Ouvrir un booster</button></p>`;$("#go1").onclick=()=>{tab="pack";show()};return}
     const tot=E.reduce((a,e)=>a+e.n,0);$("#cc").textContent=E.length?`${E.length} carte${E.length>1?"s":""} différente${E.length>1?"s":""} · ${tot} au total`:"Aucune carte ne correspond à ces filtres."};
   const gclick=e=>{const b=e.target.closest(".th");if(!b)return;const c=cmCard(b.dataset.id),en=save.cm[b.dataset.id];zoom(c,{t:c.t,rank:RANK[c.t]||0,vs:cvers(c,c.t),sub:`${(byId[en[3]]||{}).fr||""} · n° ${en[4]} · ×${save.own[c.id]}`})};grid.onclick=gclick;
-  $("#cq").oninput=e=>{CF.q=e.target.value;draw()};$("#cs").onchange=e=>{CF.s=e.target.value;CF.m=false;draw()};$("#co").onchange=e=>{CF.o=e.target.value;draw()};
+  $("#cq").oninput=e=>{CF.q=e.target.value;draw()};$("#cs").onchange=e=>{CF.s=e.target.value;const s=byId[CF.s];CF.m=!!s&&!own(s.id);draw()};$("#co").onchange=e=>{CF.o=e.target.value;draw()};
   $("#ca").querySelectorAll(".cgp button").forEach(b=>b.onclick=()=>{CF.g=b.dataset.g;collAll()});
   draw();
 }
