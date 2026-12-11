@@ -1406,11 +1406,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796991680",K="pj-upd",busy=0;
+(function(){var V="1796992161",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796991680";
+window.__BV=V;window.__BV="1796992161";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2556,7 +2556,7 @@ async function openSet(id,bid){
     o.innerHTML=`<div class="panel" role="dialog" aria-label="${esc(meta.fr)}"><h3>${esc(meta.fr)}</h3>
      <p class="dn">${nb} booster${nb>1?"s":""} ouvert${nb>1?"s":""} dans cette extension.</p>
      <div class="rts"><h4>Taux de tirage</h4>${ratesHTML(ratesTxt(meta))}</div>
-     ${HT.length?`<div class="rts"><h4>Bonus d’éclairs</h4><p class="rtn">Ta meilleure carte du booster rapporte :</p><ul>${HT.map(x=>`<li>${hl(x.r)}${x.r<7?" (ou mieux)":""} <b>⚡ ${x.e}</b></li>`).join("")}</ul><p class="rtn">En entraînement, c’est le double en points.</p></div>`:""}
+     ${HT.length?`<div class="rts"><h4>Bonus d’éclairs</h4><p class="rtn">Ta meilleure carte du booster rapporte :</p><ul>${HT.map(x=>`<li>${hl(x.r)}${x.r<7?" (ou mieux)":""} <b>⚡ ${x.e}</b></li>`).join("")}</ul><p class="rtn">En entraînement (sans éclairs) : 1 point par carte rare ou mieux, plus le double de ce bonus en points. 10 points = 1 ⚡.</p></div>`:""}
      ${enN?`<p class="dn">${enN>S.cards.length/2?"Version française sans illustrations dans TCGdex : les images sont en anglais.":`${enN} carte${enN>1?"s":""} avec une illustration en anglais (version française indisponible).`}</p>`:""}
      <div class="row"><button class="btn sm" id="mine">Voir mes cartes</button><button class="btn sm" id="art">${art(id)?"Changer le visuel":"Ajouter un visuel"}</button></div>
      <button class="btn pri" id="x">Fermer</button></div>`;
@@ -2607,7 +2607,8 @@ function settle(meta,list,chal){
 /* Booster d'entraînement (sans énergie) : on voit les cartes, rien n'est enregistré */
 function settleTrain(meta,list,chal){save.tr=(save.tr||0)+1;
   const seen=new Set(),fr=list.map(p=>{const f=!save.own[p.c.id]&&!seen.has(p.c.id);seen.add(p.c.id);return f});
-  let pts=1,R={train:1,fresh:list.map(()=>false),dup:[],xpc:[],xp:0,en:0,missions:[],bonus:0,mast:[],won:[],unl:[],up:0,L0:lv(),L1:lv(),chal:null};
+  /* points d'entraînement proportionnels aux cartes trouvées : 1 pt par carte rare ou mieux (hors reverse), + le bonus de rareté ×2 pour les grosses cartes */
+  let pts=Math.max(1,list.filter(p=>!p.rev&&p.rank>=2).length),R={train:1,fresh:list.map(()=>false),dup:[],xpc:[],xp:0,en:0,missions:[],bonus:0,mast:[],won:[],unl:[],up:0,L0:lv(),L1:lv(),chal:null};
   if(chal&&chal.auto){const h=hitEn(chal.meta,chal.pools,list),pot=h.en*2;if(pot)pts+=pot;R.chal={auto:1,ok:pot>0,en:pot,pot,p:h.p,hs:h.hs.map(x=>({p:x.p,e:x.e*2})),streak:0,train:1}}
   else if(chal){const ok=!!chal.test(list,fr),pot=chal.en*2;if(ok)pts+=pot;R.chal={c:chal,ok,pot,en:pot,streak:0,train:1}}
   save.tp=(save.tp||0)+pts;let e=0;while(save.tp>=TRN&&save.en<ENMAX){save.tp-=TRN;e++;earn(1)}if(save.tp>=TRN)save.tp=TRN-1;
