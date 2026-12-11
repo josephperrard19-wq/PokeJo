@@ -843,6 +843,7 @@ select:focus{outline:none;border-color:var(--acc)}
 .cw.hxs .card{animation:hxs .8s cubic-bezier(.3,1.7,.5,1)}
 @keyframes hxs{0%{scale:.94}45%{scale:1.06}100%{scale:1}}
 @media (prefers-reduced-motion:reduce){.cw .fxr,.cw .fxl,.cw .fxs{display:none}.cw.hxs .card{animation:none}}
+.zoom .zfv{display:block;margin:12px auto 0;padding:9px 18px;border-radius:999px;border:1px solid rgba(255,207,74,.5);background:rgba(255,207,74,.1);color:#ffcf4a;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.zoom .zfv.on{background:#ffcf4a;color:#1b1400}
 
 /* ===== Duel de cartes ===== */
 /* Accueil */
@@ -1441,11 +1442,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797010777",K="pj-upd",busy=0;
+(function(){var V="1797020108",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797010777";
+window.__BV=V;window.__BV="1797020108";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2807,9 +2808,11 @@ function zoom(c,o){
   const draw=o=>`<div class="cw${o.rank>=4?" a"+Math.floor(o.rank):""}">${o.rank>=4?'<i class="aura"></i>':""}${cardHTML(c,Object.assign({},o,{on:1,big:1,tilt:1}))}</div><p class="hint"><b style="color:#fff">${esc(nm(c))}</b>${o.t?" · "+LAB[o.t]+(o.rev?" · Reverse":o.fx?" · Holo":""):""}${o.sub?"<br>"+esc(o.sub):""}</p>`;
   /* versions possédées (classeur) : normale et/ou reverse (ou holo du 30ᵉ) ; on ne montre que celles qu'on a obtenues */
   const vs=o.vs&&o.vs.length>1?o.vs:null;let cur=o.vs&&o.vs.length?o.vs.find(v=>v.n)||o.vs[0]:null;
-  const paint=()=>{const oo=cur?Object.assign({},o,cur.o):o;const imb=o.imm?`<button type="button" class="zim">▶ Animation immersive</button>`:"";el.innerHTML=(vs?`<div class="zvs" role="tablist">${vs.map((v,i)=>`<button type="button" data-i="${i}" class="${v===cur?"on":""}${v.n?"":" no"}">${v.l}${v.n>1?` <small>×${v.n}</small>`:v.n?"":` <small>pas obtenue</small>`}</button>`).join("")}</div>`:"")+draw(oo)+imb+`<p class="tap show">Touche pour fermer · maintiens et glisse pour incliner</p>`;const zb=el.querySelector(".zim");if(zb)zb.onclick=e=>{e.stopPropagation();immersive({c},document.body,1)};
+  const paint=()=>{const oo=cur?Object.assign({},o,cur.o):o;const imb=o.imm?`<button type="button" class="zim">▶ Animation immersive</button>`:"";const fv=o.vs?(save.fav||[]).find(f=>f.id===c.id):null,fvb=o.vs?`<button type="button" class="zfv${fv?" on":""}">${fv?"★ Dans tes favoris":"☆ Ajouter aux favoris"}</button>`:"";el.innerHTML=(vs?`<div class="zvs" role="tablist">${vs.map((v,i)=>`<button type="button" data-i="${i}" class="${v===cur?"on":""}${v.n?"":" no"}">${v.l}${v.n>1?` <small>×${v.n}</small>`:v.n?"":` <small>pas obtenue</small>`}</button>`).join("")}</div>`:"")+draw(oo)+imb+fvb+`<p class="tap show">Touche pour fermer · maintiens et glisse pour incliner</p>`;const zb=el.querySelector(".zim");if(zb)zb.onclick=e=>{e.stopPropagation();immersive({c},document.body,1)};
+    const zf=el.querySelector(".zfv");if(zf)zf.onclick=e=>{e.stopPropagation();save.fav=save.fav||[];const i=save.fav.findIndex(f=>f.id===c.id);
+      if(i>=0)save.fav.splice(i,1);else save.fav.unshift({id:c.id,v:cur&&cur.o.rev?"r":cur&&cur.o.fx?"x":""});persist();hap&&hap();paint()};
     const zv=el.querySelector(".zvs");if(zv)zv.onclick=e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;cur=vs[+b.dataset.i];paint()}};
-  paint();const close=modal(el);el.onclick=e=>{if(e.target.closest(".zvs,.zim"))return;close()}}
+  paint();const close=modal(el);el.onclick=e=>{if(e.target.closest(".zvs,.zim,.zfv"))return;close()}}
 /* versions d'une carte possédée, pour le classeur */
 /* versions qui existent vraiment pour cette carte (normale, reverse si l'extension en a pour cette rareté, holo pour les cartes « anniversaire ») ;
    celles pas encore obtenues sont affichées mais marquées */
@@ -2923,6 +2926,7 @@ function achHTML(){
   <div class="agr">${grp}</div>`}
 function trophies(){
   const ks=Object.keys(save.own).length,bl=LAB[save.bestT]||"Commune",L=lv(),a=lvBase(L),b=lvBase(L+1),sk=streakShow(),RK=BT.divInfo(save.bt.rp);
+  const favs=(save.fav||[]).map(f=>{const e=save.cm[f.id];if(!e)return null;const st=byId[e[3]];return{id:f.id,v:f.v,fr:e[0],image:e[1],t:e[2],localId:e[4],name:e[5],px:e[6]||undefined,pk:st&&st.pk?1:undefined,set:st?`${st.fr} · n° ${e[4]}`:""}}).filter(Boolean);
   const ms=sets.filter(s=>own(s.id)>0).sort((x,y)=>own(y.id)/(y.tot||1)-own(x.id)/(x.tot||1));
   const AGH=achHTML();
   app.innerHTML=`<section class="prof"><div class="pf-l"><b>${L}</b><small>Niveau</small></div><div class="pf-r"><span class="pg"><i style="width:${Math.round((save.xp-a)/(b-a)*100)}%"></i></span><small>${save.xp-a} / ${b-a} XP pour le niveau ${L+1}</small></div></section>
@@ -2931,10 +2935,10 @@ function trophies(){
   <p class="sub">Bonus de rareté : ${save.ch.won} / ${save.ch.tot} boosters · Entraînements : ${save.tr||0}${sk?` · Série : ${sk} jour${sk>1?"s":""}`:""}</p>
   ${AGH}
   ${ms.length?`<h3 class="h3">Maîtrise des extensions</h3><div class="mast">${ms.map(s=>{const o=own(s.id),t=s.tot||1,ml=masteryLv(s);return `<div><span>${ml?MEDAL[ml-1]+" ":""}${esc(s.fr)}</span><span class="pg"><i style="width:${Math.min(100,o/t*100)}%"></i></span><small>${o} / ${t} cartes</small></div>`}).join("")}</div>`:""}
-  <h3 class="h3">Meilleures cartes tirées</h3>
-  ${save.hof.length?`<div class="gridc" id="hf">${save.hof.map((p,k)=>thumb({id:p.id,fr:p.fr,image:p.image,t:p.t,n:1},"").replace('data-id="'+esc(p.id)+'"','data-k="'+k+'"')).join("")}</div>`:`<p class="dn">Tes doubles rares et mieux apparaîtront ici.</p>`}`;
+  <h3 class="h3">Cartes favorites</h3>
+  ${favs.length?`<div class="gridc" id="hf">${favs.map((p,k)=>thumb({id:p.id,fr:p.fr,image:p.image,t:p.t,n:1,px:p.px},"").replace('data-id="'+esc(p.id)+'"','data-k="'+k+'"')).join("")}</div>`:`<p class="dn">Touche une carte dans le classeur puis « ☆ Ajouter aux favoris » pour la mettre ici.</p>`}`;
   $("#gobt").onclick=()=>{tab="btl";show()};
-  const hf=$("#hf");if(hf)hf.onclick=e=>{const bt=e.target.closest(".th");if(!bt)return;const p=save.hof[bt.dataset.k];zoom(p,{t:p.t,rank:p.rank,sub:p.set})};
+  const hf=$("#hf");if(hf)hf.onclick=e=>{const bt=e.target.closest(".th");if(!bt)return;const p=favs[bt.dataset.k];zoom(p,{t:p.t,rank:RANK[p.t]||0,rev:p.v==="r",fx:p.v==="x",sub:p.set})};
 }
 
 /* ----- Réglages ----- */
