@@ -1419,11 +1419,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796996931",K="pj-upd",busy=0;
+(function(){var V="1796997246",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796996931";
+window.__BV=V;window.__BV="1796997246";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2912,7 +2912,7 @@ const TFR={Grass:"Plante",Fire:"Feu",Water:"Eau",Lightning:"Électrik",Psychic:"
 const TCOL={Grass:"#3fae5a",Fire:"#ef5a2e",Water:"#3a8fe8",Lightning:"#f2c525",Psychic:"#b055d6",Fighting:"#b8602f",Darkness:"#3d3a52",Metal:"#56788f",Fairy:"#ef7fbf",Dragon:"#c9a227",Colorless:"#c2a77a"};
 const TYPES=Object.keys(TFR);
 /* Qui bat qui : chaque type en bat 1 à 3 autres (jamais dans les deux sens) */
-const BEATS={Fire:["Grass","Metal"],Water:["Fire"],Grass:["Water","Fighting"],Lightning:["Water"],Fighting:["Lightning","Colorless","Darkness"],Psychic:["Fighting"],Darkness:["Psychic"],Metal:["Fairy"],Fairy:["Dragon"],Dragon:["Lightning"],Colorless:[]};
+const BEATS={Fire:["Grass","Metal"],Water:["Fire"],Grass:["Water","Fighting","Darkness"],Lightning:["Water"],Fighting:["Lightning","Colorless","Darkness"],Psychic:["Fighting"],Darkness:["Psychic"],Metal:["Fairy"],Fairy:["Dragon"],Dragon:["Dragon"],Colorless:[]};
 const beats=(a,b)=>!!(BEATS[a]&&BEATS[a].indexOf(b)>=0);
 /* c = {id, en, ty, rk (0-7), hb (0-2 : bonus de PV)} */
 const pw=c=>BASE[Math.min(7,Math.max(0,c.rk|0))]+(c.hb||0)+(hash(c.id)%100)/100;
