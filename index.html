@@ -1425,11 +1425,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797000144",K="pj-upd",busy=0;
+(function(){var V="1797000386",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797000144";
+window.__BV=V;window.__BV="1797000386";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2789,7 +2789,10 @@ async function collAll(){
   const ents=Object.keys(save.cm).filter(k=>save.own[k]).map((k,i)=>{const e=save.cm[k];return{id:k,fr:e[0],image:e[1],px:e[6]||"",t:e[2],s:e[3],lid:e[4],name:e[5]||e[0],n:save.own[k],idx:i,rank:RANK[e[2]]||0,so:order[e[3]]==null?999:order[e[3]]}});
   const has=new Set(ents.map(e=>e.s)),owned=sets.filter(s=>inG(s.id)).map(s=>s.id).sort((a,b)=>order[b]-order[a]);if(CF.s!=="all"&&!owned.includes(CF.s))CF.s="all";
   $("#ca").innerHTML=grpHTML()+`<div class="ctl"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="cq" type="search" placeholder="Rechercher une carte (nom français ou anglais)" autocomplete="off" value="${esc(CF.q)}" aria-label="Rechercher une carte"></label>
-    <select id="cs" aria-label="Extension"><option value="all">Toutes les extensions</option>${owned.map(s=>`<option value="${s}"${CF.s===s?" selected":""}>${esc(byId[s].fr)}${isOpen(byId[s])?"":" (verrouillée)"}</option>`).join("")}</select>
+    <select id="cs" aria-label="Extension"><option value="all">Toutes les extensions</option>${(()=>{const op=s=>`<option value="${s}"${CF.s===s?" selected":""}>${esc(byId[s].fr)}${has.has(s)?` (${ents.filter(e=>e.s===s).length}/${byId[s].tot})`:isOpen(byId[s])?"":" (verrouillée)"}</option>`,mine=owned.filter(s=>has.has(s)),rest=owned.filter(s=>!has.has(s));
+      const G=(l,a)=>a.length?`<optgroup label="${l}">${a.map(op).join("")}</optgroup>`:"",J=a=>a.filter(s=>!isP(byId[s])),P=a=>a.filter(s=>isP(byId[s]));
+      /* JCC et Pocket bien séparés, pour ne pas confondre */
+      return G(`Mes extensions JCC Pokémon (${J(mine).length})`,J(mine))+G(`Mes extensions TCG Pocket (${P(mine).length})`,P(mine))+G("Autres extensions JCC Pokémon",J(rest))+G("Autres extensions TCG Pocket",P(rest))})()}</select>
     <select id="co" aria-label="Trier">${SOL.map(o=>`<option value="${o[0]}"${CF.o===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div>
     <div id="xh"></div><p class="cnt" id="cc"></p><div class="gridc" id="cg"></div><div class="more" id="cm"></div>`;
   let E=[],shown=0;const PG=96,grid=$("#cg");
