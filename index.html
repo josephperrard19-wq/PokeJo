@@ -812,6 +812,9 @@ select:focus{outline:none;border-color:var(--acc)}
 .panel .rts li::before{content:"•";position:absolute;left:2px;opacity:.55}
 .panel .rts li b{color:#c98a00}
 
+.pips .pxt{margin-left:4px;font-size:.82rem;font-weight:900;color:#d99500;line-height:1}
+#enb{flex-wrap:wrap;justify-content:center;row-gap:4px;max-width:100%}
+
 /* ===== Duel de cartes ===== */
 /* Accueil */
 .dmd{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin:14px 0 10px}
@@ -1406,11 +1409,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796992161",K="pj-upd",busy=0;
+(function(){var V="1796992348",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796992161";
+window.__BV=V;window.__BV="1796992348";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2424,7 +2427,8 @@ function lockModal(s){
 /* ---------- Énergie : ligne d'état de l'accueil ---------- */
 function enbInner(){const w=enWait(),n=save.en;
   if(save.free)return `<span class="tx">Mode libre · énergie illimitée</span>`;
-  const pips=Array.from({length:Math.max(ENMAX,n)},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("");
+  /* au-delà de la jauge (éclairs gagnés en bonus), on garde 5 cases pleines et on affiche « +X » au lieu d'allonger la ligne */
+  const pips=Array.from({length:ENMAX},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")+(n>ENMAX?`<b class="pxt">+${n-ENMAX}</b>`:"");
   const t=n>=ENMAX?"Énergie pleine":n<1?`Plus d’énergie · prochain ⚡ dans <b class="enw">${mmss(w)}</b>`:`Prochain ⚡ dans <b class="enw">${mmss(w)}</b>`;
   return `<span class="pips">${pips}</span><span class="tx">${t}</span>`}
 function enbUpdate(){const b=$("#enb");if(!b)return;b.classList.toggle("low",save.en<1&&!save.free);b.innerHTML=enbInner();const r=$("#rsm");if(r)r.textContent=canPay()?"Ouvrir un booster":"S’entraîner"}
