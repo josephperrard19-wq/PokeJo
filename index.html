@@ -1406,11 +1406,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796984767",K="pj-upd",busy=0;
+(function(){var V="1796986236",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796984767";
+window.__BV=V;window.__BV="1796986236";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2320,15 +2320,17 @@ function pChal(meta,pools){let cand=[];[4,5,6,7].forEach(m=>{if(cand.length>=3)r
 /* Bonus d'éclairs selon la meilleure carte du booster (remplace les défis).
    Plus la carte est difficile à obtenir DANS CETTE EXTENSION, plus elle rapporte : ⚡ ≈ c ÷ (chance d'avoir au moins
    une carte de ce niveau par booster), de 1 à 8, avec c réglé pour que chaque extension rende la même moyenne. Une ex de Méga-Évolution (fréquente) rapporte donc moins
-   qu'une EX de XY (plus rare). En moyenne ≈ 0,4 à 0,6 ⚡ par booster, comme les anciens défis. */
-function hitLv(meta,pools,r){if(!pools.__hb){const P={};for(let k=4;k<=8;k++)P[k]=k>7?0:chance(meta,k,pools);
-    /* on cherche le barème qui donne ≈ 0,45 ⚡ par booster en moyenne dans CETTE extension (même rendement partout) */
-    const tab=c=>{const e={};let m=0;for(let k=4;k<=7;k++){const p=P[k];e[k]=p>=.45||p<=0?0:Math.max(m,clamp(Math.round(c/Math.max(p,.005)),1,8));if(e[k])m=e[k]}return e},
-      ev=e=>{let v=0;for(let k=4;k<=7;k++)if(e[k])v+=(P[k]-P[k+1])*e[k];return v};
-    let best=null;for(let c=.05;c<=1.2;c+=.01){const e=tab(c),d=Math.abs(ev(e)-.45);if(!best||d<best.d)best={e,d}}pools.__hb=best.e}
+   qu'une EX de XY (plus rare). En moyenne ≈ 0,5 ⚡ par booster dans chaque extension. */
+function hitLv(meta,pools,r){if(!pools.__hb){const P={};for(let k=3;k<=8;k++)P[k]=k>7?0:chance(meta,k,pools);
+    /* on cherche le barème qui donne ≈ 0,5 ⚡ par booster en moyenne dans CETTE extension (même rendement partout) */
+    const tab=c=>{const e={};let m=0;for(let k=3;k<=7;k++){const p=P[k];e[k]=p>=.45||p<=0||Math.abs(p-P[k+1])<1e-9?0:Math.max(m,clamp(Math.round(c/Math.max(p,.005)),1,8));if(e[k])m=e[k]}return e},
+      ev=e=>{let v=0;for(let k=3;k<=7;k++)if(e[k])v+=(P[k]-P[k+1])*e[k];return v};
+    let best=null;for(let c=.05;c<=1.2;c+=.01){const e=tab(c),d=Math.abs(ev(e)-.5);if(!best||d<best.d-1e-6)best={e,d}}
+    /* une seule rareté « bonus » (séries classiques : seulement les holos) : on arrondit vers le haut pour rester proche de 0,5 */
+    const lv=Object.keys(best.e).filter(k=>best.e[k]);if(lv.length===1){const k=+lv[0];best.e[k]=clamp(Math.ceil(.5/(P[k]-P[k+1])),1,8)}pools.__hb=best.e}
   return pools.__hb[r]||0}
-function hitEn(meta,pools,list){const b=list.filter(p=>!p.rev).reduce((a,p)=>!a||p.rank>a.rank?p:a,null);if(!b||b.rank<4)return{en:0,p:b};return{en:hitLv(meta,pools,Math.floor(b.rank)),p:b}}
-function hitTable(meta,pools){const o=[];[4,5,6,7].forEach(r=>{const e=hitLv(meta,pools,r);if(e&&!o.some(x=>x.r===r))o.push({r,e})});return o}
+function hitEn(meta,pools,list){const b=list.filter(p=>!p.rev).reduce((a,p)=>!a||p.rank>a.rank?p:a,null);if(!b||b.rank<3)return{en:0,p:b};return{en:hitLv(meta,pools,Math.floor(b.rank)),p:b}}
+function hitTable(meta,pools){const o=[];[3,4,5,6,7].forEach(r=>{const e=hitLv(meta,pools,r);if(e&&!o.some(x=>x.r===r))o.push({r,e})});return o}
 function chalFor(meta,pools){if(meta.pk&&spec(meta).kind==="pocket")return pChal(meta,pools);
   let cand=[];[3,4,5,6,7].forEach(m=>{const p=chance(meta,m,pools);if(p>.0005&&p<.9&&!cand.some(c=>Math.abs(c.p-p)<1e-6))cand.push({m,p})});
   if(cand.length>3){const a=cand[0],z=cand[cand.length-1],tg=Math.sqrt(a.p*z.p),mid=cand.slice(1,-1).reduce((x,y)=>Math.abs(Math.log(y.p/tg))<Math.abs(Math.log(x.p/tg))?y:x);cand=[a,mid,z]}
@@ -2531,7 +2533,7 @@ async function openSet(id,bid){
   const enN=S.cards.filter(c=>c.enImg).length;
   const defs=chalFor(meta,pools);let cpk=defs.length?Math.max(1,Math.min(save.ch.pick||1,defs.length)):0;let real=canPay();
   const cdesc=()=>{const c=defs[cpk-1];return c?`${c.d} · ≈ ${pct(c.p)} % · +${real?c.en+" ⚡":c.en*2+" pts"}`:""};
-  const HT=hitTable(meta,pools),hl=r=>meta.pk?({4:"◆◆◆◆",5:"☆",6:"☆☆",7:"☆☆☆"})[r]:({4:"Double rare",5:"Illus. / ultra rare",6:"Illus. spéciale",7:"Hyper rare"})[r];
+  const HT=hitTable(meta,pools),hl=r=>meta.pk?({3:"✧",4:"◆◆◆◆",5:"☆",6:"☆☆",7:"☆☆☆"})[r]:({3:"Rare holo",4:"Double rare",5:/^(wiz|ex|dp|bw|xy|sm|swsh)$/.test(meta.era)?"Ultra rare (EX, GX, V…)":"Illus. / ultra rare",6:"Illus. spéciale",7:"Hyper / secrète"})[r];
   const chalHTML=()=>"";
   /* le booster est tiré dès l'arrivée sur l'écran : les images se chargent pendant que le joueur choisit son défi, l'ouverture est donc fluide */
   const list0=roll(meta,pools),first0=[0,1,2,list0.length-1],pre0=Promise.all(first0.map(k=>preload(cardImg(list0[k].c)))).then(()=>list0.forEach((p,k)=>{if(!first0.includes(k))preload(cardImg(p.c))}));
