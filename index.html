@@ -1441,11 +1441,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797010661",K="pj-upd",busy=0;
+(function(){var V="1797010777",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797010661";
+window.__BV=V;window.__BV="1797010777";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2761,12 +2761,12 @@ function mqEnd(mq){if(!scene||scene!==mq.sc)return;const sm=$("#sm");sm.onclick=
    ${unl.length?`<div class="unl"><b>Nouvelle extension débloquée</b><span>${unl.map(s=>esc(s.fr)).join(" · ")}</span></div>`:""}
    <div class="mqg">${mq.lists.map((l,b)=>`<div class="mqr"><span class="mqn">${b+1}</span><div class="mql">${l.map((p,k)=>`<div class="rc">${cardHTML(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,on:1,hov:1,attr:`data-b="${b}" data-k="${k}"`})}${mq.Rs[b].fresh[k]?'<div class="tag"><span class="new">NOUVEAU</span></div>':""}</div>`).join("")}</div></div>`).join("")}</div>
    <p class="hint" id="bal"></p>
-   <div class="foot"><div class="fr"><button class="btn" id="fin">Terminer</button><button class="btn" id="ag1">Encore ×1</button><button class="btn pri" id="ag10">Encore ×10</button></div></div></div>`;
+   <div class="foot"><div class="fr"><button class="btn" id="fin">Terminer</button><button class="btn pri" id="ag1">Retour au booster</button></div></div></div>`;
   sm.scrollTop=0;
   sm.querySelectorAll(".card").forEach(c=>c.onclick=()=>{const p=mq.lists[c.dataset.b][c.dataset.k];zoom(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,sub:`${meta.fr} · n° ${p.c.localId}`})});
-  const bal=()=>{const b=$("#bal"),a10=$("#ag10"),a1=$("#ag1");if(!b||!b.isConnected){enHook=null;return}b.innerHTML=save.free?"":`Énergie : <b style="color:var(--gold)">⚡ ${enTxt()}</b>${save.en<ENMAX?` · prochain dans ${mmss(enWait())}`:""}`;a10.disabled=!can10();a1.disabled=!canPay()};bal();enHook=bal;
+  const bal=()=>{const b=$("#bal");if(!b||!b.isConnected){enHook=null;return}b.innerHTML=save.free?"":`Énergie : <b style="color:var(--gold)">⚡ ${enTxt()}</b>${save.en<ENMAX?` · prochain dans ${mmss(enWait())}`:""}`;};bal();enHook=bal;
   $("#fin").onclick=()=>{closeScene();show()};scene.esc=()=>{closeScene();show()};
-  $("#ag1").onclick=()=>openSet(S.id,PBO[S.id]);$("#ag10").onclick=()=>{if(!can10())return;window._m10=1;openSet(S.id,PBO[S.id])};
+  $("#ag1").onclick=()=>openSet(S.id,PBO[S.id]);
   stat(true);if(unl.length||mq.Rs.some(R=>R.up)){snd("top")}else if(best.p.rank>=4)snd("hit")}
 function recap(S,meta,list,R){
   if(!scene)return;const sm=$("#sm");sm.onclick=null;if(window._rk){document.removeEventListener("keydown",window._rk);window._rk=null}
