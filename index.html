@@ -1451,11 +1451,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797024942",K="pj-upd",busy=0;
+(function(){var V="1797025116",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797024942";
+window.__BV=V;window.__BV="1797025116";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -3303,7 +3303,7 @@ function duelGo(pk){
     const b=$("#dq");if(b.classList.contains("warn")){G.forfeit=1;finish(false);return}
     b.classList.add("warn");b.textContent="Abandonner ?";setTimeout(()=>{if(b.isConnected){b.classList.remove("warn");b.textContent="←"}},3200)};
   const finish=win=>{if(G.over||!live())return;G.over=1;G.phase="end";const bt=save.bt;let rk=null,got=0,ach=[];
-    if(G.ranked){rk=BT.applyResult(bt,win);bt.seed=1+Math.floor(Math.random()*1e9);/* éclairs de victoire = longueur de la série en cours (1re victoire 1 ⚡, 5e d'affilée 5 ⚡… jusqu'à 10) ; une défaite remet la série à 0 */got=(win?Math.min(10,bt.s):0)+(rk.en||0);if(got)earn(got);gain(win?25:8);
+    if(G.ranked){rk=BT.applyResult(bt,win);bt.seed=1+Math.floor(Math.random()*1e9);/* éclairs de victoire = longueur de la série en cours (1re victoire 1 ⚡, 5e d'affilée 5 ⚡… jusqu'à 10) ; une défaite remet la série à 0 */got=(win?Math.min(10,bt.s):0)+(rk.en||0)+(win&&G.trail?1:0);if(got)earn(got);gain(win?25:8);
       bt.tw=(bt.tw||0)+G.tw;bt.gd=(bt.gd||0)+G.gd;
       if(win){if(G.sc[1]===0)bt.pf=(bt.pf||0)+1;if(G.trail)bt.cb=(bt.cb||0)+1;const t=G.dec&&G.dec.ty;if(t){bt.sx=bt.sx||[];if(!bt.sx.includes(t))bt.sx.push(t)}}
       ach=checkAch()||[];persist()}
@@ -3313,7 +3313,7 @@ function duelGo(pk){
     const ov=document.createElement("div");ov.className="bres";
     ov.innerHTML=`<div class="brp"><h2 class="${win?"w":"l"}">${win?"Victoire !":G.forfeit?"Abandon":"Défaite"}</h2><p class="dn">${win?"Tu as battu":"Tu as perdu contre"} ${esc(G.name)} · <b>${G.sc[0]} – ${G.sc[1]}</b></p>
      ${G.log.length?`<div class="drt">${G.log.map((x,k)=>{const why=x.tie?(x.by==="hp"?"égalité, les PV départagent":"égalité, tirage au sort"):(x.w?x.ta:x.tb)?"avantage de type":"meilleure note";return `<div class="drw ${x.w?"w":"l"}"><b>${k+1}</b><span class="dn1">${TLOGO(x.mty)} ${esc(x.mn)} <em>${x.a}</em></span><i>${x.w?"✓":"✗"}</i><span class="dn1">${TLOGO(x.oty)} ${esc(x.on)} <em>${x.b}</em></span><small>${x.g?"⭐ 2 pts · ":""}${x.w?"tu gagnes":"il gagne"} : ${why}</small></div>`}).join("")}</div>`:""}
-     <div class="brk">${rk?`<span class="rkd ${rk.dl>0?"u":rk.dl<0?"d":""}">${rk.dl>0?"+":""}${rk.dl} ${rk.from==="Unreal"?"Elo":"pts"}</span><p>${rk.from===rk.to?esc(rk.to)+(rk.elo1?` · Elo ${rk.elo1}`:""):`${esc(rk.from)} → <b>${esc(rk.to)}</b>`}</p>${win?`<p class="pro">⚡ +${Math.min(10,bt.s)} pour la victoire${bt.s>1?` · série de ${bt.s}`:""}</p>`:""}${win&&G.trail?`<p class="pro">Remontada : tu étais mené 0–2 !</p>`:""}${win&&rk.bonus?`<p class="pro">🔥 Série de ${bt.s} victoires · +${rk.bonus} pts bonus</p>`:""}${rk.promo.map(p=>`<p class="pro">${esc(p.name)} atteint · +${p.en} ⚡</p>`).join("")}`:`<p class="dn">Entraînement : le classement ne change pas.</p>`}${ach.map(a=>`<p class="pro">Succès : ${esc(a.t)} · +${a.e} ⚡</p>`).join("")}</div>
+     <div class="brk">${rk?`<span class="rkd ${rk.dl>0?"u":rk.dl<0?"d":""}">${rk.dl>0?"+":""}${rk.dl} ${rk.from==="Unreal"?"Elo":"pts"}</span><p>${rk.from===rk.to?esc(rk.to)+(rk.elo1?` · Elo ${rk.elo1}`:""):`${esc(rk.from)} → <b>${esc(rk.to)}</b>`}</p>${win?`<p class="pro">⚡ +${Math.min(10,bt.s)} pour la victoire${bt.s>1?` · série de ${bt.s}`:""}</p>`:""}${win&&G.trail?`<p class="pro">Remontada : tu étais mené 0–2 ! · +1 ⚡</p>`:""}${win&&rk.bonus?`<p class="pro">🔥 Série de ${bt.s} victoires · +${rk.bonus} pts bonus</p>`:""}${rk.promo.map(p=>`<p class="pro">${esc(p.name)} atteint · +${p.en} ⚡</p>`).join("")}`:`<p class="dn">Entraînement : le classement ne change pas.</p>`}${ach.map(a=>`<p class="pro">Succès : ${esc(a.t)} · +${a.e} ⚡</p>`).join("")}</div>
      ${hand}
      ${tip?`<p class="dn dtip">💡 Son booster était plus fort que le tien (${oa} de puissance moyenne contre ${ma}). C’est le jeu : au prochain tirage, ce sera peut-être toi !</p>`:""}
      <div class="row"><button class="btn pri" id="bra">Rejouer</button><button class="btn" id="brf">Terminer</button></div></div>`;
