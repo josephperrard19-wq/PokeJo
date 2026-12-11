@@ -1441,11 +1441,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797010342",K="pj-upd",busy=0;
+(function(){var V="1797010661",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797010342";
+window.__BV=V;window.__BV="1797010661";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2745,6 +2745,11 @@ function mqNext(mq){if(scene!==mq.sc)return;if(mq.k>=mq.n-1)return mqEnd(mq);mq.
   (mq.lists[k+1]||[]).forEach(p=>preload(cardImg(p.c)));(mq.lists[k+2]||[]).forEach(p=>preload(cardImg(p.c)));
   /* enchaînement direct : les cartes du booster suivant arrivent à la suite */
   reveal(mq.S,mq.meta,mq.lists[k],mq.Rs[k])}
+/* détail des ⚡ gagnés sur les 10 boosters : bonus de rareté carte par carte, puis niveaux, missions, médailles, succès */
+function mqEvs(mq){const ev=[];mq.Rs.forEach(R=>{if(R.chal&&R.chal.auto)(R.chal.hs||[]).forEach(x=>ev.push(["a6",`${nm(x.p.c)} · ${labOf(x.p)} · +${x.e} ⚡`]))});
+  mq.Rs.forEach(R=>{if(R.up)ev.push(["a7",`Niveau ${R.L1} · +${R.up} ⚡`]);R.missions.forEach(m=>ev.push(["a4",`Mission : ${m.t} · +${m.en} ⚡`]));if(R.bonus)ev.push(["a6",`Missions du jour terminées · +${R.bonus} ⚡`]);
+    R.mast.forEach(m=>ev.push(["a6",`« ${m.s.fr} » à ${m.t} · +${m.en} ⚡`]));R.won.forEach(w=>ev.push(["a5",`Succès : ${w.t} · +${w.e} ⚡`]))});
+  return ev.length?`<details class="evd"${ev.length<=6?" open":""}><summary>Détail des éclairs <em>${ev.length}</em></summary><div class="evs">${ev.map(e=>`<span class="pill ${e[0]}">${esc(e[1])}</span>`).join("")}</div></details>`:""}
 function mqEnd(mq){if(!scene||scene!==mq.sc)return;const sm=$("#sm");sm.onclick=null;if(window._rk){document.removeEventListener("keydown",window._rk);window._rk=null}
   glow(0);$("#ss").textContent="";enFreeze=null;mq.k=mq.n;
   const all=[];mq.lists.forEach((l,b)=>l.forEach((p,k)=>all.push({p,b,k,f:mq.Rs[b].fresh[k]})));
@@ -2752,6 +2757,7 @@ function mqEnd(mq){if(!scene||scene!==mq.sc)return;const sm=$("#sm");sm.onclick=
   const can10=()=>save.free||save.en>=10,meta=mq.meta,S=mq.S;const chs=mq.Rs.filter(R=>R.chal&&!R.chal.auto),chw=chs.length?{ok:chs.filter(R=>R.chal.ok).length}:null,hb=mq.Rs.reduce((a,R)=>a+(R.chal&&R.chal.auto?R.chal.en:0),0);
   sm.innerHTML=`<div class="stg rcp mqs"><div class="rt"><h3>10 boosters ouverts</h3><p>Meilleure carte : <b>${esc(nm(best.p.c))}</b> · ${labOf(best.p)}</p></div>
    <div class="stats"><div><b>${nn}</b><small>nouvelle${nn>1?"s":""}</small></div><div><b>${hits}</b><small>carte${hits>1?"s":""} rare${hits>1?"s":""}</small></div>${chw?`<div><b>${chw.ok}/10</b><small>défis réussis</small></div>`:hb?`<div><b>+${hb} ⚡</b><small>bonus rareté</small></div>`:`<div><b>+${xp}</b><small>XP</small></div>`}${en?`<div class="g"><b>+${en}</b><small>⚡</small></div>`:""}</div>
+   ${mqEvs(mq)}
    ${unl.length?`<div class="unl"><b>Nouvelle extension débloquée</b><span>${unl.map(s=>esc(s.fr)).join(" · ")}</span></div>`:""}
    <div class="mqg">${mq.lists.map((l,b)=>`<div class="mqr"><span class="mqn">${b+1}</span><div class="mql">${l.map((p,k)=>`<div class="rc">${cardHTML(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,on:1,hov:1,attr:`data-b="${b}" data-k="${k}"`})}${mq.Rs[b].fresh[k]?'<div class="tag"><span class="new">NOUVEAU</span></div>':""}</div>`).join("")}</div></div>`).join("")}</div>
    <p class="hint" id="bal"></p>
@@ -2774,7 +2780,7 @@ function recap(S,meta,list,R){
   const ch=R.chal,vd=ch&&ch.auto?(ch.ok?`<div class="vd ok"><b>Bonus de rareté · +${ch.en} ${R.train?"pts":"⚡"}</b><span>${(ch.hs||[]).map(x=>`${esc(nm(x.p.c))} · ${labOf(x.p)} (+${x.e})`).join("<br>")}</span></div>`:""):ch?`<div class="vd ${ch.ok?"ok":"ko"}"><b>${ch.ok?"Défi réussi":"Défi manqué"}</b><span>${esc(ch.c.n)}${ch.ok?` · +${ch.en} ${R.train?"pts":"⚡"}${ch.streak>1?` · série ${ch.streak}`:""}`:(ch.lost?` · série de ${ch.lost} perdue`:"")}</span></div>`:"";
   const nx=meta.next,h=own(meta.id),nd=goal(meta),bar=v=>`<span class="bar"><i style="width:${Math.min(100,v)}%"></i></span>`;
   const goalB=R.train?`<div class="goal"><span>Charge d’entraînement : <b>${save.tp||0}</b> / ${TRN}${R.en?" · +1 ⚡ gagné":""}</span>${bar((save.tp||0)/TRN*100)}</div>`:nx&&!isOpen(nx)?`<button type="button" class="goal gb" data-coll="${meta.id}"><span>Pour débloquer « ${esc(nx.fr)} » : <b>${h}</b> / ${nd} <i class="chev">›</i></span>${bar(h/nd*100)}</button>`:`<button type="button" class="goal gb" data-coll="${meta.id}"><span>Voir la collection : <b>${h}</b> / ${meta.tot} <i class="chev">›</i></span>${bar(meta.tot?h/meta.tot*100:0)}</button>`;
-  const u0=R.unl[0],balT=()=>R.train?"Entraînement : cartes et XP non enregistrés":save.free?"":`Énergie : <b style="color:var(--gold)">⚡ ${enTxt()}</b>${save.en<ENMAX?` · prochain dans ${mmss(enWait())}`:""}`,agT=()=>canPay()?`Encore un booster${save.free?"":" · ⚡ 1"}`:"S’entraîner encore";
+  const u0=R.unl[0],balT=()=>R.train?"Entraînement : cartes et XP non enregistrés":save.free?"":`Énergie : <b style="color:var(--gold)">⚡ ${enTxt()}</b>${save.en<ENMAX?` · prochain dans ${mmss(enWait())}`:""}`,agT=()=>canPay()?"Retour au booster":"S’entraîner encore";
   const stats=R.train?`<div class="stats"><div><b>+${R.pts}</b><small>point${R.pts>1?"s":""}</small></div><div><b>${save.tp||0}/${TRN}</b><small>charge</small></div>${R.en?`<div class="g"><b>+${R.en}</b><small>⚡</small></div>`:""}</div>`:`<div class="stats"><div><b>${nn}</b><small>nouvelle${nn>1?"s":""}</small></div><div><b>+${R.xp}</b><small>XP</small></div>${R.en?`<div class="g"><b>+${R.en}</b><small>⚡</small></div>`:""}</div>`;
   sm.innerHTML=`<div class="stg rcp"><div class="rcx"><div class="rcl"><div class="recap${n===10||n===5?" n5":n===9?" n3":""}">${list.map((p,k)=>`<div class="rc">${cardHTML(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,on:1,hov:1,attr:`data-k="${k}"`})}${R.fresh[k]||p.rev?`<div class="tag">${R.fresh[k]?'<span class="new">NOUVEAU</span>':'<span>Reverse</span>'}</div>`:""}</div>`).join("")}</div><p class="hint">Touche une carte pour l’agrandir</p></div>
   <div class="rcr"><div class="rt"><h3>${R.train?"Entraînement":"Résultat"}</h3><p>Meilleure carte : <b>${esc(nm(list[top].c))}</b> · ${labOf(list[top])}</p></div>
