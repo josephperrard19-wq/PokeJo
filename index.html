@@ -820,6 +820,8 @@ select:focus{outline:none;border-color:var(--acc)}
 .prs button{appearance:none;border:0;border-radius:10px;padding:9px 4px;font:inherit;font-weight:800;font-size:.85rem;background:transparent;color:inherit;opacity:.7;cursor:pointer}
 .prs button.on{background:#2f7bff;color:#fff;opacity:1;box-shadow:0 2px 8px -3px rgba(47,123,255,.6)}
 
+.cbn{margin:-2px 0 10px;font-size:.85rem;font-weight:700;opacity:.75}.cbn b{opacity:1;color:#2f7bff;font-weight:900}
+
 /* ===== Duel de cartes ===== */
 /* Accueil */
 .dmd{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin:14px 0 10px}
@@ -1414,11 +1416,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796993456",K="pj-upd",busy=0;
+(function(){var V="1796994601",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796993456";
+window.__BV=V;window.__BV="1796994601";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2798,13 +2800,14 @@ async function collAll(){
 }
 async function collSet(id,f){
   id=id||(byId[cur]?cur:byId[save.last]?save.last:sets[sets.length-1].id);f=f||"all";cur=id;
-  app.innerHTML=segHTML()+`<div class="cb" style="margin-top:14px"><select id="sel" aria-label="Extension">${[["JCC Pokémon",false],["TCG Pocket",true]].map(([g,P])=>`<optgroup label="${g}">${[...sets].reverse().filter(s=>isP(s)===P).map(s=>`<option value="${s.id}"${s.id===id?" selected":""}>${esc(s.fr)} (${own(s.id)}/${s.tot})</option>`).join("")}</optgroup>`).join("")}</select>
+  app.innerHTML=segHTML()+`<div class="cb" style="margin-top:14px"><select id="sel" aria-label="Extension">${[["JCC Pokémon",false],["TCG Pocket",true]].map(([g,P])=>`<optgroup label="${g}">${[...sets].reverse().filter(s=>isP(s)===P).map(s=>`<option value="${s.id}"${s.id===id?" selected":""}>${esc(s.fr)} (${own(s.id)}/${s.tot}${save.pb[s.id]?` · ${save.pb[s.id]} booster${save.pb[s.id]>1?"s":""}`:""})</option>`).join("")}</optgroup>`).join("")}</select>
   <div class="chips">${[["all","Toutes"],["own","Obtenues"],["miss","Manquantes"]].map(x=>`<button data-f="${x[0]}" class="${x[0]===f?"on":""}">${x[1]}</button>`).join("")}</div></div><div id="cc"><p class="msg">Chargement…</p></div>`;
   bindSeg();$("#sel").onchange=e=>collSet(e.target.value,f);app.querySelectorAll(".cb .chips button").forEach(b=>b.onclick=()=>collSet(id,b.dataset.f));
   try{const S=await getSet(id);let m={};if(!S.pk)try{m=await rarmap(S)}catch(e){}if(cur!==id||tab!=="coll"||cview!=="set")return;
     S.cards.forEach(c=>{if(S.pk){c.t=PRT[c.ri]}else{c.rs=rsOf(c,m);c.t=tier(c.rs)}});
     const meta=byId[id],o=S.cards.filter(c=>save.own[c.id]).length,list=S.cards.filter(c=>f==="all"||(f==="own")===!!save.own[c.id]),ml=masteryLv(meta);
     $("#cc").innerHTML=`<div class="prog"><span>${o} / ${S.cards.length} cartes${ml?`<span class="mdl">${MEDAL[ml-1]}</span>`:""}</span><span class="pg"><i style="width:${S.cards.length?o/S.cards.length*100:0}%"></i></span></div>
+    <p class="cbn"><b>${save.pb[id]||0}</b> booster${(save.pb[id]||0)>1?"s":""} ouvert${(save.pb[id]||0)>1?"s":""} dans cette extension</p>
     ${o<S.cards.length?`<p class="hint" style="margin:-4px 0 12px;font-size:.82rem">Les cartes sombres sont celles qu’il te reste à obtenir.</p>`:""}
     ${list.length?`<div class="gridc" id="sg">${list.map(c=>{const n=save.own[c.id];return thumb({id:c.id,fr:nm(c),image:c.image,px:c.px,t:c.t,n,miss:!n,no:c.localId})}).join("")}</div>`:`<p class="msg">${f==="own"?"Aucune carte pour l’instant : ouvre un booster !":"Tu as toutes les cartes de cette extension."}</p>`}`;
     const sg=$("#sg");if(sg)sg.onclick=e=>{const b=e.target.closest(".th");if(!b)return;const c=S.cards.find(x=>x.id===b.dataset.id),n=save.own[c.id];zoom(c,n?{t:c.t,rank:RANK[c.t]||0,vs:cvers(c,c.t),sub:`${meta.fr} · n° ${c.localId} · ×${n}`}:{t:c.t,rank:0,miss:1,cls:"miss",sub:`${meta.fr} · n° ${c.localId} · carte manquante`})}}
