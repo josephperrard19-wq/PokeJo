@@ -1429,11 +1429,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797001010",K="pj-upd",busy=0;
+(function(){var V="1797001287",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797001010";
+window.__BV=V;window.__BV="1797001287";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2159,7 +2159,7 @@ const pkCode=sid=>{if(sid==="30th")return"me5-5";if(sid==="g1")return"xy9-5";if(
 /* Cartes hors numérotation simple qui ont des images françaises et des couches chez Pokéos : 30ᵉ (« 01c »…, Mew RGB = 01m/02m/03m), Galerie de Galar (TG) et Galerie du Zénith Suprême (GG) */
 const PXN={"30th-R":"01m","30th-G":"02m","30th-B":"03m"},SUBL={"swsh9":3,"swsh12.5":3};
 /* Pokéos se trompe d’image pour quelques cartes (XY nᵒˢ 4 à 7 montrent des Énergies, EX Tempête de sable nᵒ 88 montre Okéoké) : on garde alors l’image TCGdex, sans couche de relief */
-const PKBAD=new Set(["xy1-4","xy1-5","xy1-6","xy1-7","ex2-88"]);
+const PKBAD=new Set(["xy2-74","xy1-4","xy1-5","xy1-6","xy1-7","ex2-88"]);
 const pkb=id=>{if(save.pko===false||!id||PKBAD.has(id))return null;const k=id.lastIndexOf("-"),sid=id.slice(0,k),c=pkCode(sid),l=id.slice(k+1);if(!c)return null;let n;
   if(/^\d+$/.test(l))n=l.padStart(3,"0");
   else if(sid==="sm115"){const m=/^SV(\d+)$/.exec(l);n=m?String(69+ +m[1]).padStart(3,"0"):""}
