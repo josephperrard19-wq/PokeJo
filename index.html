@@ -12,9 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PokéJo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png?v=2">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#070b1c;--panel:#111938;--panel2:#18224a;--ink:#eaf0ff;--mute:#93a2d8;--line:#232e5c;--line2:#34427f;--acc:#4d82ff;--acc2:#9bb8ff;--accl:rgba(77,130,255,.18);--gold:#ffd36b;--back:none;--r:18px}
@@ -1406,11 +1406,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796986761",K="pj-upd",busy=0;
+(function(){var V="1796991499",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796986761";
+window.__BV=V;window.__BV="1796991499";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2322,14 +2322,18 @@ function pChal(meta,pools){let cand=[];[4,5,6,7].forEach(m=>{if(cand.length>=3)r
    une carte de ce niveau par booster), de 1 à 8, avec c réglé pour que chaque extension rende la même moyenne. Une ex de Méga-Évolution (fréquente) rapporte donc moins
    qu'une EX de XY (plus rare). En moyenne ≈ 0,5 ⚡ par booster dans chaque extension. */
 function hitLv(meta,pools,r){if(!pools.__hb){const P={};for(let k=3;k<=8;k++)P[k]=k>7?0:chance(meta,k,pools);
-    /* on cherche le barème qui donne ≈ 0,5 ⚡ par booster en moyenne dans CETTE extension (même rendement partout) */
-    const tab=c=>{const e={};let m=0;for(let k=3;k<=7;k++){const p=P[k];e[k]=p>=.45||p<=0||Math.abs(p-P[k+1])<1e-9?0:Math.max(m,clamp(Math.round(c/Math.max(p,.005)),1,8));if(e[k])m=e[k]}return e},
-      ev=e=>{let v=0;for(let k=3;k<=7;k++)if(e[k])v+=(P[k]-P[k+1])*e[k];return v};
+    /* chaque grosse carte du booster rapporte ses éclairs (2 hits = 2 bonus). Barème : plus le niveau est rare dans CETTE extension,
+       plus il rapporte ; on l'étalonne sur 1 500 boosters simulés pour viser ≈ 0,5 ⚡ par booster en moyenne, partout pareil */
+    const tab=c=>{const e={};let m=0;for(let k=3;k<=7;k++){const p=P[k];e[k]=p>=.45||p<=0||Math.abs(p-P[k+1])<1e-9?0:Math.max(m,clamp(Math.round(c/Math.max(p,.005)),1,8));if(e[k])m=e[k]}return e};
+    const N=1500,cnt=[];for(let i=0;i<N;i++){const c={};roll(meta,pools).forEach(x=>{if(!x.rev&&x.rank>=3){const k=Math.min(7,Math.floor(x.rank));c[k]=(c[k]||0)+1}});cnt.push(c)}
+    const avg={};cnt.forEach(c=>{for(const k in c)avg[k]=(avg[k]||0)+c[k]/N});
+    const ev=e=>{let v=0;for(const k in avg)v+=(e[k]||0)*avg[k];return v};
     let best=null;for(let c=.05;c<=1.2;c+=.01){const e=tab(c),d=Math.abs(ev(e)-.5);if(!best||d<best.d-1e-6)best={e,d}}
-    /* une seule rareté « bonus » (séries classiques : seulement les holos) : on arrondit vers le haut pour rester proche de 0,5 */
-    const lv=Object.keys(best.e).filter(k=>best.e[k]);if(lv.length===1){const k=+lv[0];best.e[k]=clamp(Math.ceil(.5/(P[k]-P[k+1])),1,8)}pools.__hb=best.e}
+    const lv=Object.keys(best.e).filter(k=>best.e[k]);if(lv.length===1){const k=+lv[0];if(avg[k])best.e[k]=clamp(Math.ceil(.5/avg[k]),1,8)}pools.__hb=best.e}
   return pools.__hb[r]||0}
-function hitEn(meta,pools,list){const b=list.filter(p=>!p.rev).reduce((a,p)=>!a||p.rank>a.rank?p:a,null);if(!b||b.rank<3)return{en:0,p:b};return{en:hitLv(meta,pools,Math.floor(b.rank)),p:b}}
+/* toutes les grosses cartes du booster comptent (hors reverse) */
+function hitEn(meta,pools,list){const hs=list.filter(p=>!p.rev&&p.rank>=3).map(p=>({p,e:hitLv(meta,pools,Math.min(7,Math.floor(p.rank)))})).filter(h=>h.e);
+  const b=list.filter(p=>!p.rev).reduce((a,p)=>!a||p.rank>a.rank?p:a,null);return{en:hs.reduce((a,h)=>a+h.e,0),p:b,hs}}
 function hitTable(meta,pools){const o=[];[3,4,5,6,7].forEach(r=>{const e=hitLv(meta,pools,r);if(e&&!o.some(x=>x.r===r))o.push({r,e})});return o}
 function chalFor(meta,pools){if(meta.pk&&spec(meta).kind==="pocket")return pChal(meta,pools);
   let cand=[];[3,4,5,6,7].forEach(m=>{const p=chance(meta,m,pools);if(p>.0005&&p<.9&&!cand.some(c=>Math.abs(c.p-p)<1e-6))cand.push({m,p})});
@@ -2592,7 +2596,7 @@ function settle(meta,list,chal){
   save.mh=Math.max(save.mh||0,list.filter(p=>!p.rev&&p.rank>=4).length);save.packs++;save.total+=list.length;save.pb[meta.id]=(save.pb[meta.id]||0)+1;
   const R={fresh,dup,xpc,xp,missions:[],bonus:0,mast:[],won:[],unl:[],up:0,L0};
   R.up=gain(xp).up;
-  if(chal&&chal.auto){const h=hitEn(chal.meta,chal.pools,list),ch=save.ch;ch.tot++;if(h.en){earn(h.en);ch.won++;ch.streak++;ch.best=Math.max(ch.best||0,ch.streak);ch.by=ch.by||{};const r=Math.floor(h.p.rank);if(r>=5)ch.by["Gros tirage"]=(ch.by["Gros tirage"]||0)+1;if(r>=6)ch.by["Jackpot"]=(ch.by["Jackpot"]||0)+1}else ch.streak=0;R.chal={auto:1,ok:h.en>0,en:h.en,pot:h.en,p:h.p,streak:0}}
+  if(chal&&chal.auto){const h=hitEn(chal.meta,chal.pools,list),ch=save.ch;ch.tot++;if(h.en){earn(h.en);ch.won++;ch.streak++;ch.best=Math.max(ch.best||0,ch.streak);ch.by=ch.by||{};const r=Math.floor(h.p.rank);if(r>=5)ch.by["Gros tirage"]=(ch.by["Gros tirage"]||0)+1;if(r>=6)ch.by["Jackpot"]=(ch.by["Jackpot"]||0)+1}else ch.streak=0;R.chal={auto:1,ok:h.en>0,en:h.en,pot:h.en,p:h.p,hs:h.hs,streak:0}}
   else if(chal){const c=chal,ch=save.ch,pot=c.en,ok=!!c.test(list,fresh);ch.tot++;
     if(ok){ch.by=ch.by||{};ch.by[c.n]=(ch.by[c.n]||0)+1;ch.streak++;ch.won++;ch.best=Math.max(ch.best||0,ch.streak);earn(pot);R.chal={c,ok:true,pot,en:pot,streak:ch.streak}}
     else{const lost=ch.streak;ch.streak=0;R.chal={c,ok:false,pot,en:0,streak:0,lost}}}
@@ -2604,7 +2608,7 @@ function settle(meta,list,chal){
 function settleTrain(meta,list,chal){save.tr=(save.tr||0)+1;
   const seen=new Set(),fr=list.map(p=>{const f=!save.own[p.c.id]&&!seen.has(p.c.id);seen.add(p.c.id);return f});
   let pts=1,R={train:1,fresh:list.map(()=>false),dup:[],xpc:[],xp:0,en:0,missions:[],bonus:0,mast:[],won:[],unl:[],up:0,L0:lv(),L1:lv(),chal:null};
-  if(chal&&chal.auto){const h=hitEn(chal.meta,chal.pools,list),pot=h.en*2;if(pot)pts+=pot;R.chal={auto:1,ok:pot>0,en:pot,pot,p:h.p,streak:0,train:1}}
+  if(chal&&chal.auto){const h=hitEn(chal.meta,chal.pools,list),pot=h.en*2;if(pot)pts+=pot;R.chal={auto:1,ok:pot>0,en:pot,pot,p:h.p,hs:h.hs.map(x=>({p:x.p,e:x.e*2})),streak:0,train:1}}
   else if(chal){const ok=!!chal.test(list,fr),pot=chal.en*2;if(ok)pts+=pot;R.chal={c:chal,ok,pot,en:pot,streak:0,train:1}}
   save.tp=(save.tp||0)+pts;let e=0;while(save.tp>=TRN&&save.en<ENMAX){save.tp-=TRN;e++;earn(1)}if(save.tp>=TRN)save.tp=TRN-1;
   R.pts=pts;R.en=e;R.tp=save.tp;persist();stat();return R}
@@ -2636,7 +2640,7 @@ function reveal(S,meta,list,R){
       for(let x=0;x<10;x++){const s=document.createElement("i");s.className="pt rpt";const an=Math.random()*6.28,d=70+Math.random()*90;s.style.cssText=`--dx:${Math.cos(an)*d}px;--dy:${Math.sin(an)*d}px;animation-delay:${.1+Math.random()*.25}s`;cw.appendChild(s);setTimeout(()=>s.remove(),1600)}}
     if(p.rank>=4){const a=document.createElement("i");a.className="aura";cw.appendChild(a);cw.classList.add("a"+Math.floor(p.rank))}
     if(p.rank>=5){const r=document.createElement("i");r.className="rays";cw.appendChild(r);for(let x=0;x<28;x++){const s=document.createElement("i");s.className="pt";const a=Math.random()*6.28,d=110+Math.random()*170;s.style.cssText=`--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-delay:${Math.random()*.35}s`;cw.appendChild(s)}}
-    if(chal&&chal.auto){if(chal.ok&&chal.p&&list[k]===chal.p)$("#h").insertAdjacentHTML("beforeend",`<span class="cres ok">⚡ +${chal.en} ${R.train?"pts":"éclair"+(chal.en>1?"s":"")} pour cette carte</span>`)}
+    if(chal&&chal.auto){const hh=(chal.hs||[]).find(x=>x.p===list[k]);if(hh)$("#h").insertAdjacentHTML("beforeend",`<span class="cres ok">⚡ +${hh.e} ${R.train?"pts":"éclair"+(hh.e>1?"s":"")} pour cette carte</span>`)}
     else if(chal&&k===n-1){$("#h").insertAdjacentHTML("beforeend",chal.ok?`<span class="cres ok">✓ Défi réussi · +${chal.en} ${R.train?"pts":"⚡"}${chal.streak>1?` · série ${chal.streak}`:""}</span>`:`<span class="cres ko">Défi manqué${chal.lost?` · série de ${chal.lost} perdue`:""}</span>`);
       if(chal.ok&&!chal.auto){const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),800);snd("top")}}};
   const go=()=>{if(flipped)return;clearTimeout(timer);flipped=true;const cd=cws[i].querySelector(".card"),p=list[i];cd.classList.remove("tense");cd.classList.add("on");setTimeout(()=>cd.classList.add("fl"),760);if(!(chal&&chal.ok))snd(p.rank>=6?"top":p.rank===5?"ur":p.rank>=4?"hit":"flip");describe(i)};
@@ -2695,7 +2699,7 @@ function recap(S,meta,list,R){
   R.missions.forEach(m=>evs.push(["a4",`Mission : ${m.t} · +${m.en} ⚡`]));if(R.bonus)evs.push(["a6",`Missions du jour terminées · +${R.bonus} ⚡`]);
   R.mast.forEach(m=>evs.push(["a6",`« ${m.s.fr} » à ${m.t} · +${m.en} ⚡`]));
   R.won.forEach(w=>evs.push(["a5",`Succès : ${w.t} · +${w.e} ⚡`]));
-  const ch=R.chal,vd=ch&&ch.auto?(ch.ok?`<div class="vd ok"><b>Bonus de rareté · +${ch.en} ${R.train?"pts":"⚡"}</b><span>${esc(nm(ch.p.c))} · ${labOf(ch.p)}</span></div>`:""):ch?`<div class="vd ${ch.ok?"ok":"ko"}"><b>${ch.ok?"Défi réussi":"Défi manqué"}</b><span>${esc(ch.c.n)}${ch.ok?` · +${ch.en} ${R.train?"pts":"⚡"}${ch.streak>1?` · série ${ch.streak}`:""}`:(ch.lost?` · série de ${ch.lost} perdue`:"")}</span></div>`:"";
+  const ch=R.chal,vd=ch&&ch.auto?(ch.ok?`<div class="vd ok"><b>Bonus de rareté · +${ch.en} ${R.train?"pts":"⚡"}</b><span>${(ch.hs||[]).map(x=>`${esc(nm(x.p.c))} · ${labOf(x.p)} (+${x.e})`).join("<br>")}</span></div>`:""):ch?`<div class="vd ${ch.ok?"ok":"ko"}"><b>${ch.ok?"Défi réussi":"Défi manqué"}</b><span>${esc(ch.c.n)}${ch.ok?` · +${ch.en} ${R.train?"pts":"⚡"}${ch.streak>1?` · série ${ch.streak}`:""}`:(ch.lost?` · série de ${ch.lost} perdue`:"")}</span></div>`:"";
   const nx=meta.next,h=own(meta.id),nd=goal(meta),bar=v=>`<span class="bar"><i style="width:${Math.min(100,v)}%"></i></span>`;
   const goalB=R.train?`<div class="goal"><span>Charge d’entraînement : <b>${save.tp||0}</b> / ${TRN}${R.en?" · +1 ⚡ gagné":""}</span>${bar((save.tp||0)/TRN*100)}</div>`:nx&&!isOpen(nx)?`<button type="button" class="goal gb" data-coll="${meta.id}"><span>Pour débloquer « ${esc(nx.fr)} » : <b>${h}</b> / ${nd} <i class="chev">›</i></span>${bar(h/nd*100)}</button>`:`<button type="button" class="goal gb" data-coll="${meta.id}"><span>Voir la collection : <b>${h}</b> / ${meta.tot} <i class="chev">›</i></span>${bar(meta.tot?h/meta.tot*100:0)}</button>`;
   const u0=R.unl[0],balT=()=>R.train?"Entraînement : cartes et XP non enregistrés":save.free?"":`Énergie : <b style="color:var(--gold)">⚡ ${enTxt()}</b>${save.en<ENMAX?` · prochain dans ${mmss(enWait())}`:""}`,agT=()=>canPay()?`Encore un booster${save.free?"":" · ⚡ 1"}`:"S’entraîner encore";
