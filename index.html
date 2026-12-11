@@ -1451,11 +1451,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797025116",K="pj-upd",busy=0;
+(function(){var V="1797025701",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797025116";
+window.__BV=V;window.__BV="1797025701";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -1603,7 +1603,7 @@ function divInfo(rp){const i=Math.min(TOP,Math.floor(Math.max(0,rp)/100));let k=
 const divName=i=>divInfo(i*100).name;
 /* montée vers Unreal un peu plus longue : ≈ 1,35× plus de victoires nécessaires qu’avant */
 const gainRP=i=>Math.round(44-1.05*i),lossRP=i=>Math.round(11+.6*i),streakRP=s=>s>=2?Math.min(8,3*(s-1)):0;
-const floorRP=t=>t>=1700?1700:t>=1200?1200:Math.floor(t/300)*300;
+const floorRP=t=>t>=1700?1700:t>=1600?1600:t>=1500?1500:Math.floor(t/300)*300;
 const D0=()=>({rp:0,top:0,elo:0,w:0,l:0,s:0,bs:0,h:[],rw:0,pend:0,n:0,seed:0});
 function reward(i){const d=divInfo(i*100);return i>=TOP?8:d.li===6?4:d.li===5?3:d.d===1?2:1}
 /* Applique le résultat d’un match classé. Renvoie le détail pour l’écran de fin. */
@@ -2211,7 +2211,10 @@ const PKW={base1:1,base2:2,base3:3,base4:4,base5:5,gym1:6,gym2:7,neo1:8,neo2:9,n
 const pkw=(id,sm)=>{if(save.lite||save.pko===false||!id||PKBAD.has(id))return"";const k=id.lastIndexOf("-"),pp=PKP[id.slice(0,k)];if(pp)return`${P3}${pp}/src/${+id.slice(k+1)}_fr.png`;const p=PKW[id.slice(0,k)];if(!p)return"";let l=id.slice(k+1);l=/^\d+$/.test(l)?String(+l):/^(ONE|TWO|THREE|FOUR)$/.test(l)?l[0]+l.slice(1).toLowerCase():l.toLowerCase();return`${PKB}${p}/${sm?"thumbnails/":""}${l}.webp`};
 /* image française en priorité : TCGdex FR avant les scans anglais de Pokéos pour les anciennes séries */
 const frI=u=>/\/fr\//.test(u||"");
-const cardImg=(c,q)=>ALT[c.id]||pko(c.id)||(frI(c.image)?`${c.image}/${q||(save.lite?MID:BIG)}`:"")||(!c.px&&pkw(c.id))||(c.image?`${c.image}/${q||(save.lite?MID:BIG)}`:save.lite?FBX[c.id]||"":c.px||FBX[c.id]||"");
+/* image de base : TCGdex (photos des vraies cartes, sans les scans reverse de Pokéos) ; les effets holo et le relief restent ceux de Pokéos.
+   Pocket et quelques cas sans bonne image TCGdex gardent la photo Pokéos */
+const tdx=(c,q)=>c.image&&!FBX[c.id]&&!isPkId(c.id)&&!(c.t==="HR"&&/^me/.test(c.id))?`${c.image}/${q||(save.lite?MID:BIG)}`:"";
+const cardImg=(c,q)=>ALT[c.id]||tdx(c,q)||pko(c.id)||(frI(c.image)?`${c.image}/${q||(save.lite?MID:BIG)}`:"")||(!c.px&&pkw(c.id))||(c.image?`${c.image}/${q||(save.lite?MID:BIG)}`:save.lite?FBX[c.id]||"":c.px||FBX[c.id]||"");
 const nm=c=>c.fr||c.name;
 function imgErr(im){const s=im.getAttribute("src")||"";let nx=null;
   const none=()=>{const lb=im.closest("[aria-label]"),t=esc(im.alt||(lb&&lb.getAttribute("aria-label"))||""),p=im.parentNode;if(!p)return;
