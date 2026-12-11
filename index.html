@@ -822,6 +822,12 @@ select:focus{outline:none;border-color:var(--acc)}
 
 .cbn{margin:-2px 0 10px;font-size:.85rem;font-weight:700;opacity:.75}.cbn b{opacity:1;color:#2f7bff;font-weight:900}
 
+/* classeur : bloc de l'extension choisie */
+.xh{margin:4px 0 10px}
+.xmt{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(127,140,190,.12)}
+.xmt button{appearance:none;border:0;border-radius:10px;padding:9px 6px;font:inherit;font-weight:800;font-size:.86rem;background:transparent;color:inherit;opacity:.7;cursor:pointer}
+.xmt button.on{background:#2f7bff;color:#fff;opacity:1}
+
 /* ===== Duel de cartes ===== */
 /* Accueil */
 .dmd{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin:14px 0 10px}
@@ -1419,11 +1425,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796997246",K="pj-upd",busy=0;
+(function(){var V="1796999845",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796997246";
+window.__BV=V;window.__BV="1796999845";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2753,9 +2759,10 @@ function cvers(c,t){const n=save.own[c.id]||0,r=(save.rv||{})[c.id]||0,x=(save.f
   if(nn)v.push({l:"Normale",n:nn,o:{}});if(r)v.push({l:"Reverse",n:r,o:{rev:true}});if(x)v.push({l:"Holo",n:x,o:{fx:true,rank:Math.min(rk,2)}});return v}
 
 /* ----- Classeur : toutes les cartes ou une extension ----- */
-const segHTML=()=>`<div class="seg" role="tablist"><button data-v="all" class="${cview==="all"?"on":""}">Toutes mes cartes</button><button data-v="set" class="${cview==="set"?"on":""}">Par extension</button></div>`;
+/* une seule vue de classeur : « Par extension » est fusionné dans le filtre d'extension */
+const segHTML=()=>"";
 const bindSeg=()=>app.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{cview=b.dataset.v;collection()});
-function collection(id,f){return cview==="all"?collAll():collSet(id,f)}
+function collection(id,f){if(cview==="set"){const s=byId[id||cur];if(s){CF.s=s.id;CF.m=true;CF.q="";if(CF.g!=="all"&&!inG(s.id))CF.g="all"}cview="all"}return collAll()}
 const cmCard=(id)=>{const e=save.cm[id];return{id,fr:e[0],name:e[5]||e[0],image:e[1],px:e[6]||"",t:e[2]}};
 /* cartes obtenues avant la v9 : on retrouve leurs infos extension par extension */
 async function hydrate(onProg){
@@ -2766,7 +2773,7 @@ async function hydrate(onProg){
     S.cards.forEach(c=>{if(save.own[c.id]&&!save.cm[c.id])add[c.id]=[nm(c),c.image||"",S.pk?PRT[c.ri]:tier(rsOf(c,m)),s,c.localId,c.name,c.px||""]})}catch(e){}
     onProg&&onProg(++d/keys.length)}
   save.cm=Object.assign({},add,save.cm);persist()}
-const CF={q:"",r:"all",s:"all",o:"recent",g:"all"};
+const CF={q:"",r:"all",s:"all",o:"recent",g:"all",m:false};
 const inG=sid=>CF.g==="all"||(CF.g==="pk")===isP(byId[sid]||{id:sid});
 const grpHTML=()=>`<div class="chips cgp" role="tablist" aria-label="Jeu">${[["all","Toutes"],["jcc","JCC Pokémon"],["pk","TCG Pocket"]].map(x=>`<button data-g="${x[0]}" class="${CF.g===x[0]?"on":""}">${x[1]}</button>`).join("")}</div>`;
 const RF={all:()=>true,r2:e=>e.rank>=2,r3:e=>e.rank>=3,r4:e=>e.rank>=4,ill:e=>e.t==="IR"||e.t==="SIR",dup:e=>e.n>1};
@@ -2781,23 +2788,36 @@ async function collAll(){
   if(!total){$("#ca").innerHTML=`<p class="msg">Ton classeur est vide pour l’instant.<br>Ouvre un booster pour commencer !<br><br><button class="btn pri" id="go1">Ouvrir un booster</button></p>`;$("#go1").onclick=()=>{tab="pack";show()};return}
   const order={};sets.forEach((s,i)=>order[s.id]=i);
   const ents=Object.keys(save.cm).filter(k=>save.own[k]).map((k,i)=>{const e=save.cm[k];return{id:k,fr:e[0],image:e[1],px:e[6]||"",t:e[2],s:e[3],lid:e[4],name:e[5]||e[0],n:save.own[k],idx:i,rank:RANK[e[2]]||0,so:order[e[3]]==null?999:order[e[3]]}});
-  const owned=[...new Set(ents.map(e=>e.s))].filter(s=>byId[s]&&inG(s)).sort((a,b)=>order[b]-order[a]);if(CF.s!=="all"&&!owned.includes(CF.s))CF.s="all";
+  const has=new Set(ents.map(e=>e.s)),owned=sets.filter(s=>inG(s.id)&&(has.has(s.id)||isOpen(s)||s.id===CF.s)).map(s=>s.id).sort((a,b)=>order[b]-order[a]);if(CF.s!=="all"&&!owned.includes(CF.s))CF.s="all";
   $("#ca").innerHTML=grpHTML()+`<div class="ctl"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="cq" type="search" placeholder="Rechercher une carte (nom français ou anglais)" autocomplete="off" value="${esc(CF.q)}" aria-label="Rechercher une carte"></label>
     <select id="cs" aria-label="Extension"><option value="all">Toutes les extensions</option>${owned.map(s=>`<option value="${s}"${CF.s===s?" selected":""}>${esc(byId[s].fr)}</option>`).join("")}</select>
     <select id="co" aria-label="Trier">${SOL.map(o=>`<option value="${o[0]}"${CF.o===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div>
-    <p class="cnt" id="cc"></p><button class="lnk" id="cmiss" hidden></button><div class="gridc" id="cg"></div><div class="more" id="cm"></div>`;
+    <div id="xh"></div><p class="cnt" id="cc"></p><div class="gridc" id="cg"></div><div class="more" id="cm"></div>`;
   let E=[],shown=0;const PG=96,grid=$("#cg");
   const more=()=>{const sl=E.slice(shown,shown+PG);shown+=sl.length;grid.insertAdjacentHTML("beforeend",sl.map(e=>thumb(e)).join(""))};
   const io="IntersectionObserver"in window?new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&shown<E.length)more()},{rootMargin:"600px"}):null;
   if(io)io.observe($("#cm"));
   const draw=()=>{const q=norm(CF.q);
     E=ents.filter(e=>inG(e.s)&&(CF.s==="all"||e.s===CF.s)&&(!q||norm(e.fr).includes(q)||norm(e.name).includes(q))).sort(SO[CF.o]||SO.recent);
-    const mb=$("#cmiss");if(mb){const sb=byId[CF.s];mb.hidden=!sb;if(sb)mb.textContent=`Voir aussi les cartes manquantes de « ${sb.fr} » (${own(sb.id)} / ${sb.tot})`}
+    const sb=byId[CF.s],xh=$("#xh");
+    /* extension choisie : progression, médaille, boosters ouverts, et bouton pour voir aussi les cartes manquantes */
+    if(sb){const o=own(sb.id),ml=masteryLv(sb),nb=save.pb[sb.id]||0;xh.innerHTML=`<div class="xh"><div class="prog"><span>${o} / ${sb.tot} cartes${ml?`<span class="mdl">${MEDAL[ml-1]}</span>`:""}</span><span class="pg"><i style="width:${sb.tot?Math.min(100,o/sb.tot*100):0}%"></i></span></div>
+      <p class="cbn"><b>${nb}</b> booster${nb>1?"s":""} ouvert${nb>1?"s":""} dans cette extension</p>
+      <div class="xmt"><button type="button" data-m="0" class="${CF.m?"":"on"}">Mes cartes</button><button type="button" data-m="1" class="${CF.m?"on":""}">Avec les manquantes</button></div></div>`;
+      xh.querySelectorAll(".xmt button").forEach(b=>b.onclick=()=>{CF.m=b.dataset.m==="1";draw()})}else xh.innerHTML="";
+    if(sb&&CF.m){shown=E.length;grid.innerHTML=`<p class="msg">Chargement…</p>`;$("#cc").textContent="";const want=CF.s;
+      (async()=>{try{const S=await getSet(want);let m={};if(!S.pk)try{m=await rarmap(S)}catch(e){}if(CF.s!==want||!CF.m||tab!=="coll")return;
+        S.cards.forEach(c=>{if(S.pk){c.t=PRT[c.ri]}else{c.rs=rsOf(c,m);c.t=tier(c.rs)}});
+        const L=S.cards.filter(c=>!q||norm(nm(c)).includes(q)||norm(c.name||"").includes(q)),ms=L.filter(c=>!save.own[c.id]).length;
+        grid.innerHTML=L.map(c=>{const n=save.own[c.id];return thumb({id:c.id,fr:nm(c),image:c.image,px:c.px,t:c.t,n,miss:!n,no:c.localId})}).join("");
+        $("#cc").textContent=`${L.length} carte${L.length>1?"s":""} · ${ms} manquante${ms>1?"s":""} (en sombre), dans l’ordre des numéros`;
+        grid.onclick=e=>{const b=e.target.closest(".th");if(!b)return;const c=S.cards.find(x=>x.id===b.dataset.id),n=save.own[c.id];zoom(c,n?{t:c.t,rank:RANK[c.t]||0,vs:cvers(c,c.t),sub:`${sb.fr} · n° ${c.localId} · ×${n}`}:{t:c.t,rank:0,miss:1,cls:"miss",sub:`${sb.fr} · n° ${c.localId} · carte manquante`})}}
+      catch(e){grid.innerHTML=`<p class="msg">Extension indisponible.</p>`}})();return}
+    grid.onclick=gclick;
     shown=0;grid.innerHTML="";more();if(!io)while(shown<E.length)more();
     const tot=E.reduce((a,e)=>a+e.n,0);$("#cc").textContent=E.length?`${E.length} carte${E.length>1?"s":""} différente${E.length>1?"s":""} · ${tot} au total`:"Aucune carte ne correspond à ces filtres."};
-  grid.onclick=e=>{const b=e.target.closest(".th");if(!b)return;const c=cmCard(b.dataset.id),en=save.cm[b.dataset.id];zoom(c,{t:c.t,rank:RANK[c.t]||0,vs:cvers(c,c.t),sub:`${(byId[en[3]]||{}).fr||""} · n° ${en[4]} · ×${save.own[c.id]}`})};
-  $("#cq").oninput=e=>{CF.q=e.target.value;draw()};$("#cs").onchange=e=>{CF.s=e.target.value;draw()};$("#co").onchange=e=>{CF.o=e.target.value;draw()};
-  $("#cmiss").onclick=()=>{if(byId[CF.s]){cview="set";cur=CF.s;collection(CF.s)}};
+  const gclick=e=>{const b=e.target.closest(".th");if(!b)return;const c=cmCard(b.dataset.id),en=save.cm[b.dataset.id];zoom(c,{t:c.t,rank:RANK[c.t]||0,vs:cvers(c,c.t),sub:`${(byId[en[3]]||{}).fr||""} · n° ${en[4]} · ×${save.own[c.id]}`})};grid.onclick=gclick;
+  $("#cq").oninput=e=>{CF.q=e.target.value;draw()};$("#cs").onchange=e=>{CF.s=e.target.value;CF.m=false;draw()};$("#co").onchange=e=>{CF.o=e.target.value;draw()};
   $("#ca").querySelectorAll(".cgp button").forEach(b=>b.onclick=()=>{CF.g=b.dataset.g;collAll()});
   draw();
 }
