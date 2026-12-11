@@ -704,7 +704,6 @@ select:focus{outline:none;border-color:var(--acc)}
 
 /* ouverture ×10 (TCG Pocket) */
 .pk2 .r .g10{margin-top:10px}
-.pk2 .r .g10 em{color:#c98a00!important;background:rgba(255,190,40,.18)!important}
 .pk2 .r .g10:disabled{opacity:.45;cursor:not-allowed}
 .h10{margin:6px 0 0;font-size:.8rem}.h10:empty{display:none}
 .mqc{align-self:center;margin:0 auto 8px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-weight:800;font-size:.85rem;color:#cfd6f5;width:max-content}
@@ -1442,11 +1441,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797009823",K="pj-upd",busy=0;
+(function(){var V="1797010342",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797009823";
+window.__BV=V;window.__BV="1797010342";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2186,10 +2185,10 @@ const pkCode=sid=>{if(sid==="30th")return"me5-5";if(sid==="g1")return"xy9-5";if(
 /* Cartes hors numérotation simple qui ont des images françaises et des couches chez Pokéos : 30ᵉ (« 01c »…, Mew RGB = 01m/02m/03m), Galerie de Galar (TG) et Galerie du Zénith Suprême (GG) */
 const PXN={"30th-R":"01m","30th-G":"02m","30th-B":"03m"},SUBL={"swsh9":3,"swsh12.5":3};
 /* Pokéos se trompe d’image pour quelques cartes (XY nᵒˢ 4 à 7 montrent des Énergies, EX Tempête de sable nᵒ 88 montre Okéoké) : on garde alors l’image TCGdex, sans couche de relief */
-const PKBAD=new Set(["xy2-74","xy1-4","xy1-5","xy1-6","xy1-7","ex2-88"]);
-/* Étincelles : les photos Pokéos des cartes sont des versions reverse → on prend les images TCGdex */
+const PKBAD=new Set(["xy1-4","xy1-5","xy1-6","xy1-7","ex2-88"]);
+/* Étincelles : les photos Pokéos des cartes sont des versions reverse → image TCGdex, mais on garde les effets holo et le relief Pokéos */
 const PKBADS=new Set(["xy2"]);
-const pkb=id=>{if(save.pko===false||!id||PKBAD.has(id)||PKBADS.has(id.slice(0,id.lastIndexOf("-"))))return null;const k=id.lastIndexOf("-"),sid=id.slice(0,k),c=pkCode(sid),l=id.slice(k+1);if(!c)return null;let n;
+const pkb=id=>{if(save.pko===false||!id||PKBAD.has(id))return null;const k=id.lastIndexOf("-"),sid=id.slice(0,k),c=pkCode(sid),l=id.slice(k+1);if(!c)return null;let n;
   if(/^\d+$/.test(l))n=l.padStart(3,"0");
   else if(sid==="sm115"){const m=/^SV(\d+)$/.exec(l);n=m?String(69+ +m[1]).padStart(3,"0"):""}
   else if(sid==="30th")n=PXN[id]||(/^\d+[cm]$/.test(l)?l.padStart(3,"0"):"");
@@ -2603,7 +2602,7 @@ async function openSet(id,bid){
   /* le booster est tiré dès l'arrivée sur l'écran : les images se chargent pendant que le joueur choisit son défi, l'ouverture est donc fluide */
   const list0=roll(meta,pools),first0=[0,1,2,list0.length-1],pre0=Promise.all(first0.map(k=>preload(cardImg(list0[k].c)))).then(()=>list0.forEach((p,k)=>{if(!first0.includes(k))preload(cardImg(p.c))}));
   sm.innerHTML=`<div class="stg open"><div class="pk2"><div class="l">${pkHTML(meta,"pk")}${goalHTML(meta)}<p class="hint" id="hn"></p></div>
-    <div class="r"><div id="chw">${chalHTML()}</div><button class="btn pri big" id="go"></button><button class="btn big g10" id="go10"></button><p class="hint h10" id="h10"></p></div></div></div>`;
+    <div class="r"><div id="chw">${chalHTML()}</div><button class="btn pri big" id="go"></button><button class="btn pri big g10" id="go10"></button><p class="hint h10" id="h10"></p></div></div></div>`;
   const inf=document.createElement("button");inf.type="button";inf.id="more";inf.className="sc-btn sc-ic sc-inf";inf.setAttribute("aria-label","Détails de l’extension");inf.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
   const sec0=$("#sec");if(sec0)sec0.parentNode.insertBefore(inf,sec0);
   sm.querySelectorAll(".goal.gb").forEach(b=>b.onclick=()=>openColl(b.dataset.coll));
@@ -2643,7 +2642,7 @@ async function openSet(id,bid){
   const rel=()=>{if(x0==null)return;const m=moved,p=pr;x0=null;if(done||tearing)return;if(m<10)autoTear(0);else if(p>=.3)autoTear(p);else pk.style.setProperty("--p",0)};
   pk.addEventListener("pointerup",rel);pk.addEventListener("pointercancel",()=>{if(!done&&!tearing){x0=null;pk.style.setProperty("--p",0)}});
   pk.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();autoTear(0)}};pk.tabIndex=0;pk.setAttribute("role","button");pk.setAttribute("aria-label","Ouvrir le booster");
-  $("#go").onclick=()=>{multi=1;autoTear(0)};if(window._m10){window._m10=0;if($("#go10")&&(save.free||save.en>=10)){/* « Encore ×10 » : la pile est prête, on attend l'appui du joueur */multi=10;x10Stack(pk);const g10=$("#go10"),g1=$("#go");g10.classList.add("pri");g1.classList.remove("pri");g10.focus({preventScroll:true})}}if($("#go10"))$("#go10").onclick=()=>{if(!(save.free||save.en>=10))return;multi=10;x10Stack(pk);autoTear(0)};$("#go").focus({preventScroll:true});
+  $("#go").onclick=()=>{multi=1;autoTear(0)};if(window._m10){window._m10=0;if($("#go10")&&(save.free||save.en>=10)){/* « Encore ×10 » : la pile est prête, on attend l'appui du joueur */multi=10;x10Stack(pk);const g10=$("#go10"),g1=$("#go");g10.focus({preventScroll:true})}}if($("#go10"))$("#go10").onclick=()=>{if(!(save.free||save.en>=10))return;multi=10;x10Stack(pk);autoTear(0)};$("#go").focus({preventScroll:true});
 }
 
 /* Enregistre le booster : cartes, XP, éclats, missions, médailles, succès, déblocages. Renvoie le détail pour l'affichage. */
