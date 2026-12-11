@@ -848,6 +848,11 @@ select:focus{outline:none;border-color:var(--acc)}
 .stats .mvs b{color:#ffcf4a}
 /* version pas encore obtenue : grisée comme les cartes manquantes du classeur */
 .zoom .cw.zmiss .card{filter:brightness(.38) grayscale(.85) contrast(.95)}.zoom .cw.zmiss .aura{display:none}
+.zoom .zsw{display:block;margin:10px auto 0;background:none;border:0;color:#8ea0d8;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+/* relief Pokéos plus net : lumière plus large, motif plus contrasté, et notre reflet générique atténué quand les vraies couches sont là */
+.ly{-webkit-mask-image:radial-gradient(circle at calc(var(--gx,50)*1%) calc(var(--gy,50)*1%),#fff 0,#fff 25%,transparent 95%)!important;mask-image:radial-gradient(circle at calc(var(--gx,50)*1%) calc(var(--gy,50)*1%),#fff 0,#fff 25%,transparent 95%)!important}
+.ly .lw{filter:contrast(1.3)}
+.front:has(.ly.ok) .gl{opacity:.4}
 
 /* ===== Duel de cartes ===== */
 /* Accueil */
@@ -1446,11 +1451,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797022727",K="pj-upd",busy=0;
+(function(){var V="1797024942",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797022727";
+window.__BV=V;window.__BV="1797024942";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2225,16 +2230,18 @@ function imgErr(im){const s=im.getAttribute("src")||"";let nx=null;
 const rvQ=[],rvS=new Set();let rvN=0;
 function rvProbe(c,u){if(!c||!c.id||!c.image||!/assets\.tcgdex\.net/.test(c.image))return;save.rvb=save.rvb||{};if(save.rvb[c.id]!=null||rvS.has(c.id))return;rvS.add(c.id);rvQ.push([c,u]);rvRun()}
 function rvRun(){while(rvN<2&&rvQ.length){const[c,u]=rvQ.shift();rvN++;
-  const ld=s=>new Promise((ok,ko)=>{const i=new Image();i.crossOrigin="anonymous";i.referrerPolicy="no-referrer";i.onload=()=>ok(i);i.onerror=ko;i.src=s});
-  Promise.all([ld(u),ld(c.image+"/low.webp")]).then(([a,b])=>{const W=40,H=56,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d",{willReadFrequently:true});
-    const g=im=>{x.clearRect(0,0,W,H);x.drawImage(im,0,0,W,H);const d=x.getImageData(0,0,W,H).data,o=new Float32Array(W*H);for(let i=0;i<W*H;i++)o[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];return o};
-    const A=g(a),B=g(b);
-    const D=(y0,y1)=>{const ia=[],ib=[];for(let y=Math.floor(H*y0);y<H*y1;y++)for(let xx=Math.floor(W*.14);xx<W*.86;xx++){ia.push(A[y*W+xx]);ib.push(B[y*W+xx])}
-      const nz=v=>{const m=v.reduce((p,q)=>p+q,0)/v.length,sd=Math.sqrt(v.reduce((p,q)=>p+(q-m)*(q-m),0)/v.length)||1;return v.map(q=>(q-m)/sd)};const na=nz(ia),nb=nz(ib);let s=0;for(let i=0;i<na.length;i++)s+=Math.abs(na[i]-nb[i]);return s/na.length};
-    const db=D(.6,.86),da=D(.15,.48),bad=db>.55&&db>da*1.7;save.rvb[c.id]=bad?1:0;persist();
-    if(bad){const nu=cardImg(c);document.querySelectorAll("img.po").forEach(im=>{if(im.getAttribute("src")===u){im.classList.remove("po");im.src=nu}})}
-  }).catch(()=>{}).finally(()=>{rvN--;rvRun()})}}
-const face=(c,q)=>{const u=cardImg(c,q);if(!u)return`<span class="noimg">${esc(nm(c))}</span>`;const po=u.indexOf("pokeos.com")>0;if(po&&/\/src\/.*_fr_\d+\.png$/.test(u))rvProbe(c,u);
+  const ld=src=>new Promise((ok,ko)=>{const i=new Image();i.crossOrigin="anonymous";i.referrerPolicy="no-referrer";i.onload=()=>ok(i);i.onerror=ko;i.src=src});
+  const W=60,H=84,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d",{willReadFrequently:true});
+  /* « texture » du fond du cadre de texte : écart-type des pixels clairs (on ignore le texte, qui est foncé) — indépendant de la langue */
+  const bg=im=>{x.clearRect(0,0,W,H);x.drawImage(im,0,0,W,H);const d=x.getImageData(0,0,W,H).data,v=[];
+    for(let y=Math.floor(H*.6);y<H*.86;y++)for(let xx=Math.floor(W*.12);xx<W*.88;xx++){const i=(y*W+xx)*4;v.push(.3*d[i]+.59*d[i+1]+.11*d[i+2])}
+    v.sort((p,q)=>p-q);const t=v.slice(Math.floor(v.length*.45),Math.floor(v.length*.97)),m=t.reduce((p,q)=>p+q,0)/t.length;return Math.sqrt(t.reduce((p,q)=>p+(q-m)*(q-m),0)/t.length)};
+  const refs=[c.image+"/low.webp",u.replace(/_fr_(\d+)\.png$/,"_$1.png"),u.replace("_fr_","_en_")];
+  (async()=>{const a=await ld(u);const sa=bg(a);for(const r of refs){try{const b=await ld(r),sb=bg(b),bad=sa>9&&sa>sb*1.6;
+      console.log("[rv]",c.id,sa.toFixed(1),sb.toFixed(1),bad?"REVERSE":"ok",r);save.rvb[c.id]=bad?1:0;persist();
+      if(bad){const nu=cardImg(c);document.querySelectorAll("img.po").forEach(im=>{if(im.getAttribute("src")===u){im.classList.remove("po");im.src=nu}})}return}catch(e){}}
+    rvS.delete(c.id)})().catch(()=>{rvS.delete(c.id)}).finally(()=>{rvN--;rvRun()})}}
+const face=(c,q)=>{const u=cardImg(c,q);if(!u)return`<span class="noimg">${esc(nm(c))}</span>`;const po=u.indexOf("pokeos.com")>0;
   const fb=po?(c.image&&!FBX[c.id]?c.image+"/"+(q||(save.lite?MID:BIG)):c.px||FBX[c.id]||""):pko(c.id)||pkw(c.id)||c.px||FBX[c.id]||"";
   return`<img src="${u}"${po?` class="po"`:""}${fb&&fb!==u?` data-fb="${fb}"`:""} alt="${esc(nm(c))}" draggable="false" decoding="async" referrerpolicy="no-referrer" onerror="imgErr(this)">`};
 /* couches de relief Pokéos, chargées au premier survol : motif holo (wp / wp_ph) + gravure (etch), ajoutés en lumière autour du curseur */
@@ -2306,7 +2313,7 @@ function cardHTML(c,o){o=o||{};
     return `<button type="button" class="${cl}" aria-label="${esc(nm(c))}" ${o.attr||""}${o.tilt?' data-t="1"':o.hov?' data-h="1"':""} data-pp="${pi.kind||"n"}"><span class="tilt"><span class="flip"><span class="face back"></span><span class="face front">${face(c,o.q)}${ppLayer(c.id,pi)}</span></span></span></button>`}
   const cl=["card",o.on?"on fl":"",o.big?"big":"",`a${Math.floor(o.rank||0)}`,o.cls||""].filter(Boolean).join(" "),fx=!!o.fx&&!o.rev&&!o.miss&&o.rank<3&&!/^30th-/.test(c.id),hr=!o.rev&&!o.miss&&!fx&&hrId(c.id,o.rank),g=(o.rank>=3&&!o.rev)||(!!o.rev&&!o.miss)||fx||hr,hk=o.rev||fx?"r":o.rank===3||hr?"w":"";
   const pk=!save.lite&&(o.rev||fx||hr||o.rank>=3)?pkb(c.id):null,pr=!g&&!o.miss&&!save.lite&&Math.floor(o.rank||0)===2&&probeEra(c.id)&&pkHolo(c.id)===null&&!(save.hw&&save.hw[c.id]===0)?pkb(c.id):null;
-  const at=(o.tilt?' data-t="1"':o.hov?' data-h="1"':"")+(g?` data-g="1" data-hk="${hk}" data-gm="${gmOf(c)}" data-ef="${efOf(c.id,o.rev||fx)}" style="--gs:${o.rev||fx?.42:hr?.5:GS[Math.min(7,Math.floor(o.rank))]}"`:"")+(pr?` data-pk="${pr.b}|${pr.n}" data-cid="${esc(c.id)}"`:"")+(pk?` data-l="${pk.b}|${pk.n}"`:"")+(pk&&(o.rev||fx)?' data-rv="1"':"")+(pk&&!o.rev&&!fx&&(o.rank||0)>=6?' data-pre="1"':"");
+  const at=(o.tilt?' data-t="1"':o.hov?' data-h="1"':"")+(g?` data-g="1" data-hk="${hk}" data-gm="${gmOf(c)}" data-ef="${efOf(c.id,o.rev||fx)}" style="--gs:${o.rev||fx?.42:hr?.5:GS[Math.min(7,Math.floor(o.rank))]}"`:"")+(pr?` data-pk="${pr.b}|${pr.n}" data-cid="${esc(c.id)}"`:"")+(pk?` data-l="${pk.b}|${pk.n}"`:"")+(pk&&(o.rev||fx)?' data-rv="1"':"")+(pk&&!o.rev&&!fx&&(o.rank||0)>=7?' data-pre="1"':"");
   return `<button type="button" class="${cl}" aria-label="${esc(nm(c))}" ${o.attr||""}${at}><span class="tilt"><span class="flip"><span class="face back"></span><span class="face front">${face(c,o.q)}${g?'<i class="gl"></i>'+foI(efOf(c.id,o.rev||fx)):""}</span></span></span></button>`}
 const thumb=(e,extra)=>{const rk=e.miss?0:RANK[e.t]||0,hr=!e.miss&&hrId(e.id,rk),g=(rk>=3||hr)&&!isPkId(e.id),po=ALT[e.id]||(!e.px&&!frI(e.image)&&pkw(e.id,1))||((!e.image||FBX[e.id]||(e.t==="HR"&&/^me/.test(e.id)))&&pko(e.id,1))||(!e.image||FBX[e.id]?(save.lite?FBX[e.id]:e.px||FBX[e.id])||"":""),sec=po?(e.image&&!FBX[e.id]?e.image+"/"+SMALL:e.px||FBX[e.id]||""):pko(e.id,1)||pkw(e.id,1)||e.px||FBX[e.id]||"";return `<button type="button" class="th a${rk}${e.miss?" miss":""}" data-id="${esc(e.id)}" aria-label="${esc(e.fr)}${e.miss?" (manquante)":""}"${g?` data-g="1" data-gm="${gmOf(e)}" data-ef="${efOf(e.id,false)}"${rk===3||hr?' data-hk="w"':""} style="--gs:${hr?.5:GS[rk]}"`:""}><img loading="lazy" decoding="async" referrerpolicy="no-referrer" ${po?`class="po" `:""}${sec?`data-fb="${sec}" `:""}src="${po||`${e.image}/${SMALL}`}" alt="" onerror="imgErr(this)">${g?'<i class="gl"></i>'+foI(efOf(e.id,false)):""}${e.n>1?`<span class="x">×${e.n}</span>`:""}${!e.miss&&((save.rv||{})[e.id]||(save.fx||{})[e.id])?`<span class="rvb" title="Version holo obtenue">✦</span>`:""}${e.miss?`<span class="no">${esc(e.no||"")}</span>`:""}${extra||""}</button>`};
 
@@ -2738,7 +2745,8 @@ hitFx(cw,p.rank)}
     if(p.rank>=4){const a=document.createElement("i");a.className="aura";cw.appendChild(a);cw.classList.add("a"+Math.floor(p.rank))}
     if(p.rank>=5){const r=document.createElement("i");r.className="rays";cw.appendChild(r)}
     if(p.rank>=4&&!cw.dataset.hx){cw.dataset.hx=1;hitFx(cw,p.rank)}
-    if(chal&&chal.auto){const hh=(chal.hs||[]).find(x=>x.p===list[k]);if(hh)$("#h").insertAdjacentHTML("beforeend",`<span class="cres ok">⚡ +${hh.e} ${R.train?"pts":"éclair"+(hh.e>1?"s":"")} pour cette carte</span>`)}
+    if(chal&&chal.auto){const hh=(chal.hs||[]).find(x=>x.p===list[k]);if(hh&&!R.train&&enFreeze!=null){R._cr=R._cr||new Set();if(!R._cr.has(hh)){R._cr.add(hh);enFreeze+=hh.e;stat(true)}}
+      if(hh)$("#h").insertAdjacentHTML("beforeend",`<span class="cres ok">⚡ +${hh.e} ${R.train?"pts":"éclair"+(hh.e>1?"s":"")} pour cette carte</span>`)}
     else if(chal&&k===n-1){$("#h").insertAdjacentHTML("beforeend",chal.ok?`<span class="cres ok">✓ Défi réussi · +${chal.en} ${R.train?"pts":"⚡"}${chal.streak>1?` · série ${chal.streak}`:""}</span>`:`<span class="cres ko">Défi manqué${chal.lost?` · série de ${chal.lost} perdue`:""}</span>`);
       if(chal.ok&&!chal.auto){const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),800);snd("top")}}};
   const go=()=>{if(flipped)return;clearTimeout(timer);flipped=true;const cd=cws[i].querySelector(".card"),p=list[i];cd.classList.remove("tense");cd.classList.add("on");setTimeout(()=>cd.classList.add("fl"),760);if(!(chal&&chal.ok))snd(p.rank>=6?"top":p.rank===5?"ur":p.rank>=4?"hit":"flip");describe(i)};
@@ -2833,11 +2841,13 @@ function zoom(c,o){
   const draw=o=>`<div class="cw${o.rank>=4?" a"+Math.floor(o.rank):""}${o.vmiss?" zmiss":""}">${o.rank>=4?'<i class="aura"></i>':""}${cardHTML(c,Object.assign({},o,{on:1,big:1,tilt:1}))}</div><p class="hint"><b style="color:#fff">${esc(nm(c))}</b>${o.t?" · "+LAB[o.t]+(o.rev?" · Reverse":o.fx?" · Holo":""):""}${o.sub?"<br>"+esc(o.sub):""}</p>`;
   /* versions possédées (classeur) : normale et/ou reverse (ou holo du 30ᵉ) ; on ne montre que celles qu'on a obtenues */
   const vs=o.vs&&o.vs.length>1?o.vs:null;let cur=o.vs&&o.vs.length?o.vs.find(v=>v.n)||o.vs[0]:null;
-  const paint=()=>{const oo=cur?Object.assign({},o,cur.o,{vmiss:!cur.n}):o;const imb=o.imm?`<button type="button" class="zim">▶ Animation immersive</button>`:"";const fv=o.vs?(save.fav||[]).find(f=>f.id===c.id):null,fvb=o.vs&&!o.nofav?`<button type="button" class="zfv${fv?" on":""}">${fv?"★ Dans tes favoris":"☆ Ajouter aux favoris"}</button>`:"";el.innerHTML=(vs?`<div class="zvs" role="tablist">${vs.map((v,i)=>`<button type="button" data-i="${i}" class="${v===cur?"on":""}${v.n?"":" no"}">${v.l}${v.n>1?` <small>×${v.n}</small>`:v.n?"":` <small>pas obtenue</small>`}</button>`).join("")}</div>`:"")+draw(oo)+imb+fvb+`<p class="tap show">Touche pour fermer · maintiens et glisse pour incliner</p>`;const zb=el.querySelector(".zim");if(zb)zb.onclick=e=>{e.stopPropagation();immersive({c},document.body,1)};
+  const swb=false&&!c.pk&&!!c.image&&(save.rvb&&save.rvb[c.id]===1||/_fr_\d+\.png$/.test(pko(c.id)||""));
+  const paint=()=>{const oo=cur?Object.assign({},o,cur.o,{vmiss:!cur.n}):o;const imb=o.imm?`<button type="button" class="zim">▶ Animation immersive</button>`:"";const fv=o.vs?(save.fav||[]).find(f=>f.id===c.id):null,fvb=o.vs&&!o.nofav?`<button type="button" class="zfv${fv?" on":""}">${fv?"★ Dans tes favoris":"☆ Ajouter aux favoris"}</button>`:"";el.innerHTML=(vs?`<div class="zvs" role="tablist">${vs.map((v,i)=>`<button type="button" data-i="${i}" class="${v===cur?"on":""}${v.n?"":" no"}">${v.l}${v.n>1?` <small>×${v.n}</small>`:v.n?"":` <small>pas obtenue</small>`}</button>`).join("")}</div>`:"")+draw(oo)+imb+fvb+(swb?`<button type="button" class="zsw">${save.rvb&&save.rvb[c.id]===1?"↺ Revenir à la photo Pokéos":"Photo reverse au lieu de holo ? Changer d’image"}</button>`:"")+`<p class="tap show">Touche pour fermer · maintiens et glisse pour incliner</p>`;const zb=el.querySelector(".zim");if(zb)zb.onclick=e=>{e.stopPropagation();immersive({c},document.body,1)};
+    const zs=el.querySelector(".zsw");if(zs)zs.onclick=e=>{e.stopPropagation();save.rvb=save.rvb||{};save.rvb[c.id]=save.rvb[c.id]===1?0:1;persist();paint()};
     const zf=el.querySelector(".zfv");if(zf)zf.onclick=e=>{e.stopPropagation();save.fav=save.fav||[];const i=save.fav.findIndex(f=>f.id===c.id);
       if(i>=0)save.fav.splice(i,1);else save.fav.unshift({id:c.id,v:cur&&cur.o.rev?"r":cur&&cur.o.fx?"x":""});persist();hap&&hap();paint()};
     const zv=el.querySelector(".zvs");if(zv)zv.onclick=e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;cur=vs[+b.dataset.i];paint()}};
-  paint();const close=modal(el);el.onclick=e=>{if(e.target.closest(".zvs,.zim,.zfv"))return;close()}}
+  paint();const close=modal(el);el.onclick=e=>{if(e.target.closest(".zvs,.zim,.zfv,.zsw"))return;close()}}
 /* versions d'une carte possédée, pour le classeur */
 /* versions qui existent vraiment pour cette carte (normale, reverse si l'extension en a pour cette rareté, holo pour les cartes « anniversaire ») ;
    celles pas encore obtenues sont affichées mais marquées */
