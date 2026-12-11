@@ -1406,18 +1406,18 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796986236",K="pj-upd",busy=0;
+(function(){var V="1796986761",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796986236";
+window.__BV=V;window.__BV="1796986761";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
 </head>
 <body>
 <header><div class="hd">
-  <div class="brand"><span class="mark"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="pjp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8dff"/><stop offset="1" stop-color="#1c4ed8"/></linearGradient><clipPath id="pjc"><circle cx="32" cy="32" r="30"/></clipPath></defs><circle cx="32" cy="32" r="30" fill="#fff"/><g clip-path="url(#pjc)"><rect width="64" height="32" fill="#eef5ff"/><path d="M12.5 3V27.3M12.5 8.4H33.5A7.4 7.4 0 0 1 33.5 23.2H12.5" fill="none" stroke="url(#pjp)" stroke-width="8.2" stroke-linejoin="round"/><path d="M50.5 34V46.5A12 12 0 0 1 26.5 46.5V43" fill="none" stroke="#14225a" stroke-width="8.2" stroke-linejoin="round"/><path d="M39 37.4H50.5" fill="none" stroke="#14225a" stroke-width="6"/><rect y="29.4" width="64" height="5.2" fill="#14225a"/></g><circle cx="32" cy="32" r="30" fill="none" stroke="#14225a" stroke-width="2.6"/><circle cx="32" cy="32" r="9.4" fill="#fff"/><circle cx="32" cy="32" r="8.2" fill="#14225a"/><circle cx="32" cy="32" r="4.9" fill="#fff"/></svg></span><h1>Poké<span>Jo</span></h1></div>
+  <div class="brand"><span class="mark"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g fill="none" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M 123 100 L 174.00 100.00 A 74 74 0 0 1 65.26 165.34" stroke="#17307a"/><path d="M 43.31 147.57 A 74 74 0 1 1 168.61 72.28 M 26.00 100.00 L 77 100" stroke="#2f7bff"/></g><circle cx="100" cy="100" r="15.5" fill="#2f7bff"/><circle cx="100" cy="100" r="8.5" fill="#fff"/></svg></span><h1>Poké<span>Jo</span></h1></div>
   <div class="hr"><span class="chip lvl" id="stat"></span><button class="chip gem" id="ec" aria-label="Énergie : comment ça marche ?"></button><button class="ib" id="mu" aria-label="Activer ou couper le son"></button><button class="ib" id="st" aria-label="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
 </div></header>
 <nav aria-label="Navigation">
