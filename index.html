@@ -1416,11 +1416,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1796994601",K="pj-upd",busy=0;
+(function(){var V="1796996449",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1796994601";
+window.__BV=V;window.__BV="1796996449";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2940,8 +2940,8 @@ function booster(by,spec,r){r=r||Math.random;
   draw(W(up(spec.rare,UPF)),true);
   return out}
 /* ---------- L’adversaire : toujours le même, quel que soit ton rang ---------- */
-/* Il ne joue pas toujours sa meilleure carte : il tire sa carte au sort, avec plus de chances pour les plus fortes (la plus forte ~4 fois sur 10, la deuxième ~3 sur 10, puis de moins en moins) et un peu plus de sérieux en manche en or. Lisible sans être prévisible. */
-const AIW=[.40,.27,.17,.10,.06],AIR=AIW[0];
+/* Il ne joue pas toujours sa meilleure carte : il tire sa carte au sort, avec plus de chances pour les plus fortes (la plus forte ~6 fois sur 10, la deuxième ~3 sur 10, puis de moins en moins) et un peu plus de sérieux en manche en or. Lisible sans être prévisible. */
+const AIW=[.60,.20,.11,.06,.03],AIR=AIW[0];
 function aiPlay(hand,r,tr,gold){r=r||Math.random;
   const o=hand.map((c,k)=>[eff(c,tr)+r()*.01,k]).sort((a,b)=>b[0]-a[0]),w=o.map((_,i)=>AIW[Math.min(i,AIW.length-1)]);
   if(gold)w[0]+=.12;let x=r()*w.reduce((t,v)=>t+v,0);
@@ -3046,7 +3046,7 @@ function rulesModal(){const o=document.createElement("div");o.className="modal";
    <li><span class="i">1</span><span><b>Un booster de 5 cartes chacun.</b> Une extension est tirée au sort : toi et ton adversaire ouvrez un booster de 5 cartes de cette extension, avec les mêmes chances. Ce booster de duel est un peu plus généreux qu’un vrai : il y a toujours des cartes faibles, mais une holo, une ex ou une ultra rare tombent assez souvent, chez l’un comme chez l’autre. Pas de privilège. Plus une carte est rare, plus elle est puissante.</span></li>
    <li><span class="i">2</span><span><b>À chaque manche, vous posez une carte en même temps</b>, sans voir celle de l’autre. La plus puissante gagne la manche. En cas d’égalité de note, la carte qui a le plus de PV l’emporte ; si les PV sont aussi égaux, c’est tiré au sort. Une carte jouée ne revient pas. Le premier à 3 points gagne.</span></li>
    <li><span class="i">3</span><span><b>Avantage de type : +${DU.TYB}.</b> Si ton type bat celui de l’adversaire, ta carte gagne de la puissance (tableau ci-dessous). Tu vois le type de ses cartes et une note estimée (faible 10–15, moyenne 16–21, forte 22 et plus), mais pas la note exacte : une carte forte vaut bien plus qu’une faible, mais deux cartes moyennes peuvent différer.</span></li>
-   <li><span class="i">4</span><span><b>Lis son jeu.</b> Le robot est imprévisible : il tire sa carte au sort, avec plus de chances pour les plus fortes (sa meilleure carte sort environ 4 fois sur 10, un peu plus en manche en or). La jauge sous ses cartes te dit si sa main restante est plus forte ou plus faible que la tienne. Sacrifie une carte faible quand il va sortir sa carte forte, garde tes meilleures cartes pour la manche en or et pour les types qui l’écrasent, et compte les points : c’est la réflexion qui fait gagner.</span></li>
+   <li><span class="i">4</span><span><b>Lis son jeu.</b> Le robot est imprévisible : il tire sa carte au sort, avec plus de chances pour les plus fortes (sa meilleure carte sort environ 6 fois sur 10, un peu plus en manche en or). La jauge sous ses cartes te dit si sa main restante est plus forte ou plus faible que la tienne. Sacrifie une carte faible quand il va sortir sa carte forte, garde tes meilleures cartes pour la manche en or et pour les types qui l’écrasent, et compte les points : c’est la réflexion qui fait gagner.</span></li>
    <li><span class="i">5</span><span><b>Manche en or ⭐.</b> Un duel sur cinq en contient une. Elle vaut 2 points et elle est annoncée avant que tu choisisses : garde ta meilleure carte pour elle… ou pas.</span></li>
    <li><span class="i">6</span><span><b>Terrain.</b> Chaque duel a un terrain : les cartes de ce type gagnent +${DU.TRB}, pour les deux joueurs.</span></li>
    <li><span class="i">7</span><span><b>Classement.</b> Bronze, Argent, Or, Platine, Diamant, Élite, Champion, puis Unreal. L’adversaire est toujours le même, quel que soit ton rang : ta réussite dépend de ta chance au tirage et de ta façon de jouer tes cartes. Une victoire rapporte beaucoup de points, une défaite en retire peu, et enchaîner les victoires donne un bonus. Chaque victoire classée rapporte des ⚡ selon ta série en cours : 1 ⚡ pour une victoire, 5 ⚡ pour la 5ᵉ d’affilée, jusqu’à 10 ⚡ à partir de la 10ᵉ. Une défaite remet la série à zéro. L’entraînement ne compte pas pour le rang.</span></li>
