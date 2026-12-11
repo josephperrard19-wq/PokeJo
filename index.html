@@ -1446,11 +1446,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797022007",K="pj-upd",busy=0;
+(function(){var V="1797022727",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797022007";
+window.__BV=V;window.__BV="1797022727";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2199,7 +2199,7 @@ const pkb=id=>{if(save.pko===false||!id||PKBAD.has(id))return null;const k=id.la
   else if(sid==="30th")n=PXN[id]||(/^\d+[cm]$/.test(l)?l.padStart(3,"0"):"");
   else if(SUBL[sid]){const m=/^([A-Z]+)(\d+)$/.exec(l);n=m?m[1]+m[2].padStart(SUBL[sid],"0"):""}
   return n?{b:`https://s3.pokeos.com/pokeos-uploads/tcg/eng/${PKS[c]}/src/${c}_`,n}:null};
-const pko=(id,sm)=>{if(save.lite)return"";const p=pkb(id);return p?`${p.b}fr_${p.n}${sm?"_t":""}.png`:""};
+const pko=(id,sm)=>{if(save.lite||(save.rvb&&save.rvb[id]===1))return"";const p=pkb(id);return p?`${p.b}fr_${p.n}${sm?"_t":""}.png`:""};
 const ALT={},FBX={"30th-B":"https://images.scrydex.com/pokemon/me55-B/large","30th-G":"https://images.scrydex.com/pokemon/me55-G/large","30th-R":"https://images.scrydex.com/pokemon/me55-R/large"};
 /* Extensions classiques (Set de Base → L’appel des Légendes) : Pokéos n'a que les scans anglais (600×825), numérotés sans zéro ; TCGdex reste en secours */
 const PKW={base1:1,base2:2,base3:3,base4:4,base5:5,gym1:6,gym2:7,neo1:8,neo2:9,neo3:10,neo4:11,lc:12,ecard1:13,ecard2:14,ecard3:15,ex1:16,ex2:17,ex3:18,ex4:19,ex5:20,ex6:21,ex7:22,ex8:23,ex9:24,ex10:25,ex11:26,ex12:27,ex13:28,ex14:29,ex15:30,ex16:31,dp1:32,dp2:33,dp3:34,dp4:35,dp5:36,dp6:37,dp7:38,pl1:39,pl2:40,pl3:41,pl4:42,hgss1:43,hgss2:44,hgss3:45,hgss4:46,col1:47};
@@ -2219,7 +2219,22 @@ function imgErr(im){const s=im.getAttribute("src")||"";let nx=null;
   if(nx)im.src=nx;
   else if(!im.dataset.f&&!im.dataset.p&&im.dataset.fb&&im.dataset.fb!==s){im.dataset.f=1;const fb=im.dataset.fb;if(fb.indexOf("pokeos.com")>0)im.classList.add("po");im.src=fb}
   else none()}
-const face=(c,q)=>{const u=cardImg(c,q);if(!u)return`<span class="noimg">${esc(nm(c))}</span>`;const po=u.indexOf("pokeos.com")>0;
+/* Certaines photos Pokéos montrent la version REVERSE de la carte (motif dans le cadre de texte : Viridium de Nobles Victoires, Étincelles…).
+   On compare, une fois par carte, la photo Pokéos à l'image TCGdex : si seul le cadre de texte diffère fortement (l'illustration, elle, est identique),
+   c'est un scan reverse → on garde l'image TCGdex pour cette carte (les effets holo/relief Pokéos restent). Résultat mémorisé. */
+const rvQ=[],rvS=new Set();let rvN=0;
+function rvProbe(c,u){if(!c||!c.id||!c.image||!/assets\.tcgdex\.net/.test(c.image))return;save.rvb=save.rvb||{};if(save.rvb[c.id]!=null||rvS.has(c.id))return;rvS.add(c.id);rvQ.push([c,u]);rvRun()}
+function rvRun(){while(rvN<2&&rvQ.length){const[c,u]=rvQ.shift();rvN++;
+  const ld=s=>new Promise((ok,ko)=>{const i=new Image();i.crossOrigin="anonymous";i.referrerPolicy="no-referrer";i.onload=()=>ok(i);i.onerror=ko;i.src=s});
+  Promise.all([ld(u),ld(c.image+"/low.webp")]).then(([a,b])=>{const W=40,H=56,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d",{willReadFrequently:true});
+    const g=im=>{x.clearRect(0,0,W,H);x.drawImage(im,0,0,W,H);const d=x.getImageData(0,0,W,H).data,o=new Float32Array(W*H);for(let i=0;i<W*H;i++)o[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];return o};
+    const A=g(a),B=g(b);
+    const D=(y0,y1)=>{const ia=[],ib=[];for(let y=Math.floor(H*y0);y<H*y1;y++)for(let xx=Math.floor(W*.14);xx<W*.86;xx++){ia.push(A[y*W+xx]);ib.push(B[y*W+xx])}
+      const nz=v=>{const m=v.reduce((p,q)=>p+q,0)/v.length,sd=Math.sqrt(v.reduce((p,q)=>p+(q-m)*(q-m),0)/v.length)||1;return v.map(q=>(q-m)/sd)};const na=nz(ia),nb=nz(ib);let s=0;for(let i=0;i<na.length;i++)s+=Math.abs(na[i]-nb[i]);return s/na.length};
+    const db=D(.6,.86),da=D(.15,.48),bad=db>.55&&db>da*1.7;save.rvb[c.id]=bad?1:0;persist();
+    if(bad){const nu=cardImg(c);document.querySelectorAll("img.po").forEach(im=>{if(im.getAttribute("src")===u){im.classList.remove("po");im.src=nu}})}
+  }).catch(()=>{}).finally(()=>{rvN--;rvRun()})}}
+const face=(c,q)=>{const u=cardImg(c,q);if(!u)return`<span class="noimg">${esc(nm(c))}</span>`;const po=u.indexOf("pokeos.com")>0;if(po&&/\/src\/.*_fr_\d+\.png$/.test(u))rvProbe(c,u);
   const fb=po?(c.image&&!FBX[c.id]?c.image+"/"+(q||(save.lite?MID:BIG)):c.px||FBX[c.id]||""):pko(c.id)||pkw(c.id)||c.px||FBX[c.id]||"";
   return`<img src="${u}"${po?` class="po"`:""}${fb&&fb!==u?` data-fb="${fb}"`:""} alt="${esc(nm(c))}" draggable="false" decoding="async" referrerpolicy="no-referrer" onerror="imgErr(this)">`};
 /* couches de relief Pokéos, chargées au premier survol : motif holo (wp / wp_ph) + gravure (etch), ajoutés en lumière autour du curseur */
