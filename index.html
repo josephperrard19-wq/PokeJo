@@ -854,6 +854,8 @@ select:focus{outline:none;border-color:var(--acc)}
 /* duel épuré : moins d’informations à l’écran */
 .dleg,.drt,.drv,#dom,#dgj,.mtr,.dwhy,.dprep .dbx,.dprep>p,.dsm small{display:none!important}
 .errbx{position:fixed;left:12px;right:12px;bottom:90px;z-index:99999;background:#3a0d18;color:#ffd7de;border:1px solid #ff6b81;border-radius:14px;padding:12px;font-size:13px;word-break:break-word}.errbx code{font-size:12px}.errbx .btn{margin-top:8px}
+/* retournement des cartes à l’ouverture : plus doux, sans rebond */
+.deck .cw .flip{transition:transform .5s cubic-bezier(.22,.8,.25,1)}
 
 /* ===== Duel de cartes ===== */
 /* Accueil */
@@ -1482,11 +1484,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797194498",K="pj-upd",busy=0;
+(function(){var V="1797195152",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797194498";
+window.__BV=V;window.__BV="1797195152";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2805,7 +2807,7 @@ function reveal(S,meta,list,R){
     const nl=r>=6?20:big?16:r>=4?10:0;for(let x=0;x<nl;x++)add("fxl",`--a:${x/nl*360+Math.random()*12}deg;--w:${60+Math.random()*80}px;animation-delay:${Math.random()*.08}s`);
     const ns=r>=6?14:big?11:r>=4?8:6;for(let x=0;x<ns;x++){const a=Math.random()*6.283,d=(r>=4?120:90)+Math.random()*(big?150:90),z=(r>=4?12:9)+Math.random()*(big?14:8);
       add("fxs",`--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--z:${z}px;--rt:${(Math.random()<.5?-1:1)*(90+Math.random()*180)}deg;animation-delay:${.08+Math.random()*.3}s`)}};
-  const mount=k=>{if(k<0||k>=n)return;const w=cws[k];if(!w||w.firstElementChild)return;const p=list[k];w.innerHTML=cardHTML(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,big:1,tilt:1,on:1,attr:'tabindex="-1"'})};
+  const mount=k=>{if(k<0||k>=n)return;const w=cws[k];if(!w||w.firstElementChild)return;const p=list[k];w.innerHTML=cardHTML(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,big:1,tilt:1,attr:'tabindex="-1"'})};
   const tip=k=>k===n-1?"Touche pour voir ton résultat":save.packs<4&&k===0?"Touche pour continuer":"";
   const describe=k=>{const p=list[k],cw=cws[k];
     $("#h").innerHTML=`<span class="cn">${esc(nm(p.c))}</span><span class="rw1"><span class="pill a${Math.floor(p.rank)}">${labOf(p)}${p.rev?" · Reverse":p.fx?" · Holo":""}</span>${R.train?"":fresh[k]?`<span class="new">Nouveau</span>`:R.mv&&R.mv[k]?`<span class="new mvn">✦ Master set</span>`:`<span class="dbl">Doublon</span>`}</span>`;
@@ -2822,7 +2824,9 @@ hitFx(cw,p.rank)}
     else if(chal&&k===n-1){$("#h").insertAdjacentHTML("beforeend",chal.ok?`<span class="cres ok">✓ Défi réussi · +${chal.en} ${R.train?"pts":"⚡"}${chal.streak>1?` · série ${chal.streak}`:""}</span>`:`<span class="cres ko">Défi manqué${chal.lost?` · série de ${chal.lost} perdue`:""}</span>`);
       if(chal.ok&&!chal.auto){const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),800);snd("top")}}};
   const go=()=>{if(flipped)return;clearTimeout(timer);flipped=true;const cd=cws[i].querySelector(".card"),p=list[i];cd.classList.remove("tense");cd.classList.add("on");setTimeout(()=>cd.classList.add("fl"),760);if(!(chal&&chal.ok))snd(p.rank>=6?"top":p.rank===5?"ur":p.rank>=4?"hit":"flip");describe(i)};
-  const enter=k=>{const p=list[k];i=k;mount(k);mount(k+1);if(k>=2){const o=cws[k-2];setTimeout(()=>{if(o&&!o.classList.contains("cur"))o.innerHTML=""},400)}cws[k].classList.add("cur");$("#ss").textContent=`${k+1} / ${n}`;dots.forEach((d,x)=>d.className=x<k?"d":x===k?"c":"");dk.classList.toggle("s",k<n-1);glow(0);
+  const enter=k=>{const p=list[k];i=k;mount(k);mount(k+1);if(k>=2){const o=cws[k-2];setTimeout(()=>{if(o&&!o.classList.contains("cur"))o.innerHTML=""},400)}cws[k].classList.add("cur");/* retournement propre : la carte arrive face cachée puis se retourne en douceur ; la suivante reste cachée */
+    {const cd=cws[k].querySelector(".card");if(cd&&!cd.classList.contains("on"))requestAnimationFrame(()=>requestAnimationFrame(()=>{cd.classList.add("on");setTimeout(()=>cd.classList.add("fl"),520)}))}
+    $("#ss").textContent=`${k+1} / ${n}`;dots.forEach((d,x)=>d.className=x<k?"d":x===k?"c":"");dk.classList.toggle("s",k<n-1);glow(0);
     flipped=true;if(!(chal&&chal.ok&&!chal.auto&&k===n-1)&&(k||p.rank>=4))snd(p.rank>=6?"top":p.rank===5?"ur":p.rank>=4?"hit":"flip");describe(k)};
   const next=()=>{if(busy)return;const old=cws[i];old.classList.remove("cur");old.classList.add("gone");glow(0);
     if(i>=n-1){busy=true;act=null;setTimeout(()=>{if(scene===sc)end()},170);return}
