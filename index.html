@@ -853,6 +853,7 @@ select:focus{outline:none;border-color:var(--acc)}
 .card:not([data-rv]) .front:has(.ly.ok) .gl{opacity:0!important}
 /* duel épuré : moins d’informations à l’écran */
 .dleg,.drt,.drv,#dom,#dgj,.mtr,.dwhy,.dprep .dbx,.dprep>p,.dsm small{display:none!important}
+.errbx{position:fixed;left:12px;right:12px;bottom:90px;z-index:99999;background:#3a0d18;color:#ffd7de;border:1px solid #ff6b81;border-radius:14px;padding:12px;font-size:13px;word-break:break-word}.errbx code{font-size:12px}.errbx .btn{margin-top:8px}
 
 /* ===== Duel de cartes ===== */
 /* Accueil */
@@ -1481,11 +1482,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797192849",K="pj-upd",busy=0;
+(function(){var V="1797194089",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797192849";
+window.__BV=V;window.__BV="1797194089";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2679,6 +2680,10 @@ function ratesHTML(s){return s.split(/\.\s+(?=[A-ZÀ-Ý0-9«◆☆✧♛(])/).ma
   return it.length>1?`<p class="rtl">${esc(m[1])}</p><ul>${it.map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:`<p class="rtl">${esc(m[1])} : <span>${esc(m[2])}</span></p>`}).join("")}
 /* « Retour au booster » : on revient directement sur l'écran d'ouverture du même booster, sans repasser par le choix de l'illustration */
 const backBid=id=>isP(byId[id])?PBO[id]:ppN(id)>1?"v"+(PPV[id]!=null?PPV[id]:0):undefined;
+/* en cas de bug, on affiche l'erreur à l'écran (pour pouvoir l'envoyer en capture) au lieu de rester figé */
+function errBox(e){try{console.error(e);const d=document.createElement("div");d.className="errbx";d.innerHTML=`<b>Oups, un bug :</b><br><code>${esc(String(e&&e.message||e)).slice(0,300)}</code><br><small>${esc(String(e&&e.stack||"").split("\n").slice(0,3).join(" | ")).slice(0,400)}</small><br><button class="btn">Fermer</button>`;d.querySelector("button").onclick=()=>{d.remove();try{closeScene()}catch(_){}show()};document.body.appendChild(d)}catch(_){}}
+window.addEventListener("error",ev=>{if(document.querySelector(".scene"))errBox(ev.error||ev.message)});
+window.addEventListener("unhandledrejection",ev=>{if(document.querySelector(".scene"))errBox(ev.reason)});
 async function openSet(id,bid){
   const meta=byId[id];if(!meta)return;if(!isOpen(meta)){lockModal(meta);return}
   if(isP(meta)&&bid===undefined)return pocketPick(meta);
@@ -2725,7 +2730,7 @@ async function openSet(id,bid){
     done=true;tearing=true;enHook=null;const train=!canPay();if(!train)spend();enFreeze=save.en;persist();stat(true);pk.classList.add("go");inf.remove();sm.querySelectorAll(".pk2 .r,#hn,.pk2 .goal").forEach(e=>e.style.opacity=0);
     const chal={auto:1,meta,pools},list=list0;
     await Promise.all([sleep(620),Promise.race([pre0,sleep(3500)])]);
-    const R=train?settleTrain(meta,list,chal):settle(meta,list,chal);if(scene===sc)reveal(S,meta,list,R)};
+    try{const R=train?settleTrain(meta,list,chal):settle(meta,list,chal);if(scene===sc)reveal(S,meta,list,R)}catch(e){errBox(e)}};
   /* un simple appui déchire le booster ; on peut aussi le déchirer en glissant */
   const autoTear=(from)=>{if(done||tearing)return;tearing=true;if(!tsn){tsn=1;snd("tear")}const t0=performance.now(),p0=from||0;const step=t=>{if(!pk.isConnected)return;const p=Math.min(1,p0+(1-p0)*(t-t0)/(300*(1-p0)+60));pk.style.setProperty("--p",p);if(p<1)requestAnimationFrame(step);else{tearing=false;fire()}};requestAnimationFrame(step)};
   pk.ondragstart=e=>e.preventDefault();
