@@ -849,10 +849,8 @@ select:focus{outline:none;border-color:var(--acc)}
 /* version pas encore obtenue : grisée comme les cartes manquantes du classeur */
 .zoom .cw.zmiss .card{filter:brightness(.38) grayscale(.85) contrast(.95)}.zoom .cw.zmiss .aura{display:none}
 .zoom .zsw{display:block;margin:10px auto 0;background:none;border:0;color:#8ea0d8;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
-/* relief Pokéos plus net : lumière plus large, motif plus contrasté, et notre reflet générique atténué quand les vraies couches sont là */
-.ly{-webkit-mask-image:radial-gradient(circle at calc(var(--gx,50)*1%) calc(var(--gy,50)*1%),#fff 0,#fff 25%,transparent 95%)!important;mask-image:radial-gradient(circle at calc(var(--gx,50)*1%) calc(var(--gy,50)*1%),#fff 0,#fff 25%,transparent 95%)!important}
-.ly .lw{filter:contrast(1.3)}
-.front:has(.ly.ok) .gl{opacity:.4}
+/* quand les vraies couches Pokéos sont chargées, on enlève notre fenêtre holo générique (évite le rectangle délavé sur l’illustration) */
+.card:not([data-rv]) .front:has(.ly.ok) .gl{opacity:0!important}
 
 /* ===== Duel de cartes ===== */
 /* Accueil */
@@ -1481,11 +1479,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797186886",K="pj-upd",busy=0;
+(function(){var V="1797187856",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797186886";
+window.__BV=V;window.__BV="1797187856";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -2229,7 +2227,7 @@ async function scan(S,prog){
   const m=await rarmap(S,prog),pools={};
   /* cartes « 75a », « 99a »… : versions alternatives full art (ex. Mystimaniac 75a/98 d'Origines Antiques) → ultra rares, pas des peu communes */
   const nums=new Set(S.cards.map(c=>c.localId));
-  S.cards.forEach(c=>{c.rs=rsOf(c,m);if(/^\d+a$/i.test(c.localId||"")&&nums.has(c.localId.slice(0,-1).replace(/^0+/,""))||/^\d+a$/i.test(c.localId||"")&&nums.has(c.localId.slice(0,-1)))c.rs="Ultra Rare";const t=tier(c.rs);c.t=t;const k=(c.xt&&S.id==="30th"?"$cl":xkey(S.id,c.rs))||t;(pools[k]=pools[k]||[]).push(c)});
+  S.cards.forEach(c=>{c.rs=rsOf(c,m);if(/^(rh|r)$/i.test(tier(c.rs))&&/[\s-](EX|GX|V|VMAX|VSTAR|V-UNION|BREAK)$/.test((c.name||"").trim()))c.rs="Ultra Rare";if(/^\d+a$/i.test(c.localId||"")&&nums.has(c.localId.slice(0,-1).replace(/^0+/,""))||/^\d+a$/i.test(c.localId||"")&&nums.has(c.localId.slice(0,-1)))c.rs="Ultra Rare";const t=tier(c.rs);c.t=t;const k=(c.xt&&S.id==="30th"?"$cl":xkey(S.id,c.rs))||t;(pools[k]=pools[k]||[]).push(c)});
   /* « full art » : une ultra rare numérotée après toutes les cartes normales de l'extension (Kangourex EX 103/106…) — rapporte plus d'éclairs qu'une EX classique */
   const num=c=>/^\d+$/.test(c.localId||"")?+c.localId:NaN;let mx=0;S.cards.forEach(c=>{if(/^(C|U|R|RH)$/.test(c.t)&&num(c)>mx)mx=num(c)});S.cards.forEach(c=>{c.fa=c.t==="UR"&&mx>0&&num(c)>mx});return pools}
 /* lots spéciaux : Pikachu et Futuristic du 30ᵉ Anniversaire, Shiny de Destinées de Paldea (tirés par emplacements dédiés, pas dans les paliers normaux) */
