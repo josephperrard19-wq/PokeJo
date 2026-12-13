@@ -851,6 +851,8 @@ select:focus{outline:none;border-color:var(--acc)}
 .zoom .zsw{display:block;margin:10px auto 0;background:none;border:0;color:#8ea0d8;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 /* quand les vraies couches Pokéos sont chargées, on enlève notre fenêtre holo générique (évite le rectangle délavé sur l’illustration) */
 .card:not([data-rv]) .front:has(.ly.ok) .gl{opacity:0!important}
+/* duel épuré : moins d’informations à l’écran */
+.dleg,.drt,.drv,#dom{display:none!important}
 
 /* ===== Duel de cartes ===== */
 /* Accueil */
@@ -1479,11 +1481,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797191716",K="pj-upd",busy=0;
+(function(){var V="1797192141",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797191716";
+window.__BV=V;window.__BV="1797192141";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -1642,7 +1644,8 @@ function applyResult(bt,win){const a=divInfo(bt.rp),o={win,rp0:bt.rp,from:a.name
   bt.top=Math.max(bt.top,bt.rp);const b=divInfo(bt.rp);o.to=b.name;o.up=b.i>a.i;o.down=b.i<a.i;o.elo1=bt.elo||0;
   for(let i=bt.rw+1;i<=b.i;i++){const en=reward(i);o.promo.push({i,name:divName(i),en});o.en+=en}if(b.i>bt.rw)bt.rw=b.i;return o}
 /* Adversaire : sa force (pm) et la rareté des cartes qu’il peut utiliser dépendent de ton rang */
-const PMT=Array.from({length:18},(_,i)=>i<10?.95+.0105*i:1.11+.0187*(i-10));
+/* bots moins forts qu’avant (≈ -10 %) */
+const PMT=Array.from({length:18},(_,i)=>i<10?.85+.009*i:.95+.012*(i-10));
 const pmFor=bt=>PMT[divInfo(bt.rp).i]+(bt.rp>=1700?Math.max(0,(bt.elo||1000)-1000)/2200:0);
 const RCAP=[1,2,3,4,9,9,9,9];
 const BCAP=[5,5,5,5,5,5,5,5];
@@ -3291,7 +3294,7 @@ function duelGo(pk){
     if(o.hide==="pw"){const t=DU.tier(c),nt=DU.note(c,G.tr);return `<span class="mc bk${x.u?" u":""}${o.cls?" "+o.cls:""}" style="--tc:${tc}"${x.u?"":` role="img" aria-label="${DU.TFR[c.ty]}, note estimée ${nt}"`}><span class="mq">${TLOGO(c.ty)}</span>${x.u?"":`<span class="mtr" data-t="${t}">${nt}</span>`}${o.vs||""}</span>`}
     return `<${o.btn?"button type=\"button\"":"span"} class="mc${x.u?" u":""}${o.cls?" "+o.cls:""}" style="--tc:${tc}${o.k!=null?`;--k:${o.k}`:""}" data-rk="${c.rk}"${o.i!=null?` data-i="${o.i}"`:""}${x.u?" disabled":""}>${cI(c)}<span class="mty">${TLOGO(c.ty)}</span>${o.pw===false?"":`<b class="mpw${trc?" tr":""}">${o.v!=null?o.v:P(c)}</b>`}${o.ar||""}</${o.btn?"button":"span"}>`};
   const hideOp=()=>"pw";
-  const trChip=()=>G.tr?`<span class="trc" style="--tc:${DU.TCOL[G.tr]}">${TLOGO(G.tr)} Terrain ${DU.TFR[G.tr]} · +${DU.TRB} aux cartes ${DU.TFR[G.tr]}</span>`:"";
+  const trChip=()=>G.tr?`<span class="trc" style="--tc:${DU.TCOL[G.tr]}">${TLOGO(G.tr)} ${DU.TFR[G.tr]} +${DU.TRB}</span>`:"";
   const frame=()=>{sc.innerHTML=`<div class="dh"><button class="ib" id="dq" aria-label="Quitter">←</button><div class="dt"><b>${G.ranked?"Duel classé":"Entraînement"}</b><small>${esc(G.R.name)}</small></div><button class="ib" id="dr" aria-label="Règles">?</button></div>
     <div class="dtr" id="dtr">${trChip()}</div>
     <div class="dop"><div class="dopn"><b id="don">${esc(G.name)}</b><small id="dom"></small></div><div class="dhand op" id="dho"></div><div class="dgj" id="dgj"></div></div>
@@ -3307,7 +3310,7 @@ function duelGo(pk){
   const duZoom=c=>{try{zoom({id:c.id,image:c.img,fr:c.n,name:c.en||c.n,px:""},{rank:c.rk,t:null,sub:`${DU.TFR[c.ty]} · note ${px(c,G.tr)}`})}catch(e){}};
   const drawOp=()=>{const hd=hideOp(),sl=G.phase==="pick"&&G.sel!=null&&G.me[G.sel]?G.me[G.sel].c:null;
     $("#dho").innerHTML=G.op.map(x=>{if(x.u)return tile(x,{});let cls="",vs="";if(sl){if(DU.beats(sl.ty,x.c.ty)){cls="adv";vs='<i class="vsb up">▲</i>'}else if(DU.beats(x.c.ty,sl.ty)){cls="dis";vs='<i class="vsb dn">▼</i>'}}return tile(x,{hide:hd,cls,vs})}).join("");
-    $("#dom").textContent="Même booster que toi";gj()};
+    $("#dom").textContent="";gj()};
   const drawMe=()=>{const ol=left(G.op).map(k=>G.op[k].c);
     $("#dhm").innerHTML=G.me.map((x,k)=>{let cls=G.sel===k?"sel":"",ar="";
       if(!x.u&&G.phase==="pick"){const up=ol.filter(c=>DU.beats(x.c.ty,c.ty)).length,dn=ol.filter(c=>DU.beats(c.ty,x.c.ty)).length;ar=up||dn?`<i class="mar">${up?`<b class="up">▲${up}</b>`:""}${dn?`<b class="dn">▼${dn}</b>`:""}</i>`:""}
@@ -3331,9 +3334,9 @@ function duelGo(pk){
     else sm.innerHTML=`<span class="mc big emp"><span class="mq">Ta carte</span></span>`;
     if(G.phase!=="pick")return;
     const gl=G.gold?`<b class="gdl">⭐ Manche en or : elle vaut 2 points !</b><br>`:"";
-    if(G.sel==null){msg(`${gl}<b>À toi de jouer</b><br><small>Choisis une carte · celle de ${esc(G.name)} reste cachée</small>`);return}
+    if(G.sel==null){msg(`${gl}<b>Choisis une carte</b>`);return}
     const m=G.me[G.sel].c,ol=left(G.op).map(k=>G.op[k].c),up=ol.filter(c=>DU.beats(m.ty,c.ty)).length,dn=ol.filter(c=>DU.beats(c.ty,m.ty)).length,pl=n=>n>1?"s":"";
-    msg(`${gl}<b>${esc(m.n)}</b> · ${TLOGO(m.ty)} ${DU.TFR[m.ty]} · note <b>${P(m)}</b><br><small>${up||dn?`${up?`<span class="gd">▲ avantage sur ${up} carte${pl(up)}</span>`:""}${up&&dn?" · ":""}${dn?`<span class="bd">▼ en difficulté face à ${dn} carte${pl(dn)}</span>`:""}`:"Aucun avantage de type contre sa main"}${G.tr&&m.ty===G.tr?" · terrain +"+DU.TRB:""}</small>`)};
+    msg(`${gl}<b>${esc(m.n)}</b> · note <b>${P(m)}</b>`)};
   const prep=()=>{G.phase="prep";score();drawOp();$("#dsc").innerHTML="";$("#dgj").innerHTML="";
     const lg=LOGOS[G.set.id]?`<img class="dbxl" src="${LOGOS[G.set.id]}" alt="">`:G.set.logo?`<img class="dbxl" src="${G.set.logo}.webp" alt="" onerror="if(this.dataset.p)this.remove();else{this.dataset.p=1;this.src=this.src.replace('.webp','.png')}" referrerpolicy="no-referrer">`:"";
     $("#dar").innerHTML=`<div class="dprep"><div class="dbx">${lg}<span><small>Booster du duel</small><b>${esc(G.set.fr)}</b></span></div><h3>Tes 5 cartes</h3><div class="dhand me big dopen">${G.me.map((x,k)=>tile(x,{k,btn:1,i:k})).join("")}</div><p class="dn dzm">Touche une carte pour la voir en grand.</p>
