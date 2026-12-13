@@ -852,7 +852,7 @@ select:focus{outline:none;border-color:var(--acc)}
 /* quand les vraies couches Pokéos sont chargées, on enlève notre fenêtre holo générique (évite le rectangle délavé sur l’illustration) */
 .card:not([data-rv]) .front:has(.ly.ok) .gl{opacity:0!important}
 /* duel épuré : moins d’informations à l’écran */
-.dleg,.drt,.drv,#dom{display:none!important}
+.dleg,.drt,.drv,#dom,#dgj,.mtr,.dwhy,.dprep .dbx,.dprep>p,.dsm small{display:none!important}
 
 /* ===== Duel de cartes ===== */
 /* Accueil */
@@ -1481,11 +1481,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797192141",K="pj-upd",busy=0;
+(function(){var V="1797192479",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797192141";
+window.__BV=V;window.__BV="1797192479";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -1645,7 +1645,7 @@ function applyResult(bt,win){const a=divInfo(bt.rp),o={win,rp0:bt.rp,from:a.name
   for(let i=bt.rw+1;i<=b.i;i++){const en=reward(i);o.promo.push({i,name:divName(i),en});o.en+=en}if(b.i>bt.rw)bt.rw=b.i;return o}
 /* Adversaire : sa force (pm) et la rareté des cartes qu’il peut utiliser dépendent de ton rang */
 /* bots moins forts qu’avant (≈ -10 %) */
-const PMT=Array.from({length:18},(_,i)=>i<10?.85+.009*i:.95+.012*(i-10));
+const PMT=Array.from({length:18},(_,i)=>i<10?.78+.009*i:.88+.012*(i-10));
 const pmFor=bt=>PMT[divInfo(bt.rp).i]+(bt.rp>=1700?Math.max(0,(bt.elo||1000)-1000)/2200:0);
 const RCAP=[1,2,3,4,9,9,9,9];
 const BCAP=[5,5,5,5,5,5,5,5];
