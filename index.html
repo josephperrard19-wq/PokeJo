@@ -823,7 +823,7 @@ select:focus{outline:none;border-color:var(--acc)}
 
 /* classeur : bloc de l'extension choisie */
 .xh{margin:4px 0 10px}
-.xmt{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(127,140,190,.12)}
+.xmt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(127,140,190,.12)}
 .xmt button{appearance:none;border:0;border-radius:10px;padding:9px 6px;font:inherit;font-weight:800;font-size:.86rem;background:transparent;color:inherit;opacity:.7;cursor:pointer}
 .xmt button.on{background:#2f7bff;color:#fff;opacity:1}
 
@@ -1043,6 +1043,36 @@ button.mc{cursor:pointer;touch-action:manipulation}
 /* Séries anciennes : plus de motif imprimé (étoiles, ronds, lignes) qui faisait un filtre sur toute la carte ;
    on garde seulement un reflet arc-en-ciel discret qui suit le doigt */
 [data-ef=star] .fo,[data-ef=cosmos] .fo,[data-ef=rev] .fo{background-image:var(--rb)!important;background-size:270% 270%!important;background-position:var(--px) var(--py)!important;background-repeat:no-repeat!important;opacity:calc(var(--go,0)*var(--gs,.5)*.45)!important}
+
+/* ===== motifs holo par époque (holo rares sans couches Pokéos) ===== */
+.card .hp{position:absolute;inset:11% 8.5% 47.5% 8.5%;pointer-events:none;z-index:2;mix-blend-mode:color-dodge;
+  opacity:calc(.2 + var(--go,0)*.45);filter:saturate(1.4);
+  --rb:linear-gradient(115deg,#ff4fd8 0%,#ffe066 18%,#5dffa0 36%,#5ad8ff 54%,#a77bff 72%,#ff4fd8 90%)}
+.card .hp::after{content:"";position:absolute;inset:0;background:var(--rb);background-size:300% 300%;background-position:var(--px,50%) var(--py,50%);mix-blend-mode:multiply;opacity:.9}
+/* Starlight : petites étoiles floues de tailles variées */
+.card .hp-star{background:
+  radial-gradient(circle,#fff 0 .7px,transparent 1.8px) 0 0/11px 13px,
+  radial-gradient(circle,#fff 0 1.2px,rgba(255,255,255,.4) 2px,transparent 4px) 4px 7px/27px 23px,
+  conic-gradient(from 45deg at 50% 50%,transparent 0 10%,rgba(255,255,255,.9) 12%,transparent 14% 35%,rgba(255,255,255,.9) 37%,transparent 39% 60%,rgba(255,255,255,.9) 62%,transparent 64% 85%,rgba(255,255,255,.9) 87%,transparent 89%) 9px 3px/41px 37px;filter:blur(.35px) saturate(1.4)}
+/* Cosmos : points et cercles de tailles variées */
+.card .hp-cos{background:
+  radial-gradient(circle,transparent 0 3px,rgba(255,255,255,.95) 3.6px 4.6px,transparent 5.2px) 0 0/23px 21px,
+  radial-gradient(circle,#fff 0 1.4px,transparent 2.4px) 11px 6px/17px 19px,
+  radial-gradient(circle,transparent 0 7px,rgba(255,255,255,.75) 7.6px 8.6px,transparent 9.2px) 6px 13px/43px 39px,
+  radial-gradient(circle,rgba(255,255,255,.6) 0 4px,transparent 5px) 20px 25px/53px 47px}
+/* Tinsel (Noir & Blanc) : fines rayures horizontales */
+.card .hp-tin{background:repeating-linear-gradient(0deg,rgba(255,255,255,.95) 0 1px,transparent 1px 3px),repeating-linear-gradient(0deg,transparent 0 11px,rgba(255,255,255,.5) 11px 13px)}
+/* Sheen (XY) : lumière qui glisse en diagonale */
+.card .hp-shn{background:linear-gradient(135deg,transparent 25%,rgba(255,255,255,.95) 44%,rgba(255,255,255,.3) 52%,transparent 66%);background-size:260% 260%;background-position:var(--px,50%) var(--py,50%);opacity:calc(.4 + var(--go,0)*.6)}
+/* Water Web (Soleil & Lune) : ondulations d'eau */
+.card .hp-wat{background:
+  repeating-radial-gradient(ellipse 60% 40% at 30% 35%,transparent 0 6px,rgba(255,255,255,.8) 7px 8px,transparent 9px 13px),
+  repeating-radial-gradient(ellipse 50% 35% at 75% 70%,transparent 0 5px,rgba(255,255,255,.6) 6px 7px,transparent 8px 12px)}
+/* Line (Épée & Bouclier) : fines lignes verticales */
+.card .hp-lin{background:repeating-linear-gradient(90deg,rgba(255,255,255,.9) 0 1px,transparent 1px 3.5px)}
+/* Mirage (Écarlate & Violet) : reflet horizontal */
+.card .hp-mir{background:linear-gradient(180deg,transparent 28%,rgba(255,255,255,.95) 47%,rgba(255,255,255,.3) 54%,transparent 70%);background-size:100% 280%;background-position:50% var(--py,50%);opacity:calc(.4 + var(--go,0)*.6)}
+@media (prefers-reduced-motion:reduce){.card .hp{opacity:.35}}
 
 
 /* ===== Ouverture de booster : sobre, centrée, premium ===== */
@@ -1451,11 +1481,11 @@ d.addEventListener("DOMContentLoaded",function(){kick(1)});addEventListener("loa
 }catch(e){}})();
 </script>
 <script>/* mise à jour automatique : si une version plus récente du site est en ligne, la page se recharge toute seule (utile sur iPhone, qui garde l'ancienne en mémoire) */
-(function(){var V="1797025701",K="pj-upd",busy=0;
+(function(){var V="1797186287",K="pj-upd",busy=0;
 function chk(){if(busy||location.protocol.indexOf("http")!==0)return;busy=1;
   fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){busy=0;var m=/window\.__BV="(\d+)"/.exec(t);if(!m||m[1]===V)return;
     try{if(sessionStorage.getItem(K)===m[1])return;sessionStorage.setItem(K,m[1])}catch(e){}location.reload()}).catch(function(){busy=0})}
-window.__BV=V;window.__BV="1797025701";
+window.__BV=V;window.__BV="1797186287";
 document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});setTimeout(chk,2500)})();
 </script>
 
@@ -1602,7 +1632,7 @@ function divInfo(rp){const i=Math.min(TOP,Math.floor(Math.max(0,rp)/100));let k=
   const g=LGN[li],d=i-k;return{i,li,lg:g[0],key:g[1],d:d+1,rom:g[2]>1?ROM[d]:"",name:g[2]>1?g[0]+" "+ROM[d]:g[0],unreal:i>=TOP,lvl:LEVELS[li],pct:i>=TOP?0:clamp((rp-i*100)/100,0,1)}}
 const divName=i=>divInfo(i*100).name;
 /* montée vers Unreal un peu plus longue : ≈ 1,35× plus de victoires nécessaires qu’avant */
-const gainRP=i=>Math.round(44-1.05*i),lossRP=i=>Math.round(11+.6*i),streakRP=s=>s>=2?Math.min(8,3*(s-1)):0;
+const gainRP=i=>Math.round(25-.5*i),lossRP=i=>Math.round(9+.45*i),streakRP=s=>s>=2?Math.min(5,2*(s-1)):0;
 const floorRP=t=>t>=1700?1700:t>=1600?1600:t>=1500?1500:Math.floor(t/300)*300;
 const D0=()=>({rp:0,top:0,elo:0,w:0,l:0,s:0,bs:0,h:[],rw:0,pend:0,n:0,seed:0});
 function reward(i){const d=divInfo(i*100);return i>=TOP?8:d.li===6?4:d.li===5?3:d.d===1?2:1}
@@ -1724,7 +1754,7 @@ const enHTML=()=>save.free?`⚡ <b>∞</b>`:`⚡ <b>${enFreeze==null?save.en:enF
 let enHook=null;regen();
 
 /* ---------- Niveaux, comptes, dates ---------- */
-const lvOf=x=>Math.max(1,Math.floor((1+Math.sqrt(1+4*x/25))/2)),lvBase=L=>25*L*(L-1),lv=()=>lvOf(save.xp);
+const LVMAX=100,lvOf=x=>Math.min(LVMAX,Math.max(1,Math.floor((1+Math.sqrt(1+4*x/25))/2))),lvBase=L=>25*L*(L-1),lv=()=>lvOf(save.xp);
 let OCm=null;
 const OC=()=>{if(OCm)return OCm;OCm={};for(const k in save.own){const s=k.slice(0,k.lastIndexOf("-"));OCm[s]=(OCm[s]||0)+1}return OCm};
 const own=id=>OC()[id]||0;
@@ -1917,7 +1947,7 @@ const REV=[["C",47],["U",36],["R",17]];
 const REVS={ex:[["C",29],["U",46],["R",11],["RH",14]],dp:[["C",30],["U",30],["R",22],["RH",18]],bw:[["C",33],["U",34],["R",21],["RH",12]],xy:[["C",34],["U",34],["R",21],["RH",11]],sm:[["C",30],["U",33],["R",24],["RH",13]],swsh:[["C",30],["U",32],["R",26],["RH",12]]};
 /* Option « priorité aux cartes manquantes » : dans une même rareté, une carte que tu n'as pas pèse PRI fois plus qu'une carte déjà obtenue */
 /* 3 niveaux : légère ×3, moyenne ×6, forte ×9 (anciennes sauvegardes « activée » = moyenne) */
-const PRIW=[1,3,6,9],priLv=()=>save.pri===true?2:(+save.pri||0);
+const PRIW=[1,10,25],priLv=()=>save.pri===true?1:Math.min(2,+save.pri||0);
 function pickC(g){const L=priLv();if(!L)return rnd(g);const PRI=PRIW[L];let tot=0;const w=g.map(c=>{const x=save.own[c.id]?1:PRI;tot+=x;return x});let r=Math.random()*tot;for(let i=0;i<g.length;i++){r-=w[i];if(r<=0)return g[i]}return g[g.length-1]}
 /* Structure du booster : une liste d'emplacements, chacun tire une catégorie selon des poids.
    « rv » = carte reverse ; « $xx » = lot propre à l'extension (Pikachu du 30ᵉ Anniversaire, Shiny de Destinées de Paldea…).
@@ -2018,6 +2048,8 @@ const ACH=[
  A("p50","Boosters","Collectionneur","Ouvre 50 boosters",2,s=>s.packs,50),
  A("p200","Boosters","Maître des boosters","Ouvre 200 boosters",3,s=>s.packs,200),
  A("p500","Boosters","Légende des boosters","Ouvre 500 boosters",5,s=>s.packs,500),
+ A("p1000","Boosters","Insatiable","Ouvre 1 000 boosters",8,s=>s.packs,1000),
+ A("p2500","Boosters","Usine à boosters","Ouvre 2 500 boosters",12,s=>s.packs,2500),
  B("dr","Boosters","Belle prise","Tire une double rare ou mieux",1,s=>s.best>=4),
  B("ur","Boosters","Éclat arc-en-ciel","Tire une ultra rare ou une illustration rare",1,s=>s.best>=5),
  B("sir","Boosters","Œuvre d’art","Tire une illustration spéciale rare",2,s=>s.best>=6),
@@ -2044,11 +2076,23 @@ const ACH=[
  B("m75","Collection","Presque !","Atteins 75 % d’une extension",2,s=>Object.values(s.ms||{}).some(x=>x>=3)),
  A("m100","Collection","Extension complète","Complète une extension à 100 %",5,nFull,1),
  A("m3","Collection","Perfectionniste","Complète 3 extensions à 100 %",8,nFull,3),
+ A("m5","Collection","Encyclopédiste","Complète 5 extensions à 100 %",10,nFull,5),
+ A("m10","Collection","Pokédex vivant","Complète 10 extensions à 100 %",15,nFull,10),
+ A("ms1","Collection","Master set","Complète un master set (toutes les versions)",8,s=>Object.keys(s.md||{}).length,1),
+ A("ms3","Collection","Collectionneur ultime","Complète 3 master sets",15,s=>Object.keys(s.md||{}).length,3),
+ A("c5000","Collection","Musée Pokémon","Possède 5 000 cartes différentes",8,nOwn,5000),
+ A("h100","Collection","Tout brille","Possède 100 cartes holo ou mieux",4,s=>nRk(s,3),100),
+ A("d50","Collection","Collection de hits","Possède 50 cartes double rare ou mieux",5,s=>nRk(s,4),50),
+ A("s20","Collection","Musée d’art","Possède 20 illustrations spéciales rares ou mieux",6,s=>nRk(s,6),20),
+ A("fv1","Collection","Coup de cœur","Ajoute une carte à tes favoris",1,s=>(s.fav||[]).length,1),
  A("b1","Duels","Premier duel","Joue ton premier duel classé",1,s=>(s.bt||{}).n,1),
  A("w1","Duels","Première victoire","Gagne un duel classé",1,s=>(s.bt||{}).w,1),
  A("w10","Duels","Duelliste","Gagne 10 duels classés",2,s=>(s.bt||{}).w,10),
  A("w50","Duels","Vétéran","Gagne 50 duels classés",3,s=>(s.bt||{}).w,50),
  A("w200","Duels","Légende de l’arène","Gagne 200 duels classés",5,s=>(s.bt||{}).w,200),
+ A("w500","Duels","Gladiateur","Gagne 500 duels classés",10,s=>(s.bt||{}).w,500),
+ A("cb5","Duels","Roi de la remontada","Gagne 5 duels après avoir été mené 0–2",5,s=>(s.bt||{}).cb,5),
+ A("pf25","Duels","Perfection","Gagne 25 duels 3 à 0",6,s=>(s.bt||{}).pf,25),
  A("bs3","Duels","En forme","Gagne 3 duels d’affilée",1,s=>(s.bt||{}).bs,3),
  A("bs5","Duels","Imbattable","Gagne 5 duels d’affilée",2,s=>(s.bt||{}).bs,5),
  A("bs10","Duels","Invincible","Gagne 10 duels d’affilée",4,s=>(s.bt||{}).bs,10),
@@ -2080,6 +2124,10 @@ const ACH=[
  A("l10","Progression","Dresseur d’élite","Atteins le niveau 10",2,s=>lvOf(s.xp),10),
  A("l20","Progression","Dresseur de légende","Atteins le niveau 20",3,s=>lvOf(s.xp),20),
  A("l30","Progression","Maître Pokémon","Atteins le niveau 30",5,s=>lvOf(s.xp),30),
+ A("l40","Progression","Champion régional","Atteins le niveau 40",5,s=>lvOf(s.xp),40),
+ A("l50","Progression","Mi-parcours","Atteins le niveau 50",6,s=>lvOf(s.xp),50),
+ A("l75","Progression","Grand maître","Atteins le niveau 75",8,s=>lvOf(s.xp),75),
+ A("l100","Progression","Niveau maximum","Atteins le niveau 100",15,s=>lvOf(s.xp),100),
  A("u1","Progression","Premier déblocage","Débloque une extension",1,s=>s.unlN,1),
  A("u5","Progression","Explorateur","Débloque 5 extensions",2,s=>s.unlN,5),
  A("u10","Progression","Grand voyageur","Débloque 10 extensions",3,s=>s.unlN,10),
@@ -2088,6 +2136,8 @@ const ACH=[
  A("st7","Progression","Assidu","Récupère ton cadeau 7 jours de suite",2,s=>s.streak.n,7),
  A("st14","Progression","Inséparable","Récupère ton cadeau 14 jours de suite",3,s=>s.streak.n,14),
  A("st30","Progression","Pilier de l’appli","Récupère ton cadeau 30 jours de suite",5,s=>s.streak.n,30),
+ A("st60","Progression","Inarrêtable","Récupère ton cadeau 60 jours de suite",8,s=>s.streak.n,60),
+ A("u50","Progression","Conquérant","Débloque 50 extensions",8,s=>s.unlN,50),
  A("mc1","Progression","Mission accomplie","Termine les 3 missions du jour",2,s=>s.mc,1),
  A("mc7","Progression","Employé du mois","Termine les 3 missions pendant 7 jours",4,s=>s.mc,7),
  A("en10","Progression","Réserve pleine","Garde 10 ⚡ en réserve",1,s=>s.en,10),
@@ -2177,7 +2227,9 @@ const rsOf=(c,m)=>{let r=m[c.id]||(c.xt&&TX[c.xt])||"Common";if(c.sub&&/^rare$/i
 async function scan(S,prog){
   if(S.pk){const pools={};S.cards.forEach(c=>{c.t=PRT[c.ri];const cd=c.id.slice(0,c.id.lastIndexOf("-")),bb=PBB[cd]&&PBB[cd].includes(+c.id.slice(c.id.lastIndexOf("-")+1));[c.t,"$"+c.rs,"$#"+(bb?"baby":PTI[c.ri])].forEach(k=>(pools[k]=pools[k]||[]).push(c))});prog&&prog(1);return pools}
   const m=await rarmap(S,prog),pools={};
-  S.cards.forEach(c=>{c.rs=rsOf(c,m);const t=tier(c.rs);c.t=t;const k=(c.xt&&S.id==="30th"?"$cl":xkey(S.id,c.rs))||t;(pools[k]=pools[k]||[]).push(c)});
+  /* cartes « 75a », « 99a »… : versions alternatives full art (ex. Mystimaniac 75a/98 d'Origines Antiques) → ultra rares, pas des peu communes */
+  const nums=new Set(S.cards.map(c=>c.localId));
+  S.cards.forEach(c=>{c.rs=rsOf(c,m);if(/^\d+a$/i.test(c.localId||"")&&nums.has(c.localId.slice(0,-1).replace(/^0+/,""))||/^\d+a$/i.test(c.localId||"")&&nums.has(c.localId.slice(0,-1)))c.rs="Ultra Rare";const t=tier(c.rs);c.t=t;const k=(c.xt&&S.id==="30th"?"$cl":xkey(S.id,c.rs))||t;(pools[k]=pools[k]||[]).push(c)});
   /* « full art » : une ultra rare numérotée après toutes les cartes normales de l'extension (Kangourex EX 103/106…) — rapporte plus d'éclairs qu'une EX classique */
   const num=c=>/^\d+$/.test(c.localId||"")?+c.localId:NaN;let mx=0;S.cards.forEach(c=>{if(/^(C|U|R|RH)$/.test(c.t)&&num(c)>mx)mx=num(c)});S.cards.forEach(c=>{c.fa=c.t==="UR"&&mx>0&&num(c)>mx});return pools}
 /* lots spéciaux : Pikachu et Futuristic du 30ᵉ Anniversaire, Shiny de Destinées de Paldea (tirés par emplacements dédiés, pas dans les paliers normaux) */
@@ -2254,7 +2306,7 @@ function lyr(w,cls,urls,cb){const im=new Image();im.className=cls;im.alt="";im.d
 function loadLayers(el){if(el.dataset.ly)return;const v=el.getAttribute("data-l");if(!v)return;el.dataset.ly=1;const f=el.querySelector(".front");if(!f)return;
   const [b,n]=v.split("|"),rv=el.hasAttribute("data-rv"),w=document.createElement("span");w.className="ly";const u=k=>["fr","en"].map(l=>`${b}${k}_${l}_${n}.png`);
   /* reverse : le masque Pokéos (clair = zone brillante) sert aussi à découper le reflet, au pixel près, à la place de la fenêtre approximative */
-  lyr(w,"lw",rv?[...u("wp_ph"),...u("wp")]:[...u("wp"),...u("wp_ph")],rv&&MKL?src=>{if(src.indexOf("wp_ph_")<0)return;const g=f.querySelector(".gl");if(!g)return;const q=g.style;q.clipPath="none";q.webkitClipPath="none";q.maskImage=q.webkitMaskImage=`url("${src}")`;q.maskSize=q.webkitMaskSize="cover";q.maskPosition=q.webkitMaskPosition="center";q.maskRepeat=q.webkitMaskRepeat="no-repeat";q.maskMode="luminance"}:null);if(!rv)lyr(w,"le",u("etch"));f.insertBefore(w,f.querySelector(".gl"));
+  lyr(w,"lw",rv?[...u("wp_ph"),...u("wp")]:[...u("wp"),...u("wp_ph")],rv&&MKL?src=>{if(src.indexOf("wp_ph_")<0)return;const g=f.querySelector(".gl");if(!g)return;const q=g.style;q.clipPath="none";q.webkitClipPath="none";q.maskImage=q.webkitMaskImage=`url("${src}")`;q.maskSize=q.webkitMaskSize="cover";q.maskPosition=q.webkitMaskPosition="center";q.maskRepeat=q.webkitMaskRepeat="no-repeat";q.maskMode="luminance"}:src=>{/* motif holo de l'époque, découpé exactement par la zone brillante Pokéos */const h=f.querySelector(".hp");if(!h||src.indexOf("_wp_")<0&&src.indexOf("wp_")<0)return;const q=h.style;q.inset="0";q.maskImage=q.webkitMaskImage=`url("${src}")`;q.maskSize=q.webkitMaskSize="cover";q.maskMode="luminance";q.maskRepeat=q.webkitMaskRepeat="no-repeat"});if(!rv)lyr(w,"le",u("etch"));f.insertBefore(w,f.querySelector(".gl"));
   /* cartes dorées / très rares : la gravure (relief) reste visible au repos, sinon l'illustration paraît toute plate */
   if(el.hasAttribute("data-pre")&&!rv){const x=document.createElement("span");x.className="lyx";lyr(x,"lx",u("etch"));f.insertBefore(x,w)}}
 /* on charge tout de suite le relief des cartes très rares affichées (révélation, résultat, classeur, zoom) */
@@ -2311,13 +2363,20 @@ function hwProbe(el){if(el.dataset.pj)return;el.dataset.pj="1";const [b,n]=(el.g
     el.setAttribute("data-g","1");el.setAttribute("data-hk","w");el.setAttribute("data-gm",geo(id));el.setAttribute("data-ef",efOf(id,false));el.setAttribute("data-l",b+"|"+n);el.style.setProperty("--gs",".5");
     const f=el.querySelector(".front");if(f)f.insertAdjacentHTML("beforeend",'<i class="gl"></i>'+foI(efOf(id,false)))})}
 try{new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches&&n.matches(".card[data-pk]"))hwProbe(n);if(n.querySelectorAll)n.querySelectorAll(".card[data-pk]").forEach(hwProbe)}))}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+/* Vrai motif holo selon l'époque (d'après Bulbapedia) pour les holo rares sans couches Pokéos :
+   Starlight (Set de Base, Jungle, Fossile), Cosmos (Base Set 2 → L'Appel des Légendes), Tinsel (Noir & Blanc), Sheen (XY),
+   Water Web (Soleil & Lune), Line (Épée & Bouclier), Mirage (Écarlate & Violet, Méga-Évolution) */
+function hpOf(id){const sid=id.slice(0,id.lastIndexOf("-")),m=byId[sid];if(!m||m.pk)return"";const e=m.era||"";
+  if(/^base[123]$/.test(sid))return"star";if(e==="wiz"||e==="ex"||e==="dp"||e==="hgss"||e==="pl"||e==="col")return"cos";
+  return{bw:"tin",xy:"shn",sm:"wat",swsh:"lin",sv:"mir",me:"mir"}[e]||"cos"}
 function cardHTML(c,o){o=o||{};
   const pi=!o.miss&&ppInfo(c.id);if(pi){const cl=["card",o.on?"on fl":"",o.big?"big":"",`a${Math.floor(o.rank||0)}`,o.cls||""].filter(Boolean).join(" ");
     return `<button type="button" class="${cl}" aria-label="${esc(nm(c))}" ${o.attr||""}${o.tilt?' data-t="1"':o.hov?' data-h="1"':""} data-pp="${pi.kind||"n"}"><span class="tilt"><span class="flip"><span class="face back"></span><span class="face front">${face(c,o.q)}${ppLayer(c.id,pi)}</span></span></span></button>`}
   const cl=["card",o.on?"on fl":"",o.big?"big":"",`a${Math.floor(o.rank||0)}`,o.cls||""].filter(Boolean).join(" "),fx=!!o.fx&&!o.rev&&!o.miss&&o.rank<3&&!/^30th-/.test(c.id),hr=!o.rev&&!o.miss&&!fx&&hrId(c.id,o.rank),g=(o.rank>=3&&!o.rev)||(!!o.rev&&!o.miss)||fx||hr,hk=o.rev||fx?"r":o.rank===3||hr?"w":"";
   const pk=!save.lite&&(o.rev||fx||hr||o.rank>=3)?pkb(c.id):null,pr=!g&&!o.miss&&!save.lite&&Math.floor(o.rank||0)===2&&probeEra(c.id)&&pkHolo(c.id)===null&&!(save.hw&&save.hw[c.id]===0)?pkb(c.id):null;
   const at=(o.tilt?' data-t="1"':o.hov?' data-h="1"':"")+(g?` data-g="1" data-hk="${hk}" data-gm="${gmOf(c)}" data-ef="${efOf(c.id,o.rev||fx)}" style="--gs:${o.rev||fx?.42:hr?.5:GS[Math.min(7,Math.floor(o.rank))]}"`:"")+(pr?` data-pk="${pr.b}|${pr.n}" data-cid="${esc(c.id)}"`:"")+(pk?` data-l="${pk.b}|${pk.n}"`:"")+(pk&&(o.rev||fx)?' data-rv="1"':"")+(pk&&!o.rev&&!fx&&(o.rank||0)>=7?' data-pre="1"':"");
-  return `<button type="button" class="${cl}" aria-label="${esc(nm(c))}" ${o.attr||""}${at}><span class="tilt"><span class="flip"><span class="face back"></span><span class="face front">${face(c,o.q)}${g?'<i class="gl"></i>'+foI(efOf(c.id,o.rev||fx)):""}</span></span></span></button>`}
+  const hp=g&&!o.rev&&!fx&&!o.miss&&(Math.floor(o.rank||0)===3||hr)?hpOf(c.id):"";
+  return `<button type="button" class="${cl}" aria-label="${esc(nm(c))}" ${o.attr||""}${at}><span class="tilt"><span class="flip"><span class="face back"></span><span class="face front">${face(c,o.q)}${g?'<i class="gl"></i>'+foI(efOf(c.id,o.rev||fx))+(hp?`<i class="hp hp-${hp}"></i>`:""):""}</span></span></span></button>`}
 const thumb=(e,extra)=>{const rk=e.miss?0:RANK[e.t]||0,hr=!e.miss&&hrId(e.id,rk),g=(rk>=3||hr)&&!isPkId(e.id),po=ALT[e.id]||(!e.px&&!frI(e.image)&&pkw(e.id,1))||((!e.image||FBX[e.id]||(e.t==="HR"&&/^me/.test(e.id)))&&pko(e.id,1))||(!e.image||FBX[e.id]?(save.lite?FBX[e.id]:e.px||FBX[e.id])||"":""),sec=po?(e.image&&!FBX[e.id]?e.image+"/"+SMALL:e.px||FBX[e.id]||""):pko(e.id,1)||pkw(e.id,1)||e.px||FBX[e.id]||"";return `<button type="button" class="th a${rk}${e.miss?" miss":""}" data-id="${esc(e.id)}" aria-label="${esc(e.fr)}${e.miss?" (manquante)":""}"${g?` data-g="1" data-gm="${gmOf(e)}" data-ef="${efOf(e.id,false)}"${rk===3||hr?' data-hk="w"':""} style="--gs:${hr?.5:GS[rk]}"`:""}><img loading="lazy" decoding="async" referrerpolicy="no-referrer" ${po?`class="po" `:""}${sec?`data-fb="${sec}" `:""}src="${po||`${e.image}/${SMALL}`}" alt="" onerror="imgErr(this)">${g?'<i class="gl"></i>'+foI(efOf(e.id,false)):""}${e.n>1?`<span class="x">×${e.n}</span>`:""}${!e.miss&&((save.rv||{})[e.id]||(save.fx||{})[e.id])?`<span class="rvb" title="Version holo obtenue">✦</span>`:""}${e.miss?`<span class="no">${esc(e.no||"")}</span>`:""}${extra||""}</button>`};
 
 /* ---------- Inclinaison douce du booster au survol (les cartes restent à plat) ---------- */
@@ -2910,8 +2969,8 @@ async function collAll(){
     if(sb){const o=own(sb.id),ml=masteryLv(sb),nb=save.pb[sb.id]||0;if(ml>=4&&save.sd[sb.id]==null){save.sd[sb.id]=nb;save.sda[sb.id]=1;persist()}xh.innerHTML=`<div class="xh"><div class="prog"><span>${o} / ${sb.tot} cartes${ml?`<span class="mdl">${MEDAL[ml-1]}</span>`:""}</span><span class="pg"><i style="width:${sb.tot?Math.min(100,o/sb.tot*100):0}%"></i></span></div>
       <p class="cbn"><b>${nb}</b> booster${nb>1?"s":""} ouvert${nb>1?"s":""} dans cette extension</p>
       <div class="xdn">${save.sd[sb.id]!=null?`<p class="cbn">✅ Set complété en <b>${save.sda[sb.id]?"≈ ":""}${save.sd[sb.id]}</b> booster${save.sd[sb.id]>1?"s":""}</p>`:`<p class="cbn dim">Set pas encore complété</p>`}<div id="xms"></div></div>
-      <div class="xmt"><button type="button" data-m="0" class="${CF.m?"":"on"}">Mes cartes</button><button type="button" data-m="1" class="${CF.m?"on":""}">Avec les manquantes</button></div></div>`;
-      xh.querySelectorAll(".xmt button").forEach(b=>b.onclick=()=>{CF.m=b.dataset.m==="1";draw()});
+      <div class="xmt"><button type="button" data-m="0" class="${CF.m?"":"on"}">Mes cartes</button><button type="button" data-m="1" class="${CF.m===true?"on":""}">Avec manquantes</button><button type="button" data-m="2" class="${CF.m==="x"?"on":""}">Manquantes</button></div></div>`;
+      xh.querySelectorAll(".xmt button").forEach(b=>b.onclick=()=>{const v=b.dataset.m;CF.m=v==="1"?true:v==="2"?"x":false;draw()});
       /* master set : toutes les versions (normale + reverse) */
       const sid=sb.id;(async()=>{try{const S=await getSet(sid),pools=await scan(S);const el=$("#xms");if(!el||CF.s!==sid)return;const mi=masterInfo(sb,msCards(pools));if(!mi.extra){el.innerHTML="";return}
         if(mi.ok&&save.md[sid]==null){save.md[sid]=save.pb[sid]||0;save.mda[sid]=1;earn(MSB);persist()}
@@ -2920,9 +2979,12 @@ async function collAll(){
     if(sb&&CF.m){shown=E.length;grid.innerHTML=`<p class="msg">Chargement…</p>`;$("#cc").textContent="";const want=CF.s;
       (async()=>{try{const S=await getSet(want);let m={};if(!S.pk)try{m=await rarmap(S)}catch(e){}if(CF.s!==want||!CF.m||tab!=="coll")return;
         S.cards.forEach(c=>{if(S.pk){c.t=PRT[c.ri]}else{c.rs=rsOf(c,m);c.t=tier(c.rs)}});
-        const L=S.cards.filter(c=>!q||norm(nm(c)).includes(q)||norm(c.name||"").includes(q)),ms=L.filter(c=>!save.own[c.id]).length;
+        const L=S.cards.filter(c=>(!q||norm(nm(c)).includes(q)||norm(c.name||"").includes(q))&&(CF.m!=="x"||!save.own[c.id])),ms=L.filter(c=>!save.own[c.id]).length;
+        /* le tri choisi s'applique aussi ici (Extension / Plus récentes = ordre des numéros) */
+        const num=c=>{const x=parseInt(c.localId,10);return isNaN(x)?1e4:x};
+        if(CF.o==="rare")L.sort((a,b)=>(RANK[b.t]||0)-(RANK[a.t]||0)||num(a)-num(b));else if(CF.o==="name")L.sort((a,b)=>nm(a).localeCompare(nm(b),"fr"));else if(CF.o==="qty")L.sort((a,b)=>(save.own[b.id]||0)-(save.own[a.id]||0)||num(a)-num(b));
         grid.innerHTML=L.map(c=>{const n=save.own[c.id];return thumb({id:c.id,fr:nm(c),image:c.image,px:c.px,t:c.t,n,miss:!n,no:c.localId})}).join("");
-        $("#cc").textContent=`${L.length} carte${L.length>1?"s":""} · ${ms} manquante${ms>1?"s":""} (en sombre), dans l’ordre des numéros`;
+        $("#cc").textContent=`${L.length} carte${L.length>1?"s":""} · ${ms} manquante${ms>1?"s":""} (en sombre)${CF.o==="rare"?", des plus rares aux plus communes":CF.o==="name"?", par nom":CF.o==="qty"?", par nombre de doublons":", dans l’ordre des numéros"}`;
         grid.onclick=e=>{const b=e.target.closest(".th");if(!b)return;const c=S.cards.find(x=>x.id===b.dataset.id),n=save.own[c.id];zoom(c,n?{t:c.t,rank:RANK[c.t]||0,vs:cvers(c,c.t),sub:`${sb.fr} · n° ${c.localId} · ×${n}`}:{t:c.t,rank:RANK[c.t]||0,vs:cvers(c,c.t),nofav:1,sub:`${sb.fr} · n° ${c.localId} · carte manquante`})}}
       catch(e){grid.innerHTML=`<p class="msg">Extension indisponible.</p>`}})();return}
     grid.onclick=gclick;
@@ -2969,7 +3031,7 @@ function trophies(){
   const AGH=achHTML();
   app.innerHTML=`<section class="prof"><div class="pf-l"><b>${L}</b><small>Niveau</small></div><div class="pf-r"><span class="pg"><i style="width:${Math.round((save.xp-a)/(b-a)*100)}%"></i></span><small>${save.xp-a} / ${b-a} XP pour le niveau ${L+1}</small></div></section>
   <div class="kpis"><div class="kpi"><b>${save.packs}</b><span>Boosters ouverts</span></div><div class="kpi"><b>${ks}</b><span>Cartes différentes</span></div><div class="kpi"><b class="s">${save.packs?bl:"—"}</b><span>Meilleure rareté</span></div></div>
-  <div class="rows"><button class="row2" id="gobt"><span>Rang classé</span><span class="rv">${RK.name}${save.bt.rp>=1700?" · Elo "+(save.bt.elo||1000):""} · ${save.bt.w} V / ${save.bt.l} D</span></button></div>
+  <div class="rows"><button class="row2" id="gobt"><span>Rang classé</span><span class="rv">${RK.name}${save.bt.rp>=1700?" · Elo "+((save.bt.elo||1000)-1000):""} · ${save.bt.w} V / ${save.bt.l} D</span></button></div>
   <p class="sub">Bonus de rareté : ${save.ch.won} / ${save.ch.tot} boosters · Entraînements : ${save.tr||0}${sk?` · Série : ${sk} jour${sk>1?"s":""}`:""}</p>
   ${AGH}
   ${ms.length?`<h3 class="h3">Maîtrise des extensions</h3><div class="mast">${ms.map(s=>{const o=own(s.id),t=s.tot||1,ml=masteryLv(s);return `<div><span>${ml?MEDAL[ml-1]+" ":""}${esc(s.fr)}</span><span class="pg"><i style="width:${Math.min(100,o/t*100)}%"></i></span><small>${o} / ${t} cartes</small></div>`}).join("")}</div>`:""}
@@ -2992,8 +3054,8 @@ function settings(){
   <div class="tgl"><div><h4>Sons des boutons</h4><p>Petit clic discret sur les boutons.</p></div><button class="sw${UIS?" on":""}" id="tuis" role="switch" aria-checked="${UIS}" aria-label="Sons des boutons"></button></div>
   <div class="tgl"><div><h4>Vibrations</h4><p>Légères : ouverture du booster, cartes, grosses cartes. Sur iPhone, iOS 18 ou plus récent.</p></div><button class="sw${HAP?" on":""}" id="thap" role="switch" aria-checked="${HAP}" aria-label="Vibrations"></button></div>
   <div class="tgl"><div><h4>Mode libre</h4><p>Toutes les extensions ouvertes, énergie illimitée.</p></div><button class="sw${save.free?" on":""}" id="tfree" role="switch" aria-checked="${!!save.free}" aria-label="Mode libre"></button></div>
-  <div class="tgl tpr"><div><h4>Priorité aux cartes manquantes</h4><p>${["Désactivée : toutes les cartes ont la même chance.","Légère : les cartes que tu n’as pas sortent 3 fois plus souvent.","Moyenne : les cartes que tu n’as pas sortent 6 fois plus souvent.","Forte : les cartes que tu n’as pas sortent 9 fois plus souvent."][priLv()]} Les taux de rareté ne changent pas.</p></div></div>
-  <div class="prs" role="radiogroup" aria-label="Priorité aux cartes manquantes">${["Non","Légère","Moyenne","Forte"].map((l,i)=>`<button type="button" role="radio" data-p="${i}" class="${priLv()===i?"on":""}" aria-checked="${priLv()===i}">${l}</button>`).join("")}</div>
+  <div class="tgl tpr"><div><h4>Priorité aux cartes manquantes</h4><p>${["Désactivée : toutes les cartes ont la même chance.","Moyenne : les cartes que tu n’as pas sortent 10 fois plus souvent.","Forte : les cartes que tu n’as pas sortent 25 fois plus souvent."][priLv()]} Les taux de rareté ne changent pas.</p></div></div>
+  <div class="prs" role="radiogroup" aria-label="Priorité aux cartes manquantes">${["Non","Moyenne","Forte"].map((l,i)=>`<button type="button" role="radio" data-p="${i}" class="${priLv()===i?"on":""}" aria-checked="${priLv()===i}">${l}</button>`).join("")}</div>
   <div class="tgl"><div><h4>Masquer les extensions en anglais</h4><p>${nEn} extensions n’ont pas leurs cartes en français dans TCGdex (mention EN).</p></div><button class="sw${save.hideEn?" on":""}" id="then" role="switch" aria-checked="${!!save.hideEn}" aria-label="Masquer les extensions en anglais"></button></div>
   <div class="tgl"><div><h4>Économiser les données</h4><p>Images plus légères, sans effet de relief.</p></div><button class="sw${save.lite?" on":""}" id="tlite" role="switch" aria-checked="${!!save.lite}" aria-label="Économiser les données"></button></div>
   <div class="tgl"><div><h4>Cartes françaises HD (Pokéos)</h4><p>Cartes en 1024 px avec effet de relief, avec repli sur TCGdex.</p></div><button class="sw${save.pko!==false?" on":""}" id="tpko" role="switch" aria-checked="${save.pko!==false}" aria-label="Cartes Pokéos"></button></div>
@@ -3078,7 +3140,8 @@ function booster(by,spec,r){r=r||Math.random;
   return out}
 /* ---------- L’adversaire : toujours le même, quel que soit ton rang ---------- */
 /* Il ne joue pas toujours sa meilleure carte : il tire sa carte au sort, avec plus de chances pour les plus fortes (la plus forte ~6 fois sur 10, la deuxième ~3 sur 10, puis de moins en moins) et un peu plus de sérieux en manche en or. Lisible sans être prévisible. */
-const AIW=[.60,.20,.11,.06,.03],AIR=AIW[0];
+/* bot vraiment aléatoire : chaque carte de sa main a la même chance d’être jouée */
+const AIW=[1,1,1,1,1],AIR=.2;
 function aiPlay(hand,r,tr,gold){r=r||Math.random;
   const o=hand.map((c,k)=>[eff(c,tr)+r()*.01,k]).sort((a,b)=>b[0]-a[0]),w=o.map((_,i)=>AIW[Math.min(i,AIW.length-1)]);
   if(gold)w[0]+=.12;let x=r()*w.reduce((t,v)=>t+v,0);
@@ -3316,7 +3379,7 @@ function duelGo(pk){
     const ov=document.createElement("div");ov.className="bres";
     ov.innerHTML=`<div class="brp"><h2 class="${win?"w":"l"}">${win?"Victoire !":G.forfeit?"Abandon":"Défaite"}</h2><p class="dn">${win?"Tu as battu":"Tu as perdu contre"} ${esc(G.name)} · <b>${G.sc[0]} – ${G.sc[1]}</b></p>
      ${G.log.length?`<div class="drt">${G.log.map((x,k)=>{const why=x.tie?(x.by==="hp"?"égalité, les PV départagent":"égalité, tirage au sort"):(x.w?x.ta:x.tb)?"avantage de type":"meilleure note";return `<div class="drw ${x.w?"w":"l"}"><b>${k+1}</b><span class="dn1">${TLOGO(x.mty)} ${esc(x.mn)} <em>${x.a}</em></span><i>${x.w?"✓":"✗"}</i><span class="dn1">${TLOGO(x.oty)} ${esc(x.on)} <em>${x.b}</em></span><small>${x.g?"⭐ 2 pts · ":""}${x.w?"tu gagnes":"il gagne"} : ${why}</small></div>`}).join("")}</div>`:""}
-     <div class="brk">${rk?`<span class="rkd ${rk.dl>0?"u":rk.dl<0?"d":""}">${rk.dl>0?"+":""}${rk.dl} ${rk.from==="Unreal"?"Elo":"pts"}</span><p>${rk.from===rk.to?esc(rk.to)+(rk.elo1?` · Elo ${rk.elo1}`:""):`${esc(rk.from)} → <b>${esc(rk.to)}</b>`}</p>${win?`<p class="pro">⚡ +${Math.min(10,bt.s)} pour la victoire${bt.s>1?` · série de ${bt.s}`:""}</p>`:""}${win&&G.trail?`<p class="pro">Remontada : tu étais mené 0–2 ! · +1 ⚡</p>`:""}${win&&rk.bonus?`<p class="pro">🔥 Série de ${bt.s} victoires · +${rk.bonus} pts bonus</p>`:""}${rk.promo.map(p=>`<p class="pro">${esc(p.name)} atteint · +${p.en} ⚡</p>`).join("")}`:`<p class="dn">Entraînement : le classement ne change pas.</p>`}${ach.map(a=>`<p class="pro">Succès : ${esc(a.t)} · +${a.e} ⚡</p>`).join("")}</div>
+     <div class="brk">${rk?`<span class="rkd ${rk.dl>0?"u":rk.dl<0?"d":""}">${rk.dl>0?"+":""}${rk.dl} ${rk.from==="Unreal"?"Elo":"pts"}</span><p>${rk.from===rk.to?esc(rk.to)+(rk.elo1?` · Elo ${rk.elo1-1000}`:""):`${esc(rk.from)} → <b>${esc(rk.to)}</b>`}</p>${win?`<p class="pro">⚡ +${Math.min(10,bt.s)} pour la victoire${bt.s>1?` · série de ${bt.s}`:""}</p>`:""}${win&&G.trail?`<p class="pro">Remontada : tu étais mené 0–2 ! · +1 ⚡</p>`:""}${win&&rk.bonus?`<p class="pro">🔥 Série de ${bt.s} victoires · +${rk.bonus} pts bonus</p>`:""}${rk.promo.map(p=>`<p class="pro">${esc(p.name)} atteint · +${p.en} ⚡</p>`).join("")}`:`<p class="dn">Entraînement : le classement ne change pas.</p>`}${ach.map(a=>`<p class="pro">Succès : ${esc(a.t)} · +${a.e} ⚡</p>`).join("")}</div>
      ${hand}
      ${tip?`<p class="dn dtip">💡 Son booster était plus fort que le tien (${oa} de puissance moyenne contre ${ma}). C’est le jeu : au prochain tirage, ce sera peut-être toi !</p>`:""}
      <div class="row"><button class="btn pri" id="bra">Rejouer</button><button class="btn" id="brf">Terminer</button></div></div>`;
