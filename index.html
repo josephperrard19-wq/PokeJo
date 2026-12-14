@@ -861,7 +861,7 @@ select:focus{outline:none;border-color:var(--acc)}
 /* quand les vraies couches Pokéos sont chargées, on enlève notre fenêtre holo générique (évite le rectangle délavé sur l’illustration) */
 .card:not([data-rv]) .front:has(.ly.ok) .gl{opacity:0!important}
 /* duel épuré : moins d’informations à l’écran */
-.dleg,.drt,.drv,#dom,#dgj,.dwhy,.dprep .dbx,.dprep>p,.dsm small:not(.gdl){display:none!important}.duel .mc .mtr{z-index:6!important;display:block!important}.duel .mc .mq{z-index:6}.dwin{display:inline-block;margin-left:6px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:900;color:#2a1c00;background:#ffd36b}.pg.mst i,.bar.mst i{background:linear-gradient(90deg,#f5c542,#ffdf7a)!important}.pcs .pcg{max-width:420px;margin:14px auto 0;padding:0 16px}#dar.gold{border-color:#ffc83d!important;box-shadow:0 0 0 1px #ffc83d,0 0 30px rgba(255,200,61,.4)!important}.dsm .gdl{display:inline-block!important;margin-left:6px;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:900;color:#2a1c00!important;opacity:1!important;-webkit-text-fill-color:#2a1c00;background:linear-gradient(90deg,#ffc83d,#ffe98f,#ffc83d);box-shadow:0 0 14px rgba(255,200,61,.65);animation:gdlp 1.4s ease-in-out infinite}@keyframes gdlp{50%{box-shadow:0 0 22px rgba(255,200,61,.95);transform:scale(1.05)}}
+.dleg,.drt,.drv,#dom,#dgj,.dwhy,.dprep .dbx,.dprep>p,.dsm small:not(.gdl){display:none!important}.duel .mc .mtr{z-index:6!important;display:block!important}.duel .mc .mq{z-index:6}.dwin{display:inline-block;margin-left:6px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:900;color:#2a1c00;background:#ffd36b}.pg.mst i,.bar.mst i{background:linear-gradient(90deg,#f5c542,#ffdf7a)!important}.pcs .pcg{max-width:420px;margin:14px auto 0;padding:0 16px}.th .mvt{position:absolute;left:4px;right:4px;bottom:6px;z-index:3;text-align:center;font-size:.62rem;font-weight:800;padding:2px 4px;border-radius:8px;background:rgba(255,200,61,.95);color:#2a1c00}#dar.gold{border-color:#ffc83d!important;box-shadow:0 0 0 1px #ffc83d,0 0 30px rgba(255,200,61,.4)!important}.dsm .gdl{display:inline-block!important;margin-left:6px;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:900;color:#2a1c00!important;opacity:1!important;-webkit-text-fill-color:#2a1c00;background:linear-gradient(90deg,#ffc83d,#ffe98f,#ffc83d);box-shadow:0 0 14px rgba(255,200,61,.65);animation:gdlp 1.4s ease-in-out infinite}@keyframes gdlp{50%{box-shadow:0 0 22px rgba(255,200,61,.95);transform:scale(1.05)}}
 .errbx{position:fixed;left:12px;right:12px;bottom:90px;z-index:99999;background:#3a0d18;color:#ffd7de;border:1px solid #ff6b81;border-radius:14px;padding:12px;font-size:13px;word-break:break-word}.errbx code{font-size:12px}.errbx .btn{margin-top:8px}
 /* retournement des cartes à l’ouverture : plus doux, sans rebond */
 .deck .cw .flip{transition:transform .5s cubic-bezier(.22,.8,.25,1)}
@@ -2557,7 +2557,7 @@ function home(){
         const mp=(save.mp||{})[s.id],mdn=(save.md||{})[s.id]!=null;const sub=op?(o&&o>=s.tot&&(mp||mdn)?(mdn?`<span class="pg mst"><i style="width:100%"></i></span><span class="meta">👑 Master set complet</span>`:`<span class="pg mst"><i style="width:${Math.min(100,mp.h/mp.t*100)}%"></i></span><span class="meta">Master set ${mp.h} / ${mp.t}</span>`):o?`<span class="pg"><i style="width:${s.tot?Math.min(100,o/s.tot*100):0}%"></i></span><span class="meta">${o} / ${s.tot}</span>`:`<span class="meta">${s.tot} cartes</span>`):(pko?`<span class="pg"><i style="width:${Math.min(100,own(p.id)/goal(p)*100)}%"></i></span><span class="meta">${own(p.id)} / ${goal(p)} pour débloquer</span>`:`<span class="meta">Verrouillée</span>`);
         return`<button class="tile${op?"":" lock"}" data-id="${s.id}" aria-label="${op?"Ouvrir un booster ":"Extension verrouillée : "}${esc(s.fr)}"><span class="lg">${lgImg(s,"",1)}</span><span class="nm">${esc(s.fr)}</span>${sub}${op?(ml?`<span class="med">${MEDAL[ml-1]}</span>`:""):`<span class="lkb">${I_LOCK}</span>`}</button>`}).join("")}</div>`});
     $("#gl").innerHTML=html||`<p class="msg">${filt==="open"&&!q?"Aucune extension débloquée.":`Aucune extension ne correspond à « ${esc(query)} ».`}</p>`;
-    app.querySelectorAll(".tile").forEach(t=>t.onclick=()=>openSet(t.dataset.id))};
+    app.querySelectorAll(".tile").forEach(t=>t.onclick=()=>openSet(t.dataset.id));mpFill()};
   draw();if($("#rsm"))$("#rsm").onclick=()=>openSet(H.id);
   app.querySelectorAll(".bmode button").forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m===tab)return;save.bmode=m;persist();tab=m;query="";filt="all";show();scrollTo(0,0)});
   $("#rm").onclick=missionsSheet;if($("#rn"))$("#rn").onclick=()=>openSet(ng.prev.id);
@@ -2627,6 +2627,11 @@ function goalHTML(m){const n=m.next,h=own(m.id);
   if(h>=m.tot&&mdn)return `<button type="button" class="goal gb" data-coll="${m.id}"><span>👑 Master set complet · ${h} / ${m.tot} cartes <i class="chev">›</i></span><span class="bar mst"><i style="width:100%"></i></span></button>`;
   if(h>=m.tot&&mp)return `<button type="button" class="goal gb" data-coll="${m.id}"><span>Set complet · Master set : <b>${mp.h}</b> / ${mp.t} versions <i class="chev">›</i></span><span class="bar mst"><i style="width:${Math.min(100,mp.h/mp.t*100)}%"></i></span></button>`;
   return `<button type="button" class="goal gb" data-coll="${m.id}"><span>Ma collection : <b>${h}</b> / ${m.tot} cartes <i class="chev">›</i></span><span class="bar"><i style="width:${m.tot?Math.min(100,h/m.tot*100):0}%"></i></span></button>`}
+/* tuiles de l'accueil : calcule en arrière-plan la progression du master set des extensions complètes, puis met la tuile à jour */
+let mpBusy=0;async function mpFill(){if(mpBusy)return;mpBusy=1;try{save.mp=save.mp||{};const L=sets.filter(s=>!s.pk&&isOpen(s)&&own(s.id)>=s.tot&&s.tot>0&&!(save.mp[s.id])&&(save.md||{})[s.id]==null);
+  for(const m of L){try{const S=await getSet(m.id),pools=await scan(S),mi=masterInfo(m,msCards(pools));save.mp[m.id]={h:mi.have,t:mi.tot};const t=document.querySelector(`.tile[data-id="${m.id}"]`);
+    if(t&&mi.extra){const me=t.querySelector(".meta"),pg=t.querySelector(".pg");if(me)me.textContent=mi.ok?"👑 Master set complet":`Master set ${mi.have} / ${mi.tot}`;if(pg){pg.classList.add("mst");const i=pg.querySelector("i");if(i)i.style.width=Math.min(100,mi.have/mi.tot*100)+"%"}}}catch(e){}}
+  persist()}finally{mpBusy=0}}
 const openColl=id=>{closeScene();tab="coll";cview="set";cur=id;show()};
 document.addEventListener("click",e=>{const b=e.target.closest(".pcs .goal.gb");if(b){e.stopPropagation();openColl(b.dataset.coll)}},true);
 
@@ -3004,12 +3009,14 @@ async function collAll(){ensSave();
     if(sb&&CF.m){shown=E.length;grid.innerHTML=`<p class="msg">Chargement…</p>`;$("#cc").textContent="";const want=CF.s;
       (async()=>{try{const S=await getSet(want);let m={};if(!S.pk)try{m=await rarmap(S)}catch(e){}if(CF.s!==want||!CF.m||tab!=="coll")return;
         S.cards.forEach(c=>{if(S.pk){c.t=PRT[c.ri]}else{c.rs=rsOf(c,m);c.t=tier(c.rs)}});
-        const L=S.cards.filter(c=>(!q||norm(nm(c)).includes(q)||norm(c.name||"").includes(q))&&(CF.m!=="x"||!save.own[c.id])),ms=L.filter(c=>!save.own[c.id]).length;
+        /* « Manquantes » : les cartes absentes + celles dont il manque une version (reverse, holo…) pour le master set */
+        const mvOf=c=>save.own[c.id]?cvers(c,c.t).filter(v=>!v.n).map(v=>v.l):[];
+        const L=S.cards.filter(c=>(!q||norm(nm(c)).includes(q)||norm(c.name||"").includes(q))&&(CF.m!=="x"||!save.own[c.id]||mvOf(c).length)),ms=L.filter(c=>!save.own[c.id]).length,mvn=CF.m==="x"?L.reduce((a,c)=>a+mvOf(c).length,0):0;
         /* le tri choisi s'applique aussi ici (Extension / Plus récentes = ordre des numéros) */
         const num=c=>{const x=parseInt(c.localId,10);return isNaN(x)?1e4:x};
         if(CF.o==="rare")L.sort((a,b)=>(RANK[b.t]||0)-(RANK[a.t]||0)||num(a)-num(b));else if(CF.o==="name")L.sort((a,b)=>nm(a).localeCompare(nm(b),"fr"));else if(CF.o==="qty")L.sort((a,b)=>(save.own[b.id]||0)-(save.own[a.id]||0)||num(a)-num(b));
-        grid.innerHTML=L.map(c=>{const n=save.own[c.id];return thumb({id:c.id,fr:nm(c),image:c.image,px:c.px,t:c.t,n,miss:!n,no:c.localId})}).join("");
-        $("#cc").textContent=`${L.length} carte${L.length>1?"s":""} · ${ms} manquante${ms>1?"s":""} (en sombre)${CF.o==="rare"?", des plus rares aux plus communes":CF.o==="name"?", par nom":CF.o==="qty"?", par nombre de doublons":", dans l’ordre des numéros"}`;
+        grid.innerHTML=L.map(c=>{const n=save.own[c.id],mv=CF.m==="x"?mvOf(c):[];let h=thumb({id:c.id,fr:nm(c),image:c.image,px:c.px,t:c.t,n,miss:!n||mv.length>0,no:c.localId});if(mv.length){const k=h.lastIndexOf("</button>");h=h.slice(0,k)+`<span class="mvt">${mv.join(" + ")} manquante</span>`+h.slice(k)}return h}).join("");
+        $("#cc").textContent=`${L.length} carte${L.length>1?"s":""} · ${ms} manquante${ms>1?"s":""}${mvn?` · ${mvn} version${mvn>1?"s":""} à trouver pour le master set`:""} (en sombre)${CF.o==="rare"?", des plus rares aux plus communes":CF.o==="name"?", par nom":CF.o==="qty"?", par nombre de doublons":", dans l’ordre des numéros"}`;
         grid.onclick=e=>{const b=e.target.closest(".th");if(!b)return;const c=S.cards.find(x=>x.id===b.dataset.id),n=save.own[c.id];zoom(c,n?{t:c.t,rank:RANK[c.t]||0,vs:cvers(c,c.t),sub:`${sb.fr} · n° ${c.localId} · ×${n}`}:{t:c.t,rank:RANK[c.t]||0,vs:cvers(c,c.t),nofav:1,sub:`${sb.fr} · n° ${c.localId} · carte manquante`})}}
       catch(e){grid.innerHTML=`<p class="msg">Extension indisponible.</p>`}})();return}
     grid.onclick=gclick;
