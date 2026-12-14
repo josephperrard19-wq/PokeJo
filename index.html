@@ -1140,6 +1140,13 @@ button.mc{cursor:pointer;touch-action:manipulation}
 /* scans classiques Pokéos (600×825) : carte entière, bordures intactes */
 .front img.po[src$=".webp"],.th img.po[src$=".webp"]{object-fit:fill}
 
+
+/* Noir & Blanc → Méga-Évolution : si Pokéos n'a pas de couche holo pour la carte (ex. Électhor-EX de Tempête Plasma), reflet arc-en-ciel sur la zone brillante (toute la carte pour les EX, l'illustration pour les holo), un peu visible au repos ; dès que la couche Pokéos existe, c'est elle qui fait l'effet */
+.card[data-ef=rb] .fo{opacity:calc(.14 + var(--go,0)*var(--gs,.5)*.75)}
+[data-ef=rb] .front:has(.ly img.lw) .fo{display:none}
+
+.toast.ach{background:linear-gradient(135deg,#ffd76b,#f5a623);border-color:#ffe29a;color:#3a2500;box-shadow:0 10px 30px rgba(245,166,35,.45)}
+.duel .dhr{display:flex;align-items:center;gap:8px}.duel .dhr .sc-ec{white-space:nowrap}
 </style>
 <style id="thl">
 /* auto : base.css */
@@ -1685,7 +1692,7 @@ function ppInfo(id){if(!id)return null;const k=id.lastIndexOf("-"),code=id.slice
   const n=+id.slice(k+1);return{pid:p.p,n,kind:m[n]||""}}
 const isPkId=id=>!!ppInfo(id);
 const ppLayer=(id,i)=>{if(!i||!i.kind||save.lite||save.pko===false)return"";const T=P3+({r:"reverse_holo",h:"holo",p:"holo_rareplus"}[i.kind])+".png?v=3";
-  return`<span class="ly lp lp${i.kind}">${i.kind==="p"?`<img class="lpc" src="${P3}${i.pid}/src/${i.n}_fr.png" alt="" draggable="false" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<img class="lpt" src="${T}" alt="" draggable="false" referrerpolicy="no-referrer" onerror="this.remove()"></span>`};
+  return`<span class="ly lp lp${i.kind}">${i.kind==="p"?`<img class="lpc" src="${P3}${i.pid}/src/${i.n}_fr.png" alt="" draggable="false" referrerpolicy="no-referrer" style="opacity:0" onload="this.style.opacity=''" onerror="this.remove()">`:""}<img class="lpt" src="${T}" alt="" draggable="false" referrerpolicy="no-referrer" style="opacity:0" onload="this.style.opacity=''" onerror="this.remove()"></span>`};
 const labOf=p=>(p&&p.c&&p.c.pk&&p.c.ri!=null&&PLB[p.c.ri])||LAB[p&&p.t]||"";
 const ELAB=Object.fromEntries(ERAS.map(e=>[e[0],e[1]]));
 const LAB={C:"Commune",U:"Peu commune",R:"Rare",RH:"Rare holo",DR:"Double rare",UR:"Ultra rare",IR:"Illustration rare",SIR:"Illustration spéciale rare",HR:"Hyper rare"};
@@ -1752,7 +1759,7 @@ const enWait=()=>save.en>=ENMAX?0:Math.max(0,save.enT+ENT-Date.now());
 const mmss=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const canPay=()=>!!save.free||save.en>=1;
 function spend(){if(save.free)return;if(save.en>=ENMAX)save.enT=Date.now();save.en=Math.max(0,save.en-1)}
-const earn=n=>{if(n>0)save.en+=n;return n};
+const earn=n=>{if(n>0){save.en+=n;if(enFreeze==null)try{stat(true)}catch(e){}}return n};
 const enTxt=()=>save.en>ENMAX?`${save.en}`:`${save.en}/${ENMAX}`;
 let enFreeze=null; /* pendant la révélation, la puce garde la valeur d'avant le résultat (pas de spoil du défi) */
 const enHTML=()=>save.free?`⚡ <b>∞</b>`:`⚡ <b>${enFreeze==null?save.en:enFreeze}</b>${save.en<ENMAX?`<span class="lng">/${ENMAX}${enWait()?` · ${mmss(enWait())}`:""}</span>`:""}`;
@@ -1767,8 +1774,13 @@ const pad=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+"-"+pad(d.getMonth
 const today=()=>ymd(new Date()),yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return ymd(d)};
 function stat(bump){const L=lv(),a=lvBase(L),b=lvBase(L+1),p=Math.round((save.xp-a)/(b-a)*100),s=$("#stat"),e=$("#ec");
   s.style.setProperty("--p",p+"%");s.innerHTML=`Niv. ${L}<span class="lng"> · ${save.packs} booster${save.packs>1?"s":""}</span>`;
-  e.innerHTML=enHTML();const q=$("#sec");if(q)q.innerHTML=enHTML();if(bump){e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump")}}
-function toast(t){let c=$(".toasts");if(!c){c=document.createElement("div");c.className="toasts";document.body.appendChild(c)}const e=document.createElement("div");e.className="toast";e.textContent=t;c.appendChild(e);setTimeout(()=>e.remove(),3400)}
+  e.innerHTML=enHTML();const q=$("#sec");if(q)q.innerHTML=enHTML();if(bump)[e,q].forEach(x=>{if(!x)return;x.classList.remove("bump");void x.offsetWidth;x.classList.add("bump")})}
+/* fin d'un booster (même dans une ouverture ×10) : les éclairs gagnés s'ajoutent en haut à droite et les succès s'affichent tout de suite */
+function endBits(R){const got=[...(R._cr||[])].reduce((a,h)=>a+h.e,0),rest=Math.max(0,(R.en||0)-got);if(enFreeze!=null&&rest){enFreeze+=rest;stat(true)}
+  const ts=[];if(R.up)ts.push(`⬆️ Niveau ${R.L1} · +${R.up} ⚡`);(R.mast||[]).forEach(m=>ts.push(`🏅 ${m.t==="Master set"?"Master set":"Set à "+m.t} · +${m.en} ⚡`));(R.won||[]).forEach(w=>ts.push(`🏆 Succès : ${w.t} · +${w.e} ⚡`));(R.missions||[]).forEach(m=>ts.push(`✅ Mission : ${m.t} · +${m.en} ⚡`));if(R.bonus)ts.push(`🎁 Missions du jour terminées · +${R.bonus} ⚡`);
+  if(R.unl&&R.unl.length)R.unl.forEach(s=>ts.push(`🔓 Débloqué : ${s.fr}`));
+  ts.forEach((t,i)=>setTimeout(()=>toast(t,1),i*450));if(ts.length)snd("coin")}
+function toast(t,big){let c=$(".toasts");if(!c){c=document.createElement("div");c.className="toasts";document.body.appendChild(c)}const e=document.createElement("div");e.className="toast"+(big?" ach":"");e.textContent=t;c.appendChild(e);setTimeout(()=>e.remove(),3400)}
 const I_ON='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',I_OFF='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/></svg>';
 /* apparence : clair (par défaut) ou sombre ; la feuille « thl » porte tout le thème clair, on la coupe pour passer en sombre */
 let THD=false;try{THD=localStorage.getItem("pkth")==="d"}catch(e){}
@@ -2012,7 +2024,7 @@ const isOpen=s=>save.free||!s.prev||!!save.unl[s.id]||own(s.id)>0||own(s.prev.id
 const openIds=()=>new Set(sets.filter(isOpen).map(s=>s.id));
 function nextGoal(){const c=sets.filter(s=>!isOpen(s)&&s.prev&&isOpen(s.prev));if(!c.length)return null;
   c.sort((a,b)=>{const pa=own(a.prev.id)/goal(a.prev),pb=own(b.prev.id)/goal(b.prev);return (pb-pa)||((b.prev.id===save.last)-(a.prev.id===save.last))});return c[0]}
-const MSB=20,MS=[[.25,1,"25 %"],[.5,2,"50 %"],[.75,3,"75 %"],[1,10,"100 %"]],MEDAL=["🥉","🥈","🥇","💎"];
+const MSB=30,MS=[[.25,2,"25 %"],[.5,4,"50 %"],[.75,6,"75 %"],[1,15,"100 %"]],MEDAL=["🥉","🥈","🥇","💎"];
 /* Master set : chaque carte dans toutes ses versions trouvables en booster (normale + reverse quand elle existe ; version holo pour les cartes « anniversaire »).
    On garde aussi le nombre de boosters ouverts au moment où le set puis le master set ont été complétés. */
 function msCards(pools){const m=new Map();for(const k in pools){const g=pools[k];if(Array.isArray(g))g.forEach(c=>m.set(c.id,c))}return[...m.values()]}
@@ -2308,7 +2320,7 @@ const face=(c,q)=>{const u=cardImg(c,q);if(!u)return`<span class="noimg">${esc(n
 /* couches de relief Pokéos, chargées au premier survol : motif holo (wp / wp_ph) + gravure (etch), ajoutés en lumière autour du curseur */
 const MKL=(()=>{try{return CSS.supports("mask-mode","luminance")}catch(e){return false}})();
 function lyr(w,cls,urls,cb){const im=new Image();im.className=cls;im.alt="";im.draggable=false;im.decoding="async";im.referrerPolicy="no-referrer";let i=0;
-  const nx=()=>{if(i>=urls.length){im.remove();return}im.src=urls[i++]};im.onerror=nx;im.onload=()=>{w.classList.add("ok");cb&&cb(im.src)};w.appendChild(im);nx()}
+  const nx=()=>{if(i>=urls.length){im.remove();return}im.src=urls[i++]};im.onerror=nx;im.onload=()=>{if(!im.parentNode)w.appendChild(im);w.classList.add("ok");cb&&cb(im.src)};nx()}
 function loadLayers(el){if(el.dataset.ly)return;const v=el.getAttribute("data-l");if(!v)return;el.dataset.ly=1;const f=el.querySelector(".front");if(!f)return;
   const [b,n]=v.split("|"),rv=el.hasAttribute("data-rv"),w=document.createElement("span");w.className="ly";const u=k=>["fr","en"].map(l=>`${b}${k}_${l}_${n}.png`);
   /* reverse : le masque Pokéos (clair = zone brillante) sert aussi à découper le reflet, au pixel près, à la place de la fenêtre approximative */
@@ -2351,7 +2363,7 @@ const isEn=c=>!!c&&(/\bEnergy$/i.test((c.name||"").trim())||/^Énergie\b/i.test(
 const isBE=c=>!!c&&(/^(Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal|Fairy) Energy$/i.test(c.name||"")||/^Énergie (Plante|Feu|Eau|Électrique|Psy|Combat|Obscurité|Métal|Fée)$/i.test(c.fr||""));
 const gmOf=c=>isEn(c)?"e":geo(c.id);
 /* Motif du foil selon l'époque, comme sur les vraies cartes : starlight (Set de Base, Jungle, Fossile), cosmos (Set de Base 2 → HGSS), tinsel (Noir & Blanc), sheen (XY → Épée & Bouclier), glitter (Écarlate & Violet, Méga-Évolution) ; « rev » = reverse */
-const efOf=(id,rev)=>{const m=setOf(id);if(!m)return"";const e=m.era;if(e!=="wiz"&&e!=="ex"&&e!=="dp")return"";return rev?"rev":e==="wiz"&&/^base[123]$/.test(m.id)?"star":"cosmos"};
+const efOf=(id,rev)=>{const m=setOf(id);if(!m)return"";const e=m.era;if(e!=="wiz"&&e!=="ex"&&e!=="dp")return"rb";return rev?"rev":e==="wiz"&&/^base[123]$/.test(m.id)?"star":"cosmos"};
 const foI=ef=>ef?'<i class="fo"></i>':"";
 /* Table holo de Pokéos, carte par carte (Set de Base → Méga-Évolution) : un bit par numéro, 4 cartes par caractère hexadécimal ; PKHX = numéros particuliers NON holo (RC, « a », « b »… ; tous les autres extras — galeries, Shiny Vault, 30ᵉ — sont holo) */
 const PKH={"1":"ffff","2":"ffff","3":"fff7","4":"fffff","5":"ffff10000000000000004","6":"ffff7","7":"fffff","8":"ffff7","9":"ffff1","10":"fff30000000000003","11":"ffff0000000000000000000000ef1","12":"ffff700000000000000000000e","13":"ffffffff","14":"00000000000000000000000000000000000083","15":"000000000000000000000000000000000000f3","16":"fff300000000000000000008f7","17":"fff30000000000000000000ef","18":"fff0000000000000000000fff","19":"fff0000000000000000000ff1","20":"fff70000000000000000000ff3","21":"ffff1000000000000000000008fff","22":"fff300000000000000000008fff7","23":"fff700000000000000000008fff","24":"ff70000000000000000000efff7","25":"ffff700000000000000000000ffff1","26":"ffff30000000000000000000008f3","27":"fff30000000000000000cff1","28":"ffff10000000000000000000cff7","29":"fff1000000000000000000fff","30":"fff0000000000000000000eff1","31":"fff10000000000000000008ffff","32":"ffff100000000000000000000000083","33":"ffff30000000000000000000000000f","34":"fffff000000000000000000000000000c","35":"ff70000000000000000000000c3","36":"fff300000000000000000000f","37":"ffff1000000000000000000000000000008f3","38":"ff7000000000000000000008f7","39":"ffff10000200000000000000000000ef3","40":"fff1800800000000000000000cff3","41":"fff70000000000000000000000000000000ff3","42":"fff00000000000000000000e7","43":"fff10000000000000000000000ff304","44":"ff7000000000000000008ff7","45":"ff300000000000000000ff3","46":"fff0000000000000000000cff3","47":"fffff3","48":"0300c02c000400101480000000007","49":"0000100240040804400108103","50":"40070000201000080034a800f3","51":"01028240121242180020210ef7","52":"4001122102040204200120300cf7","53":"000042a008028240440891a014000cff","54":"fffff1","55":"4211802400141214402111524580002000ffff1","56":"00023010200a04212002002d08800008ff3","57":"08091004160089084002c30021cfff3","58":"0058000211121a883120008fff1","59":"088c4ec904c3e300a80ba969c3906","60":"c9b3000000","61":"300250a340520412001c020510000000000f3","62":"04c1840048100000a32600008ff1","63":"c10298000002062c0021400000ff1","64":"00801c0260412026552102003000ff3","65":"0090408182802e0110090bc398b200000000fffff","66":"2b4601000","67":"01000020782280ff08c10000eff3","68":"0c8411f081600290c0008ffff","69":"00c483007200268f2004a1c208441000000000fff","70":"4002216e0014801222a142900000ef7","71":"31e138d14123000000000","72":"0003c13100404e0e0914c10000008ff1","73":"0840892048002008f056360000cff","74":"30cd0378a22381ce1a0000008fff1","75":"008492484020882524082519c002100000efffff7","76":"00312210022500f010a1118992004000cfffffffff1","77":"020091141410010e44488c03c0100000ffffffffff1","78":"0c3208794c310f100cf3","79":"00c020c422041814423080300ffffff","80":"0015440004080066502149308100890008cffffffff1","81":"0040d88480000842013c302e00120dffffff3","82":"42020084020a080162003534f2e14010000018fffffff7","83":"4640a800199e0221fff3","84":"0802520031a880c40002030034a00016b00907340000a204cffffffffff","85":"1020400a1c40c1004080294c50251c00c380000efffffffff","86":"ffff3","87":"1880c210404020512080301004690d0230a001034000080cffffffffff3","88":"90004032420442902d0642040020202380c128884020080000000effffffffff3","89":"021aa80480a80424efffffffffffffffffffffff7","90":"9008830242000007014021040a02408018461883c10808000080effffffffffffff7","91":"101208106000312808cc03404802cc8800738040001020cfffffff","92":"00007620d84036026e4401c500c6103108300030000cffffffff1","93":"3001e9103500018d210008044814e748810c00800000ffffff1","94":"192f97ea012418020fff","95":"001c830981ca3081040620116220441ed0a300200effffffff7","96":"0831710217ab6f08ff1","97":"0a08e3101908600710082f4852430100000efffffffff7","98":"4c00e19488c38139007844b0f88876c900000008ffffffffffffffffff1","99":"8c0be187281860ec127860c7850fc3e0400000000efffffffffffffffff1","100":"ffffff1","101":"420007200cc10118009602000cc038002040a083100020110010003000000ffffffffff","102":"080b33e10909001a9104080c10312078800048ffffffff3","103":"100830720c03b312a913f603f342310227004008ffffffffffffff","104":"c1e03ea7484eb5200cffff","105":"480190610109583023a0b88100400ec07e146000009fffffffffff1","106":"8c0c0a00f00000703612003012901c084ce040a000effffffffff7","107":"000bf720830347c83080401effd0b8c00b84cfff","108":"000444080251020110881a08002102e142060012800000030cffffffffffffff3","109":"414401401940888504848211701011462e80061020900000effffffffffffffffffff7","110":"00040212102000022a14210c020008c10e010094800040800efffffff3","111":"421408202a01000090800102011250b0ae4b37000efffffffff7","112":"400022c98a023030aab01011a8810af10ed800c200000cffffffffffffffffffff3","157":"232548210944034473400c8ffffffffffffffffffffffffffffffffffffff1","353":"0084031122102082000a900048850d7010210833efffffffffffff3","355":"00004e111a00010d9001200f802e004022010800edffffffffffffff3","357":"02848118872200a2ffffffff7","359":"5202008a0290440054882018095644080a0efffffff7","385":"8042000483280810988042c000620400ad03400cb008063cfffffffffffffff","449":"0bc316ff39d35af812da20c000008508dffffffffffff","455":"4040290601504d04414421062044a11808000008fffffff3","463":"4880a414a420580033023088090004280840320400000cfffffffffffffff","471":"408804a03082110462000cfffffffffffffffffffff","472":"0121a4020841420240030cfffffffffffffffffffff1","478":"40200280a208288800310a07880000100ffffffffffffff","484":"c8033021a01109018204800cffffffff3","496":"46204a34024c0031ca96a21860d4b83504579978a4a06000000000effffffffffffffffff7","557":"02884b840015270200000efffffffff","568":"442542014438440890108fffffffff3","577":"888880c4420d0c421200cfffffffffffffff","580":"fffffffffffffffffffffffffffffffffffffff3","582":"01424521100581104140a80008fffffffff1"};const PKHX={"59":"RC1,RC2,RC3,RC4,RC5,RC6,RC7,RC8,RC9,RC10,RC11,RC12,RC13,RC14,RC15,RC16,RC17,RC18,RC19,RC20","70":"98b","71":"RC1,RC2,RC3,RC4,RC5,RC7,RC8,RC9,RC10,RC11,RC12,RC13,RC14,RC15,RC16,RC17,RC18,RC19,RC20,RC22,RC23,RC24,RC25,RC26,RC27","75":"101a","76":"19a,21a,51a,121a,124a,125a,128a,130a","77":"18a,92a,112a,115a,116a","78":"68a","80":"119a,122a,125a,135a,153a","81":"2a,102a,112a,113a","82":"123a,148a","83":"60a","84":"172a,187a,188a,189a","85":"152a,152b","87":"182a,182b,189a","88":"79a,191a"};
@@ -2471,7 +2483,7 @@ function pChal(meta,pools){let cand=[];[4,5,6,7].forEach(m=>{if(cand.length>=3)r
    ⚡ ≈ c ÷ p^0,8 (p = chance par booster) : les cartes courantes ne rapportent rien ou peu, les grosses beaucoup (jusqu'à 25).
    c est étalonné sur 1 500 boosters simulés pour viser ≈ 0,7 ⚡ par booster en moyenne dans chaque extension. */
 const hk=(meta,p)=>{const k=Math.min(7,Math.floor(p.rank));return!meta.pk&&k===5&&p.c&&p.c.fa?"5f":String(k)};
-const HKO=["3","4","5","5f","6","7"],HEV=.7;
+const HKO=["3","4","5","5f","6","7"],HEV=1.2;
 function hitLv(meta,pools,r){if(!pools.__hb){
     const N=700,avg={};for(let i=0;i<N;i++)roll(meta,pools).forEach(x=>{if(!x.rev&&x.rank>=3){const k=hk(meta,x);avg[k]=(avg[k]||0)+1/N}});
     const ks=HKO.filter(k=>avg[k]>0);let pay=ks.filter(k=>avg[k]<.3&&(k!=="3"||ks.length===1));if(!pay.length&&ks.length)pay=[ks.reduce((a,b)=>avg[b]<avg[a]?b:a)];
@@ -2815,7 +2827,7 @@ function reveal(S,meta,list,R){
       add("fxs",`--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--z:${z}px;--rt:${(Math.random()<.5?-1:1)*(90+Math.random()*180)}deg;animation-delay:${.08+Math.random()*.3}s`)}};
   const mount=k=>{if(k<0||k>=n)return;const w=cws[k];if(!w||w.firstElementChild)return;const p=list[k];w.innerHTML=cardHTML(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,big:1,tilt:1,attr:'tabindex="-1"'})};
   const tip=k=>k===n-1?"Touche pour voir ton résultat":save.packs<4&&k===0?"Touche pour continuer":"";
-  const describe=k=>{const p=list[k],cw=cws[k];
+  const describe=k=>{const p=list[k],cw=cws[k];if(k===n-1&&!R._end&&!R.train){R._end=1;setTimeout(()=>{if(scene!==sc)return;endBits(R)},900)}
     $("#h").innerHTML=`<span class="cn">${esc(nm(p.c))}</span><span class="rw1"><span class="pill a${Math.floor(p.rank)}">${labOf(p)}${p.rev?" · Reverse":p.fx?" · Holo":""}</span>${R.train?"":fresh[k]?`<span class="new">Nouveau</span>`:R.mv&&R.mv[k]?`<span class="new mvn">✦ Master set</span>`:`<span class="dbl">Doublon</span>`}</span>`;
     const tp=$("#tp"),tt=tip(k);tp.textContent=tt;tp.classList.toggle("show",!!tt);glow(p.rank);
     if(p.rank>=5){const f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(()=>f.remove(),800);0}
@@ -3322,7 +3334,7 @@ function duelGo(pk){
     return `<${o.btn?"button type=\"button\"":"span"} class="mc${x.u?" u":""}${o.cls?" "+o.cls:""}" style="--tc:${tc}${o.k!=null?`;--k:${o.k}`:""}" data-rk="${c.rk}"${o.i!=null?` data-i="${o.i}"`:""}${x.u?" disabled":""}>${cI(c)}<span class="mty">${TLOGO(c.ty)}</span>${o.pw===false?"":`<b class="mpw${trc?" tr":""}">${o.v!=null?o.v:P(c)}</b>`}${o.ar||""}</${o.btn?"button":"span"}>`};
   const hideOp=()=>"pw";
   const trChip=()=>(G.tr?`<span class="trc" style="--tc:${DU.TCOL[G.tr]}">${TLOGO(G.tr)} ${DU.TFR[G.tr]} +${DU.TRB}</span>`:"")+(G.ranked?`<span class="dwin">⚡ +${Math.min(10,(save.bt.s||0)+1)+(G.trail?1:0)} si tu gagnes</span>`:"");
-  const frame=()=>{sc.innerHTML=`<div class="dh"><button class="ib" id="dq" aria-label="Quitter">←</button><div class="dt"><b>${G.ranked?"Duel classé":"Entraînement"}</b><small>${esc(G.R.name)}</small></div><button class="ib" id="dr" aria-label="Règles">?</button></div>
+  const frame=()=>{sc.innerHTML=`<div class="dh"><button class="ib" id="dq" aria-label="Quitter">←</button><div class="dt"><b>${G.ranked?"Duel classé":"Entraînement"}</b><small>${esc(G.R.name)}</small></div><span class="dhr"><span class="sc-ec" id="sec">${enHTML()}</span><button class="ib" id="dr" aria-label="Règles">?</button></span></div>
     <div class="dtr" id="dtr">${trChip()}</div>
     <div class="dop"><div class="dopn"><b id="don">${esc(G.name)}</b><small id="dom"></small></div><div class="dhand op" id="dho"></div><div class="dgj" id="dgj"></div></div>
     <div class="dsc" id="dsc"></div>
