@@ -861,7 +861,7 @@ select:focus{outline:none;border-color:var(--acc)}
 /* quand les vraies couches Pokéos sont chargées, on enlève notre fenêtre holo générique (évite le rectangle délavé sur l’illustration) */
 .card:not([data-rv]) .front:has(.ly.ok) .gl{opacity:0!important}
 /* duel épuré : moins d’informations à l’écran */
-.dleg,.drt,.drv,#dom,#dgj,.mtr,.dwhy,.dprep .dbx,.dprep>p,.dsm small{display:none!important}
+.dleg,.drt,.drv,#dom,#dgj,.dwhy,.dprep .dbx,.dprep>p,.dsm small:not(.gdl){display:none!important}#dar.gold{border-color:#ffc83d!important;box-shadow:0 0 0 1px #ffc83d,0 0 30px rgba(255,200,61,.4)!important}.dsm .gdl{display:inline-block!important;margin-left:6px;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:900;color:#2a1c00!important;opacity:1!important;-webkit-text-fill-color:#2a1c00;background:linear-gradient(90deg,#ffc83d,#ffe98f,#ffc83d);box-shadow:0 0 14px rgba(255,200,61,.65);animation:gdlp 1.4s ease-in-out infinite}@keyframes gdlp{50%{box-shadow:0 0 22px rgba(255,200,61,.95);transform:scale(1.05)}}
 .errbx{position:fixed;left:12px;right:12px;bottom:90px;z-index:99999;background:#3a0d18;color:#ffd7de;border:1px solid #ff6b81;border-radius:14px;padding:12px;font-size:13px;word-break:break-word}.errbx code{font-size:12px}.errbx .btn{margin-top:8px}
 /* retournement des cartes à l’ouverture : plus doux, sans rebond */
 .deck .cw .flip{transition:transform .5s cubic-bezier(.22,.8,.25,1)}
@@ -2742,7 +2742,8 @@ async function openSet(id,bid){
 }
 
 /* Enregistre le booster : cartes, XP, éclats, missions, médailles, succès, déblocages. Renvoie le détail pour l'affichage. */
-function settle(meta,list,chal){
+const ensSave=()=>{save.sd=save.sd||{};save.sda=save.sda||{};save.md=save.md||{};save.mda=save.mda||{};save.fav=save.fav||[];save.rv=save.rv||{};save.fx=save.fx||{};save.ms=save.ms||{};save.pb=save.pb||{};};
+function settle(meta,list,chal){ensSave();
   const before=openIds(),L0=lv(),en0=save.en,seen=new Set(),fresh=[],dup=[],xpc=[];let xp=12;
   list.forEach((p,k)=>{const c=p.c,r=Math.floor(p.rank),f=!save.own[c.id]&&!seen.has(c.id);seen.add(c.id);fresh[k]=f;
     if(f){xpc[k]=XPN[r];xp+=XPN[r];if(!save.cm[c.id])save.cm[c.id]=[nm(c),c.image||"",c.t,meta.id,c.localId,c.name,c.px||""]}else{dup[k]=VAL[r];xp+=VAL[r]}});
@@ -2958,7 +2959,7 @@ const RF={all:()=>true,r2:e=>e.rank>=2,r3:e=>e.rank>=3,r4:e=>e.rank>=4,ill:e=>e.
 const RFL=[["all","Toutes"],["r2","Rares et +"],["r3","Holo et +"],["r4","Doubles rares et +"],["ill","Illustrations"],["dup","Doublons"]];
 const SOL=[["recent","Plus récentes"],["rare","Plus rares"],["name","Nom A → Z"],["ext","Extension"],["qty","Plus de doublons"]];
 const SO={recent:(a,b)=>b.idx-a.idx,rare:(a,b)=>b.rank-a.rank||a.fr.localeCompare(b.fr,"fr"),name:(a,b)=>a.fr.localeCompare(b.fr,"fr")||a.so-b.so,ext:(a,b)=>a.so-b.so||String(a.lid).localeCompare(String(b.lid),undefined,{numeric:true}),qty:(a,b)=>b.n-a.n||b.rank-a.rank};
-async function collAll(){
+async function collAll(){ensSave();
   const miss=Object.keys(save.own).filter(k=>!save.cm[k]);
   app.innerHTML=segHTML()+`<div id="ca">${miss.length?`<p class="msg">Mise à jour de ton classeur… <b id="hpg">0</b> %</p>`:""}</div>`;bindSeg();
   if(miss.length){await hydrate(p=>{const e=$("#hpg");if(e)e.textContent=Math.round(p*100)});if(tab!=="coll"||cview!=="all")return}
@@ -3263,7 +3264,7 @@ function rulesModal(){const o=document.createElement("div");o.className="modal";
    <li><span class="i">1</span><span><b>Un booster de 5 cartes chacun.</b> Une extension est tirée au sort : toi et ton adversaire ouvrez un booster de 5 cartes de cette extension, avec les mêmes chances. Ce booster de duel est un peu plus généreux qu’un vrai : il y a toujours des cartes faibles, mais une holo, une ex ou une ultra rare tombent assez souvent, chez l’un comme chez l’autre. Pas de privilège. Plus une carte est rare, plus elle est puissante.</span></li>
    <li><span class="i">2</span><span><b>À chaque manche, vous posez une carte en même temps</b>, sans voir celle de l’autre. La plus puissante gagne la manche. En cas d’égalité de note, la carte qui a le plus de PV l’emporte ; si les PV sont aussi égaux, c’est tiré au sort. Une carte jouée ne revient pas. Le premier à 3 points gagne.</span></li>
    <li><span class="i">3</span><span><b>Avantage de type : +${DU.TYB}.</b> Si ton type bat celui de l’adversaire, ta carte gagne de la puissance (tableau ci-dessous). Tu vois le type de ses cartes et une note estimée (faible 10–15, moyenne 16–21, forte 22 et plus), mais pas la note exacte : une carte forte vaut bien plus qu’une faible, mais deux cartes moyennes peuvent différer.</span></li>
-   <li><span class="i">4</span><span><b>Lis son jeu.</b> Le robot est imprévisible : il tire sa carte au sort, avec plus de chances pour les plus fortes (sa meilleure carte sort environ 6 fois sur 10, un peu plus en manche en or). La jauge sous ses cartes te dit si sa main restante est plus forte ou plus faible que la tienne. Sacrifie une carte faible quand il va sortir sa carte forte, garde tes meilleures cartes pour la manche en or et pour les types qui l’écrasent, et compte les points : c’est la réflexion qui fait gagner.</span></li>
+   <li><span class="i">4</span><span><b>Lis son jeu.</b> Le robot est imprévisible : il joue ses cartes au hasard. La jauge sous ses cartes te dit si sa main restante est plus forte ou plus faible que la tienne. Sacrifie une carte faible quand il va sortir sa carte forte, garde tes meilleures cartes pour la manche en or et pour les types qui l’écrasent, et compte les points : c’est la réflexion qui fait gagner.</span></li>
    <li><span class="i">5</span><span><b>Manche en or ⭐.</b> Un duel sur cinq en contient une. Elle vaut 2 points et elle est annoncée avant que tu choisisses : garde ta meilleure carte pour elle… ou pas.</span></li>
    <li><span class="i">6</span><span><b>Terrain.</b> Chaque duel a un terrain : les cartes de ce type gagnent +${DU.TRB}, pour les deux joueurs.</span></li>
    <li><span class="i">7</span><span><b>Classement.</b> Bronze, Argent, Or, Platine, Diamant, Élite, Champion, puis Unreal. L’adversaire est toujours le même, quel que soit ton rang : ta réussite dépend de ta chance au tirage et de ta façon de jouer tes cartes. Une victoire rapporte beaucoup de points, une défaite en retire peu, et enchaîner les victoires donne un bonus. Chaque victoire classée rapporte des ⚡ selon ta série en cours : 1 ⚡ pour une victoire, 5 ⚡ pour la 5ᵉ d’affilée, jusqu’à 10 ⚡ à partir de la 10ᵉ. Une défaite remet la série à zéro. L’entraînement ne compte pas pour le rang.</span></li>
@@ -3316,7 +3317,7 @@ function duelGo(pk){
     <div class="dft" id="dft"></div>`;
     $("#dr").onclick=rulesModal;$("#dq").onclick=quit};
   const score=()=>{const p=n=>Array.from({length:DU.WIN},(_,k)=>`<i class="${k<n?"f":""}"></i>`).join("");
-    $("#dsc").innerHTML=`<span class="pp you">${p(G.sc[0])}</span><span class="dsm">Manche ${Math.min(G.round+(G.phase==="end"||G.phase==="clash"?0:1),5)} ${G.gold&&G.phase==="pick"?`<small class="gdl">· ⭐ en or : 2 points</small>`:`<small>· 3 points pour gagner</small>`}</span><span class="pp foe">${p(G.sc[1])}</span>`};
+    $("#dsc").innerHTML=`<span class="pp you">${p(G.sc[0])}</span><span class="dsm">Manche ${Math.min(G.round+(G.phase==="end"||G.phase==="clash"?0:1),5)} ${G.gold&&G.phase==="pick"?`<small class="gdl">⭐ Manche en or · 2 points</small>`:`<small>· 3 points pour gagner</small>`}</span><span class="pp foe">${p(G.sc[1])}</span>`};
   const gj=()=>{const e=$("#dgj");if(!e)return;const ol=left(G.op);if(!ol.length){e.innerHTML="";return}
     const g=DU.gauge(ol.map(k=>G.op[k].c),left(G.me).map(k=>G.me[k].c),G.tr);e.innerHTML=`<span>Sa main restante</span><b class="${g.k} s${g.s}">${g.t}</b>`};
   const duZoom=c=>{try{zoom({id:c.id,image:c.img,fr:c.n,name:c.en||c.n,px:""},{rank:c.rk,t:null,sub:`${DU.TFR[c.ty]} · note ${px(c,G.tr)}`})}catch(e){}};
