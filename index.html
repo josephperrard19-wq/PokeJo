@@ -3010,7 +3010,7 @@ async function collAll(){ensSave();
       (async()=>{try{const S=await getSet(want);let m={};if(!S.pk)try{m=await rarmap(S)}catch(e){}if(CF.s!==want||!CF.m||tab!=="coll")return;
         S.cards.forEach(c=>{if(S.pk){c.t=PRT[c.ri]}else{c.rs=rsOf(c,m);c.t=tier(c.rs)}});
         /* « Manquantes » : les cartes absentes + celles dont il manque une version (reverse, holo…) pour le master set */
-        const mvOf=c=>save.own[c.id]?cvers(c,c.t).filter(v=>!v.n).map(v=>v.l):[];
+        const sdone=save.sd&&save.sd[sb.id]!=null,mvOf=c=>sdone&&save.own[c.id]?cvers(c,c.t).filter(v=>!v.n).map(v=>v.l):[];
         const L=S.cards.filter(c=>(!q||norm(nm(c)).includes(q)||norm(c.name||"").includes(q))&&(CF.m!=="x"||!save.own[c.id]||mvOf(c).length)),ms=L.filter(c=>!save.own[c.id]).length,mvn=CF.m==="x"?L.reduce((a,c)=>a+mvOf(c).length,0):0;
         /* le tri choisi s'applique aussi ici (Extension / Plus récentes = ordre des numéros) */
         const num=c=>{const x=parseInt(c.localId,10);return isNaN(x)?1e4:x};
