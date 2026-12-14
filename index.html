@@ -1500,6 +1500,11 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)chk(
 .deck .cw.cur.bk{animation:backc .26s cubic-bezier(.2,.8,.3,1)}
 @keyframes backc{from{transform:translate(64%,-8%) rotate(15deg);opacity:0}}
 </style>
+<style id="holo-pokeos">
+/* Holo : uniquement les textures Pokéos. Plus aucun reflet ni foil fait maison ; intensité basse pour garder les couleurs de la carte. */
+.card .gl,.card .fo,.card .lyx,.cw .rshn{display:none!important}
+.card[data-l] .ly:not(.lp){opacity:calc(.12 + var(--lo,0)*.23)!important}
+</style>
 </head>
 <body>
 <header><div class="hd">
