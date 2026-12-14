@@ -1501,9 +1501,9 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)chk(
 @keyframes backc{from{transform:translate(64%,-8%) rotate(15deg);opacity:0}}
 </style>
 <style id="holo-pokeos">
-/* Holo : uniquement les textures Pokéos. Plus aucun reflet ni foil fait maison ; intensité basse pour garder les couleurs de la carte. */
+/* Holo réglé comme Pokéos : 40 % au repos, 75 % sous le doigt, lumière partant du coin haut gauche puis suivant le doigt. Aucun reflet fait maison. */
 .card .gl,.card .fo,.card .lyx,.cw .rshn{display:none!important}
-.card[data-l] .ly:not(.lp){opacity:calc(.12 + var(--lo,0)*.23)!important}
+.card[data-l] .ly:not(.lp){-webkit-mask-image:radial-gradient(circle at calc(var(--gx,0)*1%) calc(var(--gy,0)*1%),#fff 0%,transparent 70%)!important;mask-image:radial-gradient(circle at calc(var(--gx,0)*1%) calc(var(--gy,0)*1%),#fff 0%,transparent 70%)!important}
 </style>
 </head>
 <body>
@@ -2437,7 +2437,7 @@ function ctk(now){cTick=0;let live=false;const dt=Math.min(40,Math.max(6,cLast&&
     w.setProperty("--rx",s.rx.toFixed(2));w.setProperty("--ry",s.ry.toFixed(2));w.setProperty("--tx",s.px.toFixed(1)+"px");w.setProperty("--ty",s.py.toFixed(1)+"px");w.setProperty("--s",s.sc.toFixed(3));
     const moving=s.drag||hv||Math.abs(s.rx)>.04||Math.abs(s.ry)>.04||Math.abs(s.px)>.15||Math.abs(s.py)>.15||Math.abs(s.sc-1)>.002;
     el.classList.toggle("act",moving);
-    if(moving||s.hover||s.go>.01||s.lo>.01)live=true;else{["--gx","--gy","--go","--lo","--rx","--ry","--tx","--ty","--s"].forEach(p=>w.removeProperty(p));CS.delete(el)}});
+    if(moving||s.hover||s.go>.01||s.lo>.01)live=true;else{["--go","--lo","--rx","--ry","--tx","--ty","--s"].forEach(p=>w.removeProperty(p));CS.delete(el)}});
   if(live)cwake();else cLast=0}
 const cEl=e=>{const t=e.target;return t&&t.closest?t.closest(".card[data-t],.card[data-h],.th"):null};
 const cLeave=()=>{if(chov){const s=CS.get(chov);if(s)s.hover=false;chov=null;cwake()}};
