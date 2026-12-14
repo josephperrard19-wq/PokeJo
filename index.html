@@ -861,7 +861,7 @@ select:focus{outline:none;border-color:var(--acc)}
 /* quand les vraies couches Pokéos sont chargées, on enlève notre fenêtre holo générique (évite le rectangle délavé sur l’illustration) */
 .card:not([data-rv]) .front:has(.ly.ok) .gl{opacity:0!important}
 /* duel épuré : moins d’informations à l’écran */
-.dleg,.drt,.drv,#dom,#dgj,.dwhy,.dprep .dbx,.dprep>p,.dsm small:not(.gdl){display:none!important}.duel .mc .mtr{z-index:6!important;display:block!important}.duel .mc .mq{z-index:6}#dar.gold{border-color:#ffc83d!important;box-shadow:0 0 0 1px #ffc83d,0 0 30px rgba(255,200,61,.4)!important}.dsm .gdl{display:inline-block!important;margin-left:6px;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:900;color:#2a1c00!important;opacity:1!important;-webkit-text-fill-color:#2a1c00;background:linear-gradient(90deg,#ffc83d,#ffe98f,#ffc83d);box-shadow:0 0 14px rgba(255,200,61,.65);animation:gdlp 1.4s ease-in-out infinite}@keyframes gdlp{50%{box-shadow:0 0 22px rgba(255,200,61,.95);transform:scale(1.05)}}
+.dleg,.drt,.drv,#dom,#dgj,.dwhy,.dprep .dbx,.dprep>p,.dsm small:not(.gdl){display:none!important}.duel .mc .mtr{z-index:6!important;display:block!important}.duel .mc .mq{z-index:6}.dwin{display:inline-block;margin-left:6px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:900;color:#2a1c00;background:#ffd36b}#dar.gold{border-color:#ffc83d!important;box-shadow:0 0 0 1px #ffc83d,0 0 30px rgba(255,200,61,.4)!important}.dsm .gdl{display:inline-block!important;margin-left:6px;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:900;color:#2a1c00!important;opacity:1!important;-webkit-text-fill-color:#2a1c00;background:linear-gradient(90deg,#ffc83d,#ffe98f,#ffc83d);box-shadow:0 0 14px rgba(255,200,61,.65);animation:gdlp 1.4s ease-in-out infinite}@keyframes gdlp{50%{box-shadow:0 0 22px rgba(255,200,61,.95);transform:scale(1.05)}}
 .errbx{position:fixed;left:12px;right:12px;bottom:90px;z-index:99999;background:#3a0d18;color:#ffd7de;border:1px solid #ff6b81;border-radius:14px;padding:12px;font-size:13px;word-break:break-word}.errbx code{font-size:12px}.errbx .btn{margin-top:8px}
 /* retournement des cartes à l’ouverture : plus doux, sans rebond */
 .deck .cw .flip{transition:transform .5s cubic-bezier(.22,.8,.25,1)}
@@ -1640,14 +1640,14 @@ const D0=()=>({rp:0,top:0,elo:0,w:0,l:0,s:0,bs:0,h:[],rw:0,pend:0,n:0,seed:0});
 function reward(i){const d=divInfo(i*100);return i>=TOP?8:d.li===6?4:d.li===5?3:d.d===1?2:1}
 /* Applique le résultat d’un match classé. Renvoie le détail pour l’écran de fin. */
 function applyResult(bt,win){const a=divInfo(bt.rp),o={win,rp0:bt.rp,from:a.name,elo0:bt.elo||0,promo:[],en:0};
-  bt.n++;if(win){bt.w++;bt.s++;bt.bs=Math.max(bt.bs,bt.s)}else{bt.l++;bt.s=0}bt.h=[(win?"V":"D")].concat(bt.h).slice(0,10);
+  bt.n++;if(win){bt.w++;bt.s++;bt.bs=Math.max(bt.bs,bt.s)}else{bt.l++;bt.s=Math.floor(bt.s/2)/* une défaite coupe la série en deux au lieu de la remettre à 0 */}bt.h=[(win?"V":"D")].concat(bt.h).slice(0,10);
   if(a.unreal){const elo=bt.elo||1000,ob=elo+60,E=1/(1+Math.pow(10,(ob-elo)/400)),K=elo<1100?24:elo<1300?20:16,dl=win?Math.round(K*(1-E)):-Math.round(K*E);bt.elo=Math.max(1000,elo+dl);o.dl=bt.elo-elo}
   else{const g=gainRP(a.i),l=lossRP(a.i),bo=win?streakRP(bt.s):0;o.bonus=bo;let rp=bt.rp+(win?g+bo:-l);rp=Math.max(floorRP(bt.top),rp);rp=Math.min(rp,1700);bt.rp=rp;o.dl=rp-o.rp0;if(rp>=1700&&!bt.elo)bt.elo=1000}
   bt.top=Math.max(bt.top,bt.rp);const b=divInfo(bt.rp);o.to=b.name;o.up=b.i>a.i;o.down=b.i<a.i;o.elo1=bt.elo||0;
   for(let i=bt.rw+1;i<=b.i;i++){const en=reward(i);o.promo.push({i,name:divName(i),en});o.en+=en}if(b.i>bt.rw)bt.rw=b.i;return o}
 /* Adversaire : sa force (pm) et la rareté des cartes qu’il peut utiliser dépendent de ton rang */
 /* bots moins forts qu’avant (≈ -10 %) */
-const PMT=Array.from({length:18},(_,i)=>i<10?.78+.009*i:.88+.012*(i-10));
+const PMT=Array.from({length:18},(_,i)=>i<10?.66+.01*i:.77+.012*(i-10));
 const pmFor=bt=>PMT[divInfo(bt.rp).i]+(bt.rp>=1700?Math.max(0,(bt.elo||1000)-1000)/2200:0);
 const RCAP=[1,2,3,4,9,9,9,9];
 const BCAP=[5,5,5,5,5,5,5,5];
@@ -2012,7 +2012,7 @@ const isOpen=s=>save.free||!s.prev||!!save.unl[s.id]||own(s.id)>0||own(s.prev.id
 const openIds=()=>new Set(sets.filter(isOpen).map(s=>s.id));
 function nextGoal(){const c=sets.filter(s=>!isOpen(s)&&s.prev&&isOpen(s.prev));if(!c.length)return null;
   c.sort((a,b)=>{const pa=own(a.prev.id)/goal(a.prev),pb=own(b.prev.id)/goal(b.prev);return (pb-pa)||((b.prev.id===save.last)-(a.prev.id===save.last))});return c[0]}
-const MSB=10,MS=[[.25,1,"25 %"],[.5,1,"50 %"],[.75,2,"75 %"],[1,3,"100 %"]],MEDAL=["🥉","🥈","🥇","💎"];
+const MSB=20,MS=[[.25,1,"25 %"],[.5,2,"50 %"],[.75,3,"75 %"],[1,10,"100 %"]],MEDAL=["🥉","🥈","🥇","💎"];
 /* Master set : chaque carte dans toutes ses versions trouvables en booster (normale + reverse quand elle existe ; version holo pour les cartes « anniversaire »).
    On garde aussi le nombre de boosters ouverts au moment où le set puis le master set ont été complétés. */
 function msCards(pools){const m=new Map();for(const k in pools){const g=pools[k];if(Array.isArray(g))g.forEach(c=>m.set(c.id,c))}return[...m.values()]}
@@ -2035,6 +2035,9 @@ function dayTrack(meta,list,fresh){dayInit();const D=save.day,c=D.c;c.p++;c.n+=f
   const done=[];D.m.forEach(id=>{const m=MP[id];if(!D.done.includes(id)&&c[m[1]]>=m[2]){D.done.push(id);done.push({id,t:m[0],en:m[3]})}});
   let bonus=0;if(D.done.length===D.m.length&&!D.bonus){D.bonus=1;bonus=1;save.mc=(save.mc||0)+1}return{done,bonus}}
 const GIFT=[2,2,2,3,3,3,5];
+/* décompte jusqu'à minuit (heure du téléphone) pour le prochain cadeau ; à minuit, l'écran se rafraîchit tout seul */
+const gcd=()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const t=Math.max(0,Math.floor((m-n)/1000));return`${Math.floor(t/3600)} h ${pad(Math.floor(t%3600/60))} min ${pad(t%60)} s`};
+setInterval(()=>{const e=document.querySelectorAll(".gcd");if(!e.length)return;e.forEach(x=>x.textContent=gcd());if(save.streak&&save.streak.gift&&save.streak.gift!==today()&&!document.querySelector(".scene"))show()},1000);
 const streakShow=()=>{const s=save.streak;return s.last===today()||s.last===yest()?s.n:0};
 function giftState(){if(save.streak.gift===today())return{ok:false};return{ok:true,n:save.streak.last===yest()?save.streak.n+1:1}}
 function claimGift(){const g=giftState();if(!g.ok)return 0;const amt=GIFT[(g.n-1)%7];save.streak={n:g.n,last:today(),gift:today()};earn(amt);const w=checkAch();persist();stat(true);snd("coin");toast(`Cadeau du jour : +${amt} ⚡`+(w.length?` · Succès : ${w[0].t}`:""));return amt}
@@ -2526,7 +2529,7 @@ const I_LOCK='<svg class="ilk" viewBox="0 0 24 24"><rect x="5" y="11" width="14"
 function missionsBody(){dayInit();const D=save.day,c=D.c,g=giftState(),sk=streakShow();
   return `<h3>Missions du jour</h3>${sk?`<p class="dn">Série en cours : ${sk} jour${sk>1?"s":""}</p>`:""}<ul class="ms">${D.m.map(id=>{const m=MP[id],v=Math.min(c[m[1]]||0,m[2]),dn=D.done.includes(id);
     return `<li class="${dn?"done":""}"><span class="mt">${m[0]}${dn?"":` · ${v}/${m[2]}`}</span><span class="mr">${dn?"Fait":"+"+m[3]+" ⚡"}</span><span class="pg"><i style="width:${v/m[2]*100}%"></i></span></li>`}).join("")}</ul>
-    ${g.ok?`<button class="btn pri big" id="gift">Cadeau du jour · +${GIFT[(g.n-1)%7]} ⚡</button>`:`<p class="dn">Cadeau du jour récupéré. Prochain demain : +${GIFT[save.streak.n%7]} ⚡</p>`}`}
+    ${g.ok?`<button class="btn pri big" id="gift">Cadeau du jour · +${GIFT[(g.n-1)%7]} ⚡</button>`:`<p class="dn">Cadeau du jour récupéré. Prochain : +${GIFT[save.streak.n%7]} ⚡ dans <b class="gcd">${gcd()}</b> (à minuit)</p>`}`}
 function missionsSheet(){const o=document.createElement("div");o.className="modal";o.innerHTML=`<div class="panel" role="dialog" aria-label="Missions du jour">${missionsBody()}<button class="btn" id="x">Fermer</button></div>`;
   const close=modal(o);o.onclick=e=>{if(e.target===o)close()};$("#x").onclick=close;if($("#gift"))$("#gift").onclick=()=>{claimGift();close();show()}}
 
@@ -3267,7 +3270,7 @@ function rulesModal(){const o=document.createElement("div");o.className="modal";
    <li><span class="i">4</span><span><b>Lis son jeu.</b> Le robot est imprévisible : il joue ses cartes au hasard. La jauge sous ses cartes te dit si sa main restante est plus forte ou plus faible que la tienne. Sacrifie une carte faible quand il va sortir sa carte forte, garde tes meilleures cartes pour la manche en or et pour les types qui l’écrasent, et compte les points : c’est la réflexion qui fait gagner.</span></li>
    <li><span class="i">5</span><span><b>Manche en or ⭐.</b> Un duel sur cinq en contient une. Elle vaut 2 points et elle est annoncée avant que tu choisisses : garde ta meilleure carte pour elle… ou pas.</span></li>
    <li><span class="i">6</span><span><b>Terrain.</b> Chaque duel a un terrain : les cartes de ce type gagnent +${DU.TRB}, pour les deux joueurs.</span></li>
-   <li><span class="i">7</span><span><b>Classement.</b> Bronze, Argent, Or, Platine, Diamant, Élite, Champion, puis Unreal. L’adversaire est toujours le même, quel que soit ton rang : ta réussite dépend de ta chance au tirage et de ta façon de jouer tes cartes. Une victoire rapporte beaucoup de points, une défaite en retire peu, et enchaîner les victoires donne un bonus. Chaque victoire classée rapporte des ⚡ selon ta série en cours : 1 ⚡ pour une victoire, 5 ⚡ pour la 5ᵉ d’affilée, jusqu’à 10 ⚡ à partir de la 10ᵉ. Une défaite remet la série à zéro. L’entraînement ne compte pas pour le rang.</span></li>
+   <li><span class="i">7</span><span><b>Classement.</b> Bronze, Argent, Or, Platine, Diamant, Élite, Champion, puis Unreal. L’adversaire est toujours le même, quel que soit ton rang : ta réussite dépend de ta chance au tirage et de ta façon de jouer tes cartes. Une victoire rapporte beaucoup de points, une défaite en retire peu, et enchaîner les victoires donne un bonus. Chaque victoire classée rapporte des ⚡ selon ta série en cours : 1 ⚡ pour une victoire, 5 ⚡ pour la 5ᵉ d’affilée, jusqu’à 10 ⚡ à partir de la 10ᵉ. Une défaite coupe ta série en deux (8 victoires d’affilée → tu repars à 4). L’entraînement ne compte pas pour le rang.</span></li>
   </ul><h4 class="dth">Types</h4><ul class="dtc">${chart}</ul><div class="row"><button class="btn pri" id="x">Compris</button></div></div>`;
   const close=modal(o);o.onclick=e=>{if(e.target===o)close()};$("#x").onclick=close}
 function battleHome(){
@@ -3307,7 +3310,7 @@ function duelGo(pk){
     if(o.hide==="pw"){const t=DU.tier(c),nt=DU.note(c,G.tr);return `<span class="mc bk${x.u?" u":""}${o.cls?" "+o.cls:""}" style="--tc:${tc}"${x.u?"":` role="img" aria-label="${DU.TFR[c.ty]}, note estimée ${nt}"`}><span class="mq">${TLOGO(c.ty)}</span>${x.u?"":`<span class="mtr" data-t="${t}">${nt}</span>`}${o.vs||""}</span>`}
     return `<${o.btn?"button type=\"button\"":"span"} class="mc${x.u?" u":""}${o.cls?" "+o.cls:""}" style="--tc:${tc}${o.k!=null?`;--k:${o.k}`:""}" data-rk="${c.rk}"${o.i!=null?` data-i="${o.i}"`:""}${x.u?" disabled":""}>${cI(c)}<span class="mty">${TLOGO(c.ty)}</span>${o.pw===false?"":`<b class="mpw${trc?" tr":""}">${o.v!=null?o.v:P(c)}</b>`}${o.ar||""}</${o.btn?"button":"span"}>`};
   const hideOp=()=>"pw";
-  const trChip=()=>G.tr?`<span class="trc" style="--tc:${DU.TCOL[G.tr]}">${TLOGO(G.tr)} ${DU.TFR[G.tr]} +${DU.TRB}</span>`:"";
+  const trChip=()=>(G.tr?`<span class="trc" style="--tc:${DU.TCOL[G.tr]}">${TLOGO(G.tr)} ${DU.TFR[G.tr]} +${DU.TRB}</span>`:"")+(G.ranked?`<span class="dwin">⚡ +${Math.min(10,(save.bt.s||0)+1)+(G.trail?1:0)} si tu gagnes</span>`:"");
   const frame=()=>{sc.innerHTML=`<div class="dh"><button class="ib" id="dq" aria-label="Quitter">←</button><div class="dt"><b>${G.ranked?"Duel classé":"Entraînement"}</b><small>${esc(G.R.name)}</small></div><button class="ib" id="dr" aria-label="Règles">?</button></div>
     <div class="dtr" id="dtr">${trChip()}</div>
     <div class="dop"><div class="dopn"><b id="don">${esc(G.name)}</b><small id="dom"></small></div><div class="dhand op" id="dho"></div><div class="dgj" id="dgj"></div></div>
@@ -3316,7 +3319,7 @@ function duelGo(pk){
     <div class="dhand me" id="dhm"></div>
     <div class="dft" id="dft"></div>`;
     $("#dr").onclick=rulesModal;$("#dq").onclick=quit};
-  const score=()=>{const p=n=>Array.from({length:DU.WIN},(_,k)=>`<i class="${k<n?"f":""}"></i>`).join("");
+  const score=()=>{const dt=$("#dtr");if(dt)dt.innerHTML=trChip();const p=n=>Array.from({length:DU.WIN},(_,k)=>`<i class="${k<n?"f":""}"></i>`).join("");
     $("#dsc").innerHTML=`<span class="pp you">${p(G.sc[0])}</span><span class="dsm">Manche ${Math.min(G.round+(G.phase==="end"||G.phase==="clash"?0:1),5)} ${G.gold&&G.phase==="pick"?`<small class="gdl">⭐ Manche en or · 2 points</small>`:`<small>· 3 points pour gagner</small>`}</span><span class="pp foe">${p(G.sc[1])}</span>`};
   const gj=()=>{const e=$("#dgj");if(!e)return;const ol=left(G.op);if(!ol.length){e.innerHTML="";return}
     const g=DU.gauge(ol.map(k=>G.op[k].c),left(G.me).map(k=>G.me[k].c),G.tr);e.innerHTML=`<span>Sa main restante</span><b class="${g.k} s${g.s}">${g.t}</b>`};
