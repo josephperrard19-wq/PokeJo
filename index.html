@@ -1945,7 +1945,7 @@ const W=l=>{let x=Math.random()*l.reduce((a,b)=>a+b[1],0);for(const[k,w]of l){if
    Repères par booster : ex / double rare ~1 sur 6 · ultra rare (EX, GX, V, full art) ~1 sur 8 à 15 · illustration rare ~1 sur 11 ·
    illustration spéciale ~1 sur 50 · carte dorée / secrète ~1 sur 70 à 250. Les éclairs s'adaptent : plus c'est rare, plus ça rapporte. ===== */
 const SLOT={wiz:[[["R",68],["RH",32]]],
- ex:[[["R",68.8],["RH",25],["UR",5],["HR",1.2]]],dp:[[["R",67.8],["RH",25],["UR",6],["HR",1.2]]],bw:[[["R",69.5],["RH",22],["UR",7],["HR",1.5]]],
+ ex:[[["R",64.8],["RH",25],["UR",9],["HR",1.2]]],dp:[[["R",67.8],["RH",25],["UR",6],["HR",1.2]]],bw:[[["R",69.5],["RH",22],["UR",7],["HR",1.5]]],
  xy:[[["R",67.5],["RH",19],["UR",12],["HR",1.5]]],sm:[[["R",66.5],["RH",19],["UR",13],["HR",1.5]]],swsh:[[["R",65.5],["RH",20],["UR",13],["HR",1.5]]],
  sv:[[["R",77],["DR",16],["UR",7]],[["rv",88.2],["IR",9],["SIR",2],["HR",.8]]],
  me:[[["R",76],["DR",16.5],["UR",7.5]],[["rv",88.5],["IR",9],["SIR",2],["HR",.5]]]};
@@ -2057,13 +2057,13 @@ const goal=s=>clamp(Math.round((s.off||s.tot||100)*.25),10,30);
 const chosen=s=>save.free||!!save.unl[s.id]||own(s.id)>0;
 /* « set complet » pour débloquer = toutes les cartes numérotées jusqu'au numéro officiel (ex. 86/86 pour Foudre Noire) ;
    les cartes au-delà (illustrations rares, secrètes…) comptent pour le 100 % et le master set, pas pour le déblocage */
-/* set principal = cartes numérotées jusqu'au numéro officiel, SAUF les ultra rares (EX, GX, V, full art, dorées…) :
+/* set principal = cartes numérotées jusqu'au numéro officiel, SAUF les grosses cartes (ex, EX, GX, V, full art, dorées…) :
    celles-ci comptent pour le 100 % et le master set. save.rq[set] = numéros exclus, calculés à l'ouverture de l'extension. */
 const baseN=s=>s.off&&s.off<s.tot?s.off:(s.tot||1),rqL=s=>((save.rq||{})[s.id])||[];
 const offN=s=>Math.max(1,baseN(s)-rqL(s).length);
 let OFm=null,OFk=null,OFr=0;const ownOff=id=>{const s=byId[id];if(!s)return own(id);const o=OC();if(OFk!==o||OFr!==(save.rqv||0)){OFk=o;OFr=save.rqv||0;OFm={};const X={};
   for(const k in save.own){const i=k.lastIndexOf("-"),sid=k.slice(0,i),n=k.slice(i+1),m=byId[sid];if(!m||!/^\d+$/.test(n))continue;const v=+n;if(v<1||v>baseN(m))continue;const x=X[sid]||(X[sid]=new Set(rqL(m)));if(!x.has(v))OFm[sid]=(OFm[sid]||0)+1}}return OFm[id]||0};
-function setRq(S){const m=byId[S.id];if(!m)return;const B=baseN(m),ex=S.cards.filter(c=>/^\d+$/.test(c.localId||"")&&+c.localId>=1&&+c.localId<=B&&!/^(C|U|R|RH|DR)$/.test(c.t||"")).map(c=>+c.localId).sort((a,b)=>a-b);
+function setRq(S){const m=byId[S.id];if(!m)return;const B=baseN(m),ex=S.cards.filter(c=>/^\d+$/.test(c.localId||"")&&+c.localId>=1&&+c.localId<=B&&!/^(C|U|R|RH)$/.test(c.t||"")).map(c=>+c.localId).sort((a,b)=>a-b);
   save.rq=save.rq||{};if(JSON.stringify(save.rq[S.id]||[])!==JSON.stringify(ex)){save.rq[S.id]=ex;save.rqv=(save.rqv||0)+1;persist()}}
 const setDone=s=>ownOff(s.id)>=offN(s);
 const eraL=s=>sets.filter(x=>x.era===s.era);
@@ -2308,7 +2308,7 @@ async function rarmap(S,prog){
   catch(e){m=await slowScan(S,prog)}
   try{if(Object.keys(m).length>=n0*.9)localStorage.setItem(kk,JSON.stringify({t:Date.now(),m}))}catch(e){}return m}
 /* rareté d’une carte : TCGdex, sinon celle de Pokéos ; les cartes de galerie « Rare » sont toutes holo */
-const rsOf=(c,m)=>{let r=m[c.id]||(c.xt&&TX[c.xt])||"Common";if(c.sub&&/^rare$/i.test(r))r="Rare Holo";/* EX, GX, V… : ultra rares partout (booster, classeur, master set), jamais en reverse */if(/^(rare|rare holo)$/i.test(r)&&/[\s-](EX|GX|V|VMAX|VSTAR|V-UNION|BREAK)$/.test((c.name||"").trim()))r="Ultra Rare";return r};
+const rsOf=(c,m)=>{let r=m[c.id]||(c.xt&&TX[c.xt])||"Common";if(c.sub&&/^rare$/i.test(r))r="Rare Holo";/* EX, GX, V… : ultra rares partout (booster, classeur, master set), jamais en reverse */if(/^(rare|rare holo)$/i.test(r)&&(/[\s-](EX|GX|V|VMAX|VSTAR|V-UNION|BREAK)$/.test((c.name||"").trim())||/\sex$/.test((c.name||"").trim())))r="Ultra Rare";return r};
 async function scan(S,prog){
   if(S.pk){const pools={};S.cards.forEach(c=>{c.t=PRT[c.ri];const cd=c.id.slice(0,c.id.lastIndexOf("-")),bb=PBB[cd]&&PBB[cd].includes(+c.id.slice(c.id.lastIndexOf("-")+1));[c.t,"$"+c.rs,"$#"+(bb?"baby":PTI[c.ri])].forEach(k=>(pools[k]=pools[k]||[]).push(c))});try{setRq(S)}catch(e){}prog&&prog(1);return pools}
   const m=await rarmap(S,prog),pools={};
@@ -2561,7 +2561,8 @@ function hitFreq(meta,pools){if(pools.__hf)return pools.__hf;
   return pools.__hf=avg}
 const HIT_EV=.4;
 function hitLv(meta,pools,r){if(!pools.__hb){const avg=hitFreq(meta,pools);
-    let ks=HKO.filter(k=>avg[k]>0&&avg[k]<.19).sort((a,b)=>avg[b]-avg[a]);if(!ks.length)ks=HKO.filter(k=>avg[k]>0&&avg[k]<.4).sort((a,b)=>avg[a]-avg[b]).slice(0,1);
+    /* toute carte ex / ultra rare / illustration / dorée rapporte au moins 1 ⚡ ; les rares holo seulement si c'est la seule grosse carte du set (séries anciennes) */
+    const only3=avg["3"]<.5&&HKO.every(k=>k==="3"||!(avg[k]>0));let ks=HKO.filter(k=>avg[k]>0&&(k!=="3"||only3)).sort((a,b)=>avg[b]-avg[a]);
     const tab=c=>{const e={};let m=0,pf=0;ks.forEach(k=>{const v=clamp(Math.round(c*Math.pow(1/avg[k],.75)),1,15);/* aussi fréquents (à 20 % près) = même nombre d'éclairs */if(pf&&avg[k]>=pf*.8){m=Math.max(m,v);ks.forEach(j=>{if(e[j]!=null&&avg[j]<=avg[k]/.8)e[j]=m})}else{m=Math.max(m,v);pf=avg[k]}e[k]=m});return e},ev=e=>ks.reduce((v,k)=>v+e[k]*avg[k],0);
     let best={},bd=1e9;for(let c=.1;c<=3;c+=.01){const e=tab(c),d=Math.abs(ev(e)-HIT_EV);if(d<bd-1e-9){bd=d;best=e}}pools.__hb=best}
   return pools.__hb[r]||0}
