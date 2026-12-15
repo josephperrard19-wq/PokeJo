@@ -1159,6 +1159,9 @@ button.mc{cursor:pointer;touch-action:manipulation}
 .pki .lg{height:44px;display:grid;place-items:center}.pki .lg img{max-height:44px;max-width:100%}.pki .nm{font-weight:900;font-size:.85rem;text-align:center}.pki small{color:var(--mute);font-weight:700}
 .pki.off{border:1px dashed var(--line2);opacity:.55;cursor:default}.pki.off .lg{filter:grayscale(1)}
 .unl .btn{margin-top:8px}
+
+.rsim{list-style:none;padding:0;margin:6px 0;display:flex;flex-direction:column;gap:6px}.rsim li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;font-weight:700}
+.rsim .rx{color:var(--mute);font-size:.86em;font-weight:700}.rsim b{color:#d99500;min-width:3.2em;text-align:right}
 </style>
 <style id="thl">
 /* auto : base.css */
@@ -2541,14 +2544,20 @@ function pChal(meta,pools){let cand=[];[4,5,6,7].forEach(m=>{if(cand.length>=3)r
    c est étalonné sur 1 500 boosters simulés pour viser ≈ 0,7 ⚡ par booster en moyenne dans chaque extension. */
 const hk=(meta,p)=>{const k=Math.min(7,Math.floor(p.rank));return!meta.pk&&k===5&&p.c&&p.c.fa?"5f":String(k)};
 const HKO=["3","4","5","5f","6","7"],HEV=.8;
-function hitLv(meta,pools,r){if(!pools.__hb){
-    const N=3000,avg={},own0=save.own;save.own={};for(let i=0;i<N;i++)roll(meta,pools).forEach(x=>{if(!x.rev&&x.rank>=3){const k=hk(meta,x);avg[k]=(avg[k]||0)+1/N}});
-    save.own=own0;const ks=HKO.filter(k=>avg[k]>0);let pay=ks.filter(k=>avg[k]<.3&&(k!=="3"||ks.length===1));if(!pay.length&&ks.length)pay=[ks.reduce((a,b)=>avg[b]<avg[a]?b:a)];
-    const tab=c=>{const e={};pay.reduce((m,k)=>{e[k]=Math.max(m,clamp(Math.round(c/Math.pow(avg[k],.8)),1,25));return e[k]},0);return e};
-    const ev=e=>{let v=0;for(const k in e)v+=e[k]*avg[k];return v};
-    let best=null;if(pay.length===1){const k=pay[0];best={e:{[k]:clamp(Math.round(HEV/avg[k]),1,25)}}}
-    else for(let c=.02;c<=2;c+=.005){const e=tab(c),d=Math.abs(ev(e)-HEV);if(!best||d<best.d-1e-6)best={e,d}}
-    pools.__hb=best?best.e:{}}
+/* Éclairs des grosses cartes — système simple et fixe :
+   1) on mesure une fois pour toutes, avec un tirage « figé » (même graine à chaque fois), la chance de chaque type de carte : « 1 booster sur X » ;
+   2) éclairs ≈ c × X^0,75 (entre 1 et 15), c réglé pour ~0,85 ⚡ par booster en moyenne ; un type plus rare rapporte toujours au moins autant qu'un type plus courant.
+   Le tableau affiché dans l'extension et les éclairs gagnés viennent donc exactement du même calcul. */
+function hitFreq(meta,pools){if(pools.__hf)return pools.__hf;
+  let sd=0;for(const ch of meta.id)sd=(sd*31+ch.charCodeAt(0))>>>0;const rnd0=Math.random;let st=sd||1;Math.random=()=>{st=(st+0x6D2B79F5)>>>0;let t=st;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+  const N=4000,avg={},own0=save.own,pr=save.prm;save.own={};save.prm=false;
+  try{for(let i=0;i<N;i++)roll(meta,pools).forEach(x=>{if(!x.rev&&x.rank>=3){const k=hk(meta,x);avg[k]=(avg[k]||0)+1/N}})}finally{Math.random=rnd0;save.own=own0;save.prm=pr}
+  return pools.__hf=avg}
+const HIT_EV=.85;
+function hitLv(meta,pools,r){if(!pools.__hb){const avg=hitFreq(meta,pools);
+    const ks=HKO.filter(k=>avg[k]>0&&avg[k]<.4).sort((a,b)=>avg[b]-avg[a]);
+    const tab=c=>{const e={};let m=0,pf=0;ks.forEach(k=>{const v=clamp(Math.round(c*Math.pow(1/avg[k],.75)),1,15);/* aussi fréquents (à 20 % près) = même nombre d'éclairs */if(pf&&avg[k]>=pf*.8){m=Math.max(m,v);ks.forEach(j=>{if(e[j]!=null&&avg[j]<=avg[k]/.8)e[j]=m})}else{m=Math.max(m,v);pf=avg[k]}e[k]=m});return e},ev=e=>ks.reduce((v,k)=>v+e[k]*avg[k],0);
+    let best={},bd=1e9;for(let c=.1;c<=3;c+=.01){const e=tab(c),d=Math.abs(ev(e)-HIT_EV);if(d<bd-1e-9){bd=d;best=e}}pools.__hb=best}
   return pools.__hb[r]||0}
 /* toutes les grosses cartes du booster comptent (hors reverse) */
 function hitEn(meta,pools,list){const hs=list.filter(p=>!p.rev&&p.rank>=3).map(p=>({p,e:hitLv(meta,pools,hk(meta,p))})).filter(h=>h.e);
@@ -2775,7 +2784,7 @@ async function openSet(id,bid){
   const enN=S.cards.filter(c=>c.enImg).length;
   const defs=chalFor(meta,pools);let cpk=defs.length?Math.max(1,Math.min(save.ch.pick||1,defs.length)):0;let real=canPay();
   const cdesc=()=>{const c=defs[cpk-1];return c?`${c.d} · ≈ ${pct(c.p)} % · +${real?c.en+" ⚡":c.en*2+" pts"}`:""};
-  const HT=hitTable(meta,pools),hl=r=>meta.pk?({3:"✧",4:"◆◆◆◆",5:"☆",6:"☆☆",7:"☆☆☆"})[r]:({3:"Rare holo",4:"Double rare",5:/^(wiz|ex|dp|bw|xy|sm|swsh)$/.test(meta.era)?"Ultra rare (EX, GX, V…)":"Illus. / ultra rare","5f":"Full art",6:"Illus. spéciale",7:"Hyper / secrète"})[r];
+  const HT=hitTable(meta,pools),hl=r=>meta.pk?({3:"✧",4:"◆◆◆◆",5:"☆",6:"☆☆",7:"☆☆☆"})[r]:({3:"Rare holo",4:"ex (double rare)",5:/^(wiz|ex|dp|bw|xy|sm|swsh)$/.test(meta.era)?"Ultra rare (EX, GX, V…)":"Illustration rare","5f":/^(wiz|ex|dp|bw|xy|sm|swsh)$/.test(meta.era)?"Full art":"Ultra rare (full art)",6:"Illustration spéciale",7:"Dorée / secrète"})[r];
   const chalHTML=()=>"";
   /* le booster est tiré dès l'arrivée sur l'écran : les images se chargent pendant que le joueur choisit son défi, l'ouverture est donc fluide */
   const list0=roll(meta,pools),first0=[0,1,2,list0.length-1],pre0=Promise.all(first0.map(k=>preload(cardImg(list0[k].c)))).then(()=>list0.forEach((p,k)=>{if(!first0.includes(k))preload(cardImg(p.c))}));
@@ -2793,8 +2802,9 @@ async function openSet(id,bid){
   $("#more").onclick=()=>{const o=document.createElement("div");o.className="modal";const nb=save.pb[id]||0;
     o.innerHTML=`<div class="panel" role="dialog" aria-label="${esc(meta.fr)}"><h3>${esc(meta.fr)}</h3>
      <p class="dn">${nb} booster${nb>1?"s":""} ouvert${nb>1?"s":""} dans cette extension.</p>
-     <div class="rts"><h4>Taux de tirage</h4>${ratesHTML(ratesTxt(meta))}</div>
-     ${HT.length?`<div class="rts"><h4>Bonus d’éclairs</h4><p class="rtn">Chaque grosse carte du booster (hors reverse) rapporte :</p><ul>${HT.map(x=>`<li>${hl(x.r)} <b>⚡ ${x.e}</b></li>`).join("")}</ul><p class="rtn">En entraînement (sans éclairs) : 1 point par carte rare ou mieux, plus le double de ce bonus en points. 10 points = 1 ⚡.</p></div>`:""}
+     ${(()=>{const F=hitFreq(meta,pools),ks=HKO.filter(k=>F[k]>0).sort((a,b)=>F[b]-F[a]);const n=spec(meta).s?spec(meta).s.length:10;
+       return `<div class="rts"><h4>Dans un booster</h4><p class="rtn">${n} cartes. Les grosses cartes (hors reverse) :</p><ul class="rsim">${ks.map(k=>{const x=1/F[k],e=hitLv(meta,pools,k);return`<li><span>${hl(k)}</span><span class="rx">${x<1.5?"presque à chaque booster":`1 booster sur ${x<20?Math.round(x):Math.round(x/5)*5}`}</span><b>${e?`⚡ ${e}`:"—"}</b></li>`}).join("")}</ul>
+       <p class="rtn">Taux PokéJo, inspirés des vrais boosters. Plus une carte est rare, plus elle rapporte d’éclairs.${HT.length?" En entraînement (sans éclairs) : 1 point par carte rare ou mieux, plus le double des éclairs en points. 10 points = 1 ⚡.":""}</p></div>`})()}
      ${enN?`<p class="dn">${enN>S.cards.length/2?"Version française sans illustrations dans TCGdex : les images sont en anglais.":`${enN} carte${enN>1?"s":""} avec une illustration en anglais (version française indisponible).`}</p>`:""}
      <div class="row"><button class="btn sm" id="mine">Voir mes cartes</button><button class="btn sm" id="art">${art(id)?"Changer le visuel":"Ajouter un visuel"}</button></div>
      <button class="btn pri" id="x">Fermer</button></div>`;
