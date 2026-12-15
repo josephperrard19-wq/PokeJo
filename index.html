@@ -2540,10 +2540,10 @@ function pChal(meta,pools){let cand=[];[4,5,6,7].forEach(m=>{if(cand.length>=3)r
    ⚡ ≈ c ÷ p^0,8 (p = chance par booster) : les cartes courantes ne rapportent rien ou peu, les grosses beaucoup (jusqu'à 25).
    c est étalonné sur 1 500 boosters simulés pour viser ≈ 0,7 ⚡ par booster en moyenne dans chaque extension. */
 const hk=(meta,p)=>{const k=Math.min(7,Math.floor(p.rank));return!meta.pk&&k===5&&p.c&&p.c.fa?"5f":String(k)};
-const HKO=["3","4","5","5f","6","7"],HEV=.38;
+const HKO=["3","4","5","5f","6","7"],HEV=.8;
 function hitLv(meta,pools,r){if(!pools.__hb){
-    const N=700,avg={};for(let i=0;i<N;i++)roll(meta,pools).forEach(x=>{if(!x.rev&&x.rank>=3){const k=hk(meta,x);avg[k]=(avg[k]||0)+1/N}});
-    const ks=HKO.filter(k=>avg[k]>0);let pay=ks.filter(k=>avg[k]<.3&&(k!=="3"||ks.length===1));if(!pay.length&&ks.length)pay=[ks.reduce((a,b)=>avg[b]<avg[a]?b:a)];
+    const N=3000,avg={},own0=save.own;save.own={};for(let i=0;i<N;i++)roll(meta,pools).forEach(x=>{if(!x.rev&&x.rank>=3){const k=hk(meta,x);avg[k]=(avg[k]||0)+1/N}});
+    save.own=own0;const ks=HKO.filter(k=>avg[k]>0);let pay=ks.filter(k=>avg[k]<.3&&(k!=="3"||ks.length===1));if(!pay.length&&ks.length)pay=[ks.reduce((a,b)=>avg[b]<avg[a]?b:a)];
     const tab=c=>{const e={};pay.reduce((m,k)=>{e[k]=Math.max(m,clamp(Math.round(c/Math.pow(avg[k],.8)),1,25));return e[k]},0);return e};
     const ev=e=>{let v=0;for(const k in e)v+=e[k]*avg[k];return v};
     let best=null;if(pay.length===1){const k=pay[0];best={e:{[k]:clamp(Math.round(HEV/avg[k]),1,25)}}}
