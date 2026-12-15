@@ -1941,14 +1941,14 @@ function tier(r){const s=(r||"").toLowerCase();if(PT[s])return PT[s];
   if(/holo/.test(s))return"RH";if(/uncommon/.test(s))return"U";if(/common/.test(s))return"C";if(/rare/.test(s))return"R";return"C"}
 const W=l=>{let x=Math.random()*l.reduce((a,b)=>a+b[1],0);for(const[k,w]of l){if((x-=w)<0)return k}return l[0][0]};
 /* Emplacement « rare » (ou « hit ») selon l'ère, en %. Estimations d'après les relevés par ère de Card Codex et de la communauté. */
-/* ===== Taux PokéJo (maison), version 3 — entre-deux : les grosses cartes restent un événement sans être introuvables.
+/* ===== Taux PokéJo (maison), version 2 — plus durs : les grosses cartes doivent rester un événement.
    Repères par booster : ex / double rare ~1 sur 6 · ultra rare (EX, GX, V, full art) ~1 sur 8 à 15 · illustration rare ~1 sur 11 ·
    illustration spéciale ~1 sur 50 · carte dorée / secrète ~1 sur 70 à 250. Les éclairs s'adaptent : plus c'est rare, plus ça rapporte. ===== */
 const SLOT={wiz:[[["R",68],["RH",32]]],
- ex:[[["R",66.4],["RH",25],["UR",7],["HR",1.6]]],dp:[[["R",66.4],["RH",25],["UR",7],["HR",1.6]]],bw:[[["R",67.3],["RH",22],["UR",8.5],["HR",2.2]]],
- xy:[[["R",64.3],["RH",19],["UR",14.5],["HR",2.2]]],sm:[[["R",62.8],["RH",19],["UR",16],["HR",2.2]]],swsh:[[["R",61.8],["RH",20],["UR",16],["HR",2.2]]],
- sv:[[["R",74.5],["DR",17.5],["UR",8]],[["rv",86.2],["IR",10],["SIR",2.7],["HR",1.1]]],
- me:[[["R",73.3],["DR",18],["UR",8.7]],[["rv",86.85],["IR",10],["SIR",2.5],["HR",.65]]]};
+ ex:[[["R",68.8],["RH",25],["UR",5],["HR",1.2]]],dp:[[["R",67.8],["RH",25],["UR",6],["HR",1.2]]],bw:[[["R",69.5],["RH",22],["UR",7],["HR",1.5]]],
+ xy:[[["R",67.5],["RH",19],["UR",12],["HR",1.5]]],sm:[[["R",66.5],["RH",19],["UR",13],["HR",1.5]]],swsh:[[["R",65.5],["RH",20],["UR",13],["HR",1.5]]],
+ sv:[[["R",77],["DR",16],["UR",7]],[["rv",88.2],["IR",9],["SIR",2],["HR",.8]]],
+ me:[[["R",76],["DR",16.5],["UR",7.5]],[["rv",88.5],["IR",9],["SIR",2],["HR",.5]]]};
 /* Pocket : taux officiels affichés dans le jeu (4ᵉ et 5ᵉ cartes ; les 3 premières sont toujours ◆). ✧ = chromatiques des extensions récentes. */
 const PS4=[["U",90],["R",5],["DR",1.666],["IR",2.572],["SIR",.5],["HR",.262],["RH",.714],["UR",.333]],PS5=[["U",60],["R",20],["DR",6.664],["IR",10.288],["SIR",2],["HR",1.048],["RH",2.857],["UR",1.333]];
 SLOT.tcgp=[PS5,null];
@@ -1996,20 +1996,20 @@ function pickC(g){if(!priOn())return rnd(g);const PRI=8;let tot=0;const w=g.map(
    Nombre de cartes : 11 (Set de Base à Neo), 9 (séries e-Card et EX), 10 ensuite ; le 30ᵉ Anniversaire n'en a que 5 (hors énergie). */
 const F1=k=>[[k,1]],CC=n=>Array.from({length:n},()=>F1("C")),UU=n=>Array.from({length:n},()=>F1("U"));
 const PKX={
- "30th":{kind:"anniv",n:5,s:[F1("C"),F1("C"),[["C",95.05],["IR",4.2],["SIR",.75]],[["R",66.1],["DR",17],["IR",11.5],["SIR",3],["$fut",.6],["$cl",1.8]],F1("$pika")],
+ "30th":{kind:"anniv",n:5,s:[F1("C"),F1("C"),[["C",96.5],["IR",3],["SIR",.5]],[["R",72],["DR",15],["IR",9],["SIR",2],["$fut",.4],["$cl",1.6]],F1("$pika")],
   txt:()=>"5 cartes, toutes holo : 2 communes, 1 emplacement commune (parfois une illustration rare), 1 emplacement rare et 1 Pikachu rare garantie (30 illustrations différentes). Relevés sur plus de 4 000 boosters : double rare environ 1 sur 4, illustration rare 1 sur 5, illustration spéciale rare 1 sur 20, Futuristic Rare environ 1 sur 100."},
-/* Foudre Noire / Flamme Blanche (taux PokéJo) : beaucoup d'illustrations rares, Black White Rare ~1 sur 170 */
- /* Évolutions Prismatiques (taux PokéJo) : pas d'illustration rare, illustration spéciale ~1 sur 27, dorée ~1 sur 90 */
- "sv08.5":{kind:"modern",rare:[["R",72.5],["DR",20.5],["UR",7]],hit:[["rv",95.2],["SIR",3.7],["HR",1.1]]},
- "sv10.5b":{kind:"modern",rare:[["R",74.5],["DR",17.5],["UR",8]],hit:[["rv",83.3],["IR",13.5],["SIR",2.6],["HR",.6]]},
- "sv10.5w":{kind:"modern",rare:[["R",74.5],["DR",17.5],["UR",8]],hit:[["rv",83.3],["IR",13.5],["SIR",2.6],["HR",.6]]},
- "swsh3.5":{kind:"leg",rare:[["RH",77],["UR",20.5],["HR",2.5]],r:[["C",42],["U",41],["RH",17]]},
- "swsh10.5":{kind:"leg",rare:[["RH",76.9],["UR",22],["HR",1.1]]},
- "sv04.5":{kind:"modern",rev1:[["rv",88],["$sh",12]],hit:[["rv",66.65],["$sh",12.5],["$shu",6.8],["IR",7.2],["UR",4.5],["SIR",1.35],["HR",1]],
+/* Foudre Noire / Flamme Blanche (taux PokéJo) : beaucoup d'illustrations rares, Black White Rare ~1 sur 250 */
+ /* Évolutions Prismatiques (taux PokéJo) : pas d'illustration rare, illustration spéciale ~1 sur 33, dorée ~1 sur 125 */
+ "sv08.5":{kind:"modern",rare:[["R",75],["DR",19],["UR",6]],hit:[["rv",96.2],["SIR",3],["HR",.8]]},
+ "sv10.5b":{kind:"modern",rare:[["R",77],["DR",16],["UR",7]],hit:[["rv",87.6],["IR",10],["SIR",2],["HR",.4]]},
+ "sv10.5w":{kind:"modern",rare:[["R",77],["DR",16],["UR",7]],hit:[["rv",87.6],["IR",10],["SIR",2],["HR",.4]]},
+ "swsh3.5":{kind:"leg",rare:[["RH",82],["UR",16],["HR",2]],r:[["C",42],["U",41],["RH",17]]},
+ "swsh10.5":{kind:"leg",rare:[["RH",82],["UR",17],["HR",1]]},
+ "sv04.5":{kind:"modern",rev1:[["rv",88],["$sh",12]],hit:[["rv",72],["$sh",12],["$shu",6],["IR",6],["UR",2.5],["SIR",1],["HR",.5]],
   txt:()=>"10 cartes : 4 communes, 3 peu communes, 2 emplacements reverse et 1 rare. Les Shiny prennent la place d’une reverse : Shiny rare dans environ 1 booster sur 4, Shiny ultra rare 1 sur 13, illustration rare 1 sur 12, illustration spéciale rare 1 sur 60, hyper rare 1 sur 65. Relevés TCGplayer (environ 1 500 boosters)."},
- "cel25":{kind:"leg",n:4,s:[F1("RH"),F1("RH"),F1("RH"),[["RH",72],["UR",28]]],txt:()=>"4 cartes, toutes holo, tirées des 25 cartes de Célébrations."},
+ "cel25":{kind:"leg",n:4,s:[F1("RH"),F1("RH"),F1("RH"),[["RH",78],["UR",22]]],txt:()=>"4 cartes, toutes holo, tirées des 25 cartes de Célébrations."},
  "dv1":{kind:"leg",n:3,s:[F1("RH"),F1("RH"),F1("RH")],txt:()=>"3 cartes holo, tirées des 20 cartes du Coffre des Dragons."},
- "det1":{kind:"leg",n:4,s:[F1("C"),F1("U"),F1("RH"),[["RH",80],["UR",20]]],txt:()=>"4 cartes : 1 commune, 1 peu commune et 2 emplacements holo, tirées des 18 cartes de Détective Pikachu."},
+ "det1":{kind:"leg",n:4,s:[F1("C"),F1("U"),F1("RH"),[["RH",85],["UR",15]]],txt:()=>"4 cartes : 1 commune, 1 peu commune et 2 emplacements holo, tirées des 18 cartes de Détective Pikachu."},
  "dc1":{kind:"leg",n:4,s:[F1("C"),F1("C"),F1("U"),[["R",65],["RH",30],["UR",5]]],txt:()=>"4 cartes : 2 communes, 1 peu commune et 1 rare ou mieux, tirées des 34 cartes de Double Danger."}};
 const SPC={};
 function spec(m){if(SPC[m.id])return SPC[m.id];const x=PKX[m.id]||{};let sp;
