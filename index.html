@@ -1941,13 +1941,14 @@ function tier(r){const s=(r||"").toLowerCase();if(PT[s])return PT[s];
   if(/holo/.test(s))return"RH";if(/uncommon/.test(s))return"U";if(/common/.test(s))return"C";if(/rare/.test(s))return"R";return"C"}
 const W=l=>{let x=Math.random()*l.reduce((a,b)=>a+b[1],0);for(const[k,w]of l){if((x-=w)<0)return k}return l[0][0]};
 /* Emplacement « rare » (ou « hit ») selon l'ère, en %. Estimations d'après les relevés par ère de Card Codex et de la communauté. */
-/* ===== Taux PokéJo (maison) : inspirés des vrais taux, mais équilibrés pour le jeu — les grosses cartes restent rares sans être introuvables.
-   Repères par booster : ex / double rare ~1 sur 5 · ultra rare / full art ~1 sur 10 · illustration rare ~1 sur 9 · illustration spéciale ~1 sur 30 · carte dorée / ultime ~1 sur 70 à 125. ===== */
-const SLOT={wiz:[[["R",66],["RH",34]]],
- ex:[[["R",63],["RH",26],["UR",9],["HR",2]]],dp:[[["R",62],["RH",28],["UR",8],["HR",2]]],bw:[[["R",63],["RH",24],["UR",10],["HR",3]]],
- xy:[[["R",60],["RH",20],["UR",17],["HR",3]]],sm:[[["R",58],["RH",20],["UR",19],["HR",3]]],swsh:[[["R",57],["RH",21],["UR",19],["HR",3]]],
- sv:[[["R",72],["DR",19],["UR",9]],[["rv",84],["IR",11],["SIR",3.5],["HR",1.5]]],
- me:[[["R",70],["DR",20],["UR",10]],[["rv",85.2],["IR",11],["SIR",3],["HR",.8]]]};
+/* ===== Taux PokéJo (maison), version 2 — plus durs : les grosses cartes doivent rester un événement.
+   Repères par booster : ex / double rare ~1 sur 6 · ultra rare (EX, GX, V, full art) ~1 sur 8 à 15 · illustration rare ~1 sur 11 ·
+   illustration spéciale ~1 sur 50 · carte dorée / secrète ~1 sur 70 à 250. Les éclairs s'adaptent : plus c'est rare, plus ça rapporte. ===== */
+const SLOT={wiz:[[["R",68],["RH",32]]],
+ ex:[[["R",68.8],["RH",25],["UR",5],["HR",1.2]]],dp:[[["R",67.8],["RH",25],["UR",6],["HR",1.2]]],bw:[[["R",69.5],["RH",22],["UR",7],["HR",1.5]]],
+ xy:[[["R",67.5],["RH",19],["UR",12],["HR",1.5]]],sm:[[["R",66.5],["RH",19],["UR",13],["HR",1.5]]],swsh:[[["R",65.5],["RH",20],["UR",13],["HR",1.5]]],
+ sv:[[["R",77],["DR",16],["UR",7]],[["rv",88.2],["IR",9],["SIR",2],["HR",.8]]],
+ me:[[["R",76],["DR",16.5],["UR",7.5]],[["rv",88.5],["IR",9],["SIR",2],["HR",.5]]]};
 /* Pocket : taux officiels affichés dans le jeu (4ᵉ et 5ᵉ cartes ; les 3 premières sont toujours ◆). ✧ = chromatiques des extensions récentes. */
 const PS4=[["U",90],["R",5],["DR",1.666],["IR",2.572],["SIR",.5],["HR",.262],["RH",.714],["UR",.333]],PS5=[["U",60],["R",20],["DR",6.664],["IR",10.288],["SIR",2],["HR",1.048],["RH",2.857],["UR",1.333]];
 SLOT.tcgp=[PS5,null];
@@ -1997,11 +1998,11 @@ const F1=k=>[[k,1]],CC=n=>Array.from({length:n},()=>F1("C")),UU=n=>Array.from({l
 const PKX={
  "30th":{kind:"anniv",n:5,s:[F1("C"),F1("C"),[["C",93.6],["IR",5.4],["SIR",1]],[["R",54.2],["DR",25],["IR",14],["SIR",4],["$fut",.8],["$cl",2]],F1("$pika")],
   txt:()=>"5 cartes, toutes holo : 2 communes, 1 emplacement commune (parfois une illustration rare), 1 emplacement rare et 1 Pikachu rare garantie (30 illustrations différentes). Relevés sur plus de 4 000 boosters : double rare environ 1 sur 4, illustration rare 1 sur 5, illustration spéciale rare 1 sur 20, Futuristic Rare environ 1 sur 100."},
-/* Foudre Noire / Flamme Blanche (taux PokéJo) : beaucoup d'illustrations rares, Black White Rare ~1 sur 125 */
- /* Évolutions Prismatiques (taux PokéJo) : pas d'illustration rare, illustration spéciale ~1 sur 22, dorée ~1 sur 67 */
- "sv08.5":{kind:"modern",rare:[["R",70],["DR",22],["UR",8]],hit:[["rv",94],["SIR",4.5],["HR",1.5]]},
- "sv10.5b":{kind:"modern",rare:[["R",72],["DR",19],["UR",9]],hit:[["rv",78],["IR",18],["SIR",3.2],["HR",.8]]},
- "sv10.5w":{kind:"modern",rare:[["R",72],["DR",19],["UR",9]],hit:[["rv",78],["IR",18],["SIR",3.2],["HR",.8]]},
+/* Foudre Noire / Flamme Blanche (taux PokéJo) : beaucoup d'illustrations rares, Black White Rare ~1 sur 250 */
+ /* Évolutions Prismatiques (taux PokéJo) : pas d'illustration rare, illustration spéciale ~1 sur 33, dorée ~1 sur 125 */
+ "sv08.5":{kind:"modern",rare:[["R",75],["DR",19],["UR",6]],hit:[["rv",96.2],["SIR",3],["HR",.8]]},
+ "sv10.5b":{kind:"modern",rare:[["R",77],["DR",16],["UR",7]],hit:[["rv",83.6],["IR",14],["SIR",2],["HR",.4]]},
+ "sv10.5w":{kind:"modern",rare:[["R",77],["DR",16],["UR",7]],hit:[["rv",83.6],["IR",14],["SIR",2],["HR",.4]]},
  "swsh3.5":{kind:"leg",rare:[["RH",71.4],["UR",25.5],["HR",3.1]],r:[["C",42],["U",41],["RH",17]]},
  "swsh10.5":{kind:"leg",rare:[["RH",71.4],["UR",27.4],["HR",1.2]]},
  "sv04.5":{kind:"modern",rev1:[["rv",88],["$sh",12]],hit:[["rv",60.6],["$sh",13],["$shu",7.7],["IR",8.5],["UR",7],["SIR",1.7],["HR",1.5]],
@@ -2024,7 +2025,7 @@ const nCards=m=>spec(m).n;
 /* quel niveau de rareté sort vraiment quand l'emplacement demande « t » (si l'extension n'en contient aucune, on prend la plus proche : jamais en dessous de « rare » pour un emplacement rare) */
 function tierFor(pools,t,rev){const i=LG.indexOf(t),has=k=>pools[LG[k]]&&pools[LG[k]].length;if(has(i))return i;
   const up=[],dn=[];for(let j=i+1;j<LG.length;j++)up.push(j);for(let j=i-1;j>=0;j--)dn.push(j);
-  const ord=rev||i<2?[...dn,...up]:i<=3?[...up.slice(0,2),...dn.filter(j=>j>=2),...up.slice(2),...dn.filter(j=>j<2)]:[...dn.filter(j=>j>=2),...up,...dn.filter(j=>j<2)];
+  /* rare holo absente (TCGdex ne la distingue pas dans certains sets) : on retombe sur une rare, jamais sur une ultra rare */const ord=rev||i<2||i===3?[...dn,...up]:i<=3?[...up.slice(0,2),...dn.filter(j=>j>=2),...up.slice(2),...dn.filter(j=>j<2)]:[...dn.filter(j=>j>=2),...up,...dn.filter(j=>j<2)];
   const k=ord.find(has);return k==null?-1:k}
 function roll(meta,pools){
   const sp=spec(meta),out=[];
