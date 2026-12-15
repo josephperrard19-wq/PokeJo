@@ -2806,10 +2806,10 @@ async function openSet(id,bid){
        return `<div class="rts"><h4>Dans un booster</h4><p class="rtn">${n} cartes. Les grosses cartes (hors reverse) :</p><ul class="rsim">${ks.map(k=>{const x=1/F[k],e=hitLv(meta,pools,k);return`<li><span>${hl(k)}</span><span class="rx">${x<1.5?"presque à chaque booster":`1 booster sur ${x<20?Math.round(x):Math.round(x/5)*5}`}</span><b>${e?`⚡ ${e}`:"—"}</b></li>`}).join("")}</ul>
        <p class="rtn">Taux PokéJo, inspirés des vrais boosters. Plus une carte est rare, plus elle rapporte d’éclairs.${HT.length?" En entraînement (sans éclairs) : 1 point par carte rare ou mieux, plus le double des éclairs en points. 10 points = 1 ⚡.":""}</p></div>`})()}
      ${enN?`<p class="dn">${enN>S.cards.length/2?"Version française sans illustrations dans TCGdex : les images sont en anglais.":`${enN} carte${enN>1?"s":""} avec une illustration en anglais (version française indisponible).`}</p>`:""}
-     <div class="row"><button class="btn sm" id="mine">Voir mes cartes</button><button class="btn sm" id="art">${art(id)?"Changer le visuel":"Ajouter un visuel"}</button></div>
+     <div class="row"><button class="btn sm" id="mine">Voir mes cartes</button></div>
      <button class="btn pri" id="x">Fermer</button></div>`;
     const close=modal(o);o.onclick=e=>{if(e.target===o)close()};$("#x").onclick=close;
-    $("#art").onclick=async()=>{const [f]=await pick();if(f&&await saveArt(id,f)){close();openSet(id)}};
+    
     $("#mine").onclick=()=>{close();closeScene();tab="coll";cview="set";cur=id;show()}};
   let x0=null,moved=0,done=false,tearing=false,last=0,pr=0,tsn=0;
   let multi=1;
