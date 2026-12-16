@@ -2552,14 +2552,14 @@ const hk=(meta,p)=>{const k=Math.min(7,Math.floor(p.rank));return!meta.pk&&k===5
 const HKO=["3","4","5","5f","6","7"],HEV=.8;
 /* Éclairs des grosses cartes — système simple et fixe :
    1) on mesure une fois pour toutes, avec un tirage « figé » (même graine à chaque fois), la chance de chaque type de carte : « 1 booster sur X » ;
-   2) éclairs ≈ c × X^0,75 (entre 1 et 15), c réglé pour ~0,4 ⚡ par booster en moyenne (≈ 5-6 ⚡ pour 10 boosters avec les succès) ; un type plus rare rapporte toujours au moins autant qu'un type plus courant.
+   2) éclairs ≈ c × X^0,75 (entre 1 et 15), c réglé pour ~0,7 ⚡ par booster en moyenne (≈ 9-10 ⚡ pour 10 boosters avec les succès : un booster est presque remboursé) ; un type plus rare rapporte toujours au moins autant qu'un type plus courant.
    Le tableau affiché dans l'extension et les éclairs gagnés viennent donc exactement du même calcul. */
 function hitFreq(meta,pools){if(pools.__hf)return pools.__hf;
   let sd=0;for(const ch of meta.id)sd=(sd*31+ch.charCodeAt(0))>>>0;const rnd0=Math.random;let st=sd||1;Math.random=()=>{st=(st+0x6D2B79F5)>>>0;let t=st;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
   const N=4000,avg={},own0=save.own,pr=save.prm;save.own={};save.prm=false;
   try{for(let i=0;i<N;i++)roll(meta,pools).forEach(x=>{if(!x.rev&&x.rank>=3){const k=hk(meta,x);avg[k]=(avg[k]||0)+1/N}})}finally{Math.random=rnd0;save.own=own0;save.prm=pr}
   return pools.__hf=avg}
-const HIT_EV=.4;
+const HIT_EV=.7;
 function hitLv(meta,pools,r){if(!pools.__hb){const avg=hitFreq(meta,pools);
     /* toute carte ex / ultra rare / illustration / dorée rapporte au moins 1 ⚡ ; les rares holo seulement si c'est la seule grosse carte du set (séries anciennes) */
     const only3=avg["3"]<.5&&HKO.every(k=>k==="3"||!(avg[k]>0));let ks=HKO.filter(k=>avg[k]>0&&(k!=="3"||only3)).sort((a,b)=>avg[b]-avg[a]);
