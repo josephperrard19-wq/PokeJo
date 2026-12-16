@@ -2108,15 +2108,27 @@ const masteryLv=s=>{const f=own(s.id)/(s.tot||1);return MS.filter(m=>f>=m[0]).le
 const VAL=[1,1,2,3,5,8,12,20],XPN=[2,3,5,8,14,22,34,55];
 function gain(xp){const L0=lv();save.xp+=xp;const L1=lv();let up=0;for(let L=L0+1;L<=L1;L++)up+=L%5===0?2:L%3===0?1:0;earn(up);return{up,L0,L1}}
 /* missions du jour : tirées au sort d'après la date, donc identiques à chaque visite */
-const MP={p3:["Ouvre 3 boosters","p",3,1],p6:["Ouvre 6 boosters","p",6,1],n8:["8 nouvelles cartes","n",8,1],n20:["20 nouvelles cartes","n",20,1],r3:["3 cartes Rare ou mieux","r",3,1],h1:["Une carte holo ou mieux","h",1,1],s2:["2 extensions différentes","s",2,1],old:["Booster d’une ancienne extension","o",1,1],dr:["Une double rare ou mieux","d",1,2]};
-const GR=[["p3","p6"],["n8","n20","r3"],["h1","s2","old","dr"]];
+/* missions du jour : 3 missions tirées chaque jour parmi 16 (boosters ET duels), jamais deux fois le même type, et jamais exactement les mêmes que la veille.
+   Chaque mission = +1 ⚡ ; les 3 réussies = +2 ⚡ de bonus. */
+const MP={p3:["Ouvre 3 boosters","p",3,1],p10:["Ouvre 10 boosters","p",10,1],n8:["Obtiens 8 nouvelles cartes","n",8,1],n20:["Obtiens 20 nouvelles cartes","n",20,1],
+ r3:["Obtiens 3 cartes rares ou mieux","r",3,1],r8:["Obtiens 8 cartes rares ou mieux","r",8,1],h1:["Obtiens une carte holo ou mieux","h",1,1],h3:["Obtiens 3 cartes holo ou mieux","h",3,1],
+ dr:["Obtiens une double rare ou mieux","d",1,1],v3:["Obtiens 3 cartes reverse","v",3,1],s2:["Ouvre 2 extensions différentes","s",2,1],s3:["Ouvre 3 extensions différentes","s",3,1],
+ old:["Ouvre un booster d’une ancienne extension","o",1,1],g2:["Joue 2 duels","g",2,1],w1:["Gagne un duel","w",1,1],w3:["Gagne 3 duels","w",3,1]};
+const MPB=2;
 function seedRnd(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967296}}
-function dayInit(){const t=today();if(!save.day||save.day.d!==t){const r=seedRnd(t);save.day={d:t,c:{p:0,n:0,r:0,h:0,d:0,o:0,s:0},s:[],m:GR.map(g=>g[Math.floor(r()*g.length)]),done:[],bonus:0};persist()}}
+function dayPick(t,prev){const r=seedRnd("m"+t);for(let a=0;a<20;a++){const ids=Object.keys(MP).map(k=>[k,r()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]),out=[],ty=new Set();
+    for(const id of ids){const c=MP[id][1];if(ty.has(c)||(["g","w"].includes(c)&&out.some(o=>["g","w"].includes(MP[o][1]))))continue;out.push(id);ty.add(c);if(out.length===3)break}
+    if(!prev||out.slice().sort().join()!==prev.slice().sort().join())return out}return Object.keys(MP).slice(0,3)}
+function dayInit(){const t=today();if(!save.day||save.day.d!==t||save.day.v!==2){const prev=save.day&&save.day.d!==t?save.day.m:null,keep=save.day&&save.day.d===t?save.day:null;
+    save.day={v:2,d:t,c:Object.assign({p:0,n:0,r:0,h:0,d:0,o:0,s:0,v:0,g:0,w:0},keep?keep.c:{}),s:keep?keep.s:[],m:dayPick(t,prev),done:[],bonus:0};persist()}}
+function dayCheck(){const D=save.day,c=D.c,done=[];D.m.forEach(id=>{const m=MP[id];if(m&&!D.done.includes(id)&&(c[m[1]]||0)>=m[2]){D.done.push(id);done.push({id,t:m[0],en:m[3]})}});
+  let bonus=0;if(D.done.length===D.m.length&&!D.bonus){D.bonus=1;bonus=MPB;save.mc=(save.mc||0)+1}return{done,bonus}}
+/* duels : compte pour les missions « Joue / Gagne des duels » */
+function dayDuel(win){dayInit();const c=save.day.c;c.g=(c.g||0)+1;if(win)c.w=(c.w||0)+1;const r=dayCheck();r.done.forEach(m=>{earn(m.en);toast(`✅ Mission : ${m.t} · +${m.en} ⚡`,1)});if(r.bonus){earn(r.bonus);toast(`🎁 Missions du jour terminées · +${r.bonus} ⚡`,1)}persist();return r}
 function dayTrack(meta,list,fresh){dayInit();const D=save.day,c=D.c;c.p++;c.n+=fresh.filter(Boolean).length;
   const cnt=m=>list.filter(p=>!p.rev&&p.rank>=m).length;c.r+=cnt(2);c.h+=cnt(3);c.d+=cnt(4);
-  if(!D.s.includes(meta.id))D.s.push(meta.id);c.s=D.s.length;if(["wiz","ex","dp","bw"].includes(meta.era))c.o++;
-  const done=[];D.m.forEach(id=>{const m=MP[id];if(!D.done.includes(id)&&c[m[1]]>=m[2]){D.done.push(id);done.push({id,t:m[0],en:m[3]})}});
-  let bonus=0;if(D.done.length===D.m.length&&!D.bonus){D.bonus=1;bonus=1;save.mc=(save.mc||0)+1}return{done,bonus}}
+  c.v=(c.v||0)+list.filter(p=>p.rev).length;if(!D.s.includes(meta.id))D.s.push(meta.id);c.s=D.s.length;if(["wiz","ex","dp","bw"].includes(meta.era))c.o++;
+  return dayCheck()}
 const GIFT=[2,2,2,3,3,3,5];
 /* décompte jusqu'à minuit (heure du téléphone) pour le prochain cadeau ; à minuit, l'écran se rafraîchit tout seul */
 const gcd=()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const t=Math.max(0,Math.floor((m-n)/1000));return`${Math.floor(t/3600)} h ${pad(Math.floor(t%3600/60))} min ${pad(t%60)} s`};
@@ -2649,7 +2661,7 @@ function home(){
         return`<button class="tile${op?"":canPick(s)?" lock pick":" lock"}" data-id="${s.id}" aria-label="${op?"Ouvrir un booster ":"Extension verrouillée : "}${esc(s.fr)}"><span class="lg">${lgImg(s,"",1)}</span><span class="nm">${esc(s.fr)}</span>${sub}${op?(ml?`<span class="med">${MEDAL[ml-1]}</span>`:""):`<span class="lkb">${I_LOCK}</span>`}</button>`}).join("")}</div>`});
     $("#gl").innerHTML=html||`<p class="msg">${filt==="open"&&!q?"Aucune extension débloquée.":`Aucune extension ne correspond à « ${esc(query)} ».`}</p>`;
     app.querySelectorAll(".tile").forEach(t=>t.onclick=()=>openSet(t.dataset.id));mpFill()};
-  draw();if($("#rsm"))$("#rsm").onclick=()=>openSet(H.id);if($("#plc")){$("#plc").onclick=()=>openColl(H.id);$("#plc").onkeydown=e=>{if(e.key==="Enter")openColl(H.id)}}
+  draw();if($("#rsm"))$("#rsm").onclick=()=>openSet(H.id);if($("#plc")){$("#plc").dataset.id=H.id;$("#plc").onkeydown=e=>{if(e.key==="Enter")openColl(H.id)}}
   app.querySelectorAll(".bmode button").forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m===tab)return;save.bmode=m;persist();tab=m;query="";filt="all";show();scrollTo(0,0)});
   $("#rm").onclick=missionsSheet;if($("#rn"))$("#rn").onclick=()=>openSet(ng.s.id);
   $("#qb").onclick=()=>{const w=$("#qw");w.classList.toggle("open");if(w.classList.contains("open"))$("#q").focus()};
@@ -2725,6 +2737,7 @@ let mpBusy=0;async function mpFill(){if(mpBusy)return;mpBusy=1;try{save.mp=save.
     if(t&&mi.extra){const me=t.querySelector(".meta"),pg=t.querySelector(".pg");if(me)me.textContent=mi.ok?"👑 Master set complet":`Master set ${mi.have} / ${mi.tot}`;if(pg){pg.classList.add("mst");const i=pg.querySelector("i");if(i)i.style.width=Math.min(100,mi.have/mi.tot*100)+"%"}}}catch(e){}}
   persist()}finally{mpBusy=0}}
 /* depuis l'ouverture d'un booster : le classeur affiche une flèche « ← Booster » pour y revenir directement */
+document.addEventListener("click",e=>{const p=e.target.closest&&e.target.closest("#plc");if(p&&p.dataset.id){e.preventDefault();e.stopPropagation();openColl(p.dataset.id)}},true);
 let collBack=null;const openColl=id=>{const fromScene=!!scene;closeScene();tab="coll";cview="set";cur=id;show();collBack=fromScene?id:null;drawCollBack()};
 function drawCollBack(){const o=$("#cbk");if(o)o.remove();if(!collBack||tab!=="coll")return;const s=byId[collBack];if(!s)return;const b=document.createElement("button");b.id="cbk";b.className="cbk";b.innerHTML=`<span>←</span> ${esc(s.fr)} · ouvrir un booster`;b.onclick=()=>{const id=collBack;collBack=null;b.remove();openSet(id)};app.prepend(b)}
 document.addEventListener("click",e=>{const b=e.target.closest(".pcs .goal.gb");if(b){e.stopPropagation();openColl(b.dataset.coll)}},true);
@@ -3496,7 +3509,7 @@ function duelGo(pk){
     const b=$("#dq");if(b.classList.contains("warn")){G.forfeit=1;finish(false);return}
     b.classList.add("warn");b.textContent="Abandonner ?";setTimeout(()=>{if(b.isConnected){b.classList.remove("warn");b.textContent="←"}},3200)};
   const finish=win=>{if(G.over||!live())return;G.over=1;G.phase="end";const bt=save.bt;let rk=null,got=0,ach=[];
-    if(G.ranked){rk=BT.applyResult(bt,win);bt.seed=1+Math.floor(Math.random()*1e9);/* éclairs de victoire = longueur de la série en cours (1re victoire 1 ⚡, 5e d'affilée 5 ⚡… jusqu'à 10) ; une défaite remet la série à 0 */got=(win?Math.min(10,bt.s):0)+(rk.en||0)+(win&&G.trail?1:0);if(got)earn(got);gain(win?25:8);
+    if(G.ranked){rk=BT.applyResult(bt,win);bt.seed=1+Math.floor(Math.random()*1e9);/* éclairs de victoire = longueur de la série en cours (1re victoire 1 ⚡, 5e d'affilée 5 ⚡… jusqu'à 10) ; une défaite remet la série à 0 */got=(win?Math.min(10,bt.s):0)+(rk.en||0)+(win&&G.trail?1:0);if(got)earn(got);gain(win?25:8);try{dayDuel(win)}catch(e){}
       bt.tw=(bt.tw||0)+G.tw;bt.gd=(bt.gd||0)+G.gd;
       if(win){if(G.sc[1]===0)bt.pf=(bt.pf||0)+1;if(G.trail)bt.cb=(bt.cb||0)+1;const t=G.dec&&G.dec.ty;if(t){bt.sx=bt.sx||[];if(!bt.sx.includes(t))bt.sx.push(t)}}
       ach=checkAch()||[];persist()}
