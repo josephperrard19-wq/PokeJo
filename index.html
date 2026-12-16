@@ -187,7 +187,7 @@ main{max-width:1120px;margin:0 auto;padding:22px 16px}
 .deck.s::before,.deck.s::after{content:"";position:absolute;inset:0;border-radius:4.6%/3.3%;background:#0a1250 var(--back) center/cover;box-shadow:0 8px 20px rgba(0,0,0,.5);z-index:-1}
 .deck.s::before{transform:translate(9px,10px) rotate(3deg)}.deck.s::after{transform:translate(-8px,6px) rotate(-3deg);z-index:-2}
 .aura{position:absolute;left:50%;top:50%;width:190%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-3;pointer-events:none;background:radial-gradient(closest-side,var(--gc),transparent 70%);opacity:0;animation:aur 2.2s ease-in-out infinite}
-.rays{position:absolute;left:50%;top:50%;width:230%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-4;pointer-events:none;background:repeating-conic-gradient(var(--gc) 0 5deg,transparent 5deg 17deg);-webkit-mask:radial-gradient(closest-side,#000 8%,transparent 66%);mask:radial-gradient(closest-side,#000 8%,transparent 66%);opacity:.5;animation:spin 16s linear infinite}
+.rays{position:absolute;left:50%;top:50%;width:230%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-4;pointer-events:none;background:conic-gradient(from 0deg,var(--gc),transparent 22%,var(--gc) 45%,transparent 68%,var(--gc) 88%,transparent);-webkit-mask:radial-gradient(closest-side,#000 18%,transparent 72%);mask:radial-gradient(closest-side,#000 18%,transparent 72%);filter:blur(22px);opacity:.75;animation:spin 22s linear infinite}/* halo doux qui tourne lentement derrière les cartes rares (plus de rayons en « cubes ») */
 @keyframes aur{0%,100%{opacity:.35}50%{opacity:.85}}
 .cap{min-height:5.2em;text-align:center;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:1.05rem}
 .cap .cn{font-size:1.08rem}.cap .rw1{font-size:.82rem;color:#c7d3ff;font-weight:800}
@@ -1167,6 +1167,10 @@ button.mc{cursor:pointer;touch-action:manipulation}
    En thème clair, une fine bande foncée derrière l'heure pour qu'elle reste lisible (le texte de la barre d'état est blanc). */
 html{background:var(--bg,#f3f5fa)}html[data-th="d"]{background:#070b1c}
 @media (display-mode:standalone){html:not([data-th="d"]) body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0);background:#0e1733;z-index:2147483000;pointer-events:none}}
+
+.play .pl-in{cursor:pointer}.play .pl-in:active{opacity:.8}
+
+.cbk{display:inline-flex;align-items:center;gap:8px;margin:2px 0 12px;padding:9px 16px 9px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:inherit;font-weight:800;font-size:.92rem;cursor:pointer}.cbk span{font-size:1.15em}
 </style>
 <style id="thl">
 /* auto : base.css */
@@ -2070,11 +2074,13 @@ const eraL=s=>sets.filter(x=>x.era===s.era);
 const picks=s=>{const l=eraL(s);return Math.max(0,1+l.filter(x=>chosen(x)&&setDone(x)).length-l.filter(chosen).length)};
 const lockedIn=s=>eraL(s).some(x=>!chosen(x));
 const canPick=s=>!chosen(s)&&picks(s)>0;
+/* « Plus tard » : on ne notifie plus ce choix (on peut toujours choisir depuis les tuiles) ; un nouveau choix gagné relance la notif */
+const pkNote=s=>lockedIn(s)&&eraL(s).some(chosen)/* seulement un choix gagné en complétant un set, pas une série jamais commencée */&&picks(s)>((save.pkd||{})[s.era]||0);
 const eraTarget=s=>{const l=eraL(s).filter(x=>chosen(x)&&!setDone(x));if(!l.length)return null;l.sort((a,b)=>(ownOff(b.id)/offN(b)-ownOff(a.id)/offN(a))||((b.id===save.last)-(a.id===save.last)));return l[0]};
 const isOpen=s=>chosen(s);
 const openIds=()=>new Set(sets.filter(isOpen).map(s=>s.id));
 function nextGoal(){const L=save.last&&byId[save.last];const eras=[...new Set(sets.filter(s=>!chosen(s)).map(s=>s.era))];if(!eras.length)return null;
-  const rep=e=>sets.find(s=>s.era===e);const pk=eras.map(rep).filter(s=>picks(s)>0);
+  const rep=e=>sets.find(s=>s.era===e);const pk=eras.map(rep).filter(s=>pkNote(s));
   const pref=a=>a.sort((x,y)=>((L&&y.era===L.era)-(L&&x.era===L.era)));
   if(pk.length)return{pick:1,s:pref(pk)[0]};
   const tg=eras.map(e=>eraTarget(rep(e))).filter(Boolean);if(!tg.length)return null;
@@ -2085,9 +2091,9 @@ function pickSheet(era){const l=sets.filter(s=>s.era===era&&!chosen(s)),o=docume
     <p class="pkd">${esc(ELAB[era]||"")} · ${ok?"tu peux en débloquer une, celle que tu veux.":(()=>{const t=eraTarget(l[0]);return t?`complète le set principal de « ${esc(t.fr)} » (${ownOff(t.id)} / ${offN(t)}) pour en choisir une.`:"complète une extension de cette série pour en choisir une."})()}</p>
     <div class="pkl">${l.map(s=>`<button class="pki${ok?"":" off"}" data-id="${s.id}"${ok?"":" disabled"}><span class="lg">${lgImg(s,"",1)}</span><span class="nm">${esc(s.fr)}</span><small>${s.tot} cartes</small></button>`).join("")}</div>
     <div class="row"><button class="btn" id="pkx">Plus tard</button></div></div>`;
-  const close=modal(o);o.onclick=e=>{if(e.target===o)close()};$("#pkx").onclick=close;
+  const close=modal(o);o.onclick=e=>{if(e.target===o)close()};$("#pkx").onclick=()=>{if(ok){save.pkd=save.pkd||{};save.pkd[era]=picks(l[0]);persist()}close();if(scene){document.querySelectorAll(".gpk,#gou[data-pick],.unl button[data-pick]").forEach(b=>b.remove())}else show()};
   o.querySelectorAll(".pki:not(.off)").forEach(b=>b.onclick=()=>{const s=byId[b.dataset.id];if(!s||!canPick(s))return;
-    save.unl[s.id]=1;save.unlN=(save.unlN||0)+1;persist();close();snd("top");toast(`🔓 « ${s.fr} » débloquée`);if(scene)closeScene();openSet(s.id)})}
+    save.unl[s.id]=1;save.unlN=(save.unlN||0)+1;save.pkd=save.pkd||{};save.pkd[era]=Math.min((save.pkd[era]||0),picks(s));persist();close();snd("top");toast(`🔓 « ${s.fr} » débloquée`);if(scene)closeScene();openSet(s.id)})}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pick]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();pickSheet(b.dataset.pick)},true);
 const MSB=20,MS=[[.25,1,"25 %"],[.5,2,"50 %"],[.75,3,"75 %"],[1,10,"100 %"]],MEDAL=["🥉","🥈","🥇","💎"];
 /* Master set : chaque carte dans toutes ses versions trouvables en booster (normale + reverse quand elle existe ; version holo pour les cartes « anniversaire »).
@@ -2605,7 +2611,7 @@ setInterval(()=>{const a=regen(),e=$("#ec");if(e)e.innerHTML=enHTML();const q=$(
   if(typeof enbUpdate==="function")enbUpdate();if(enHook)enHook(a);if(a&&!document.hidden&&!scene)toast(`⚡ +${a} énergie`)},1000);
 
 /* ---------- Écrans ---------- */
-function show(){({pack:home,pocket:home,coll:()=>collection(),hof:trophies,btl:battleHome}[tab])();["pack","coll","hof","btl"].forEach((t,i)=>{const b=$("#n"+(i+1));if(b)b.classList.toggle("on",tab===t||(t==="pack"&&tab==="pocket"))});const y=window._hy!=null&&window._ht===tab?window._hy:0;window._hy=null;window.scrollTo(0,y);if(y)requestAnimationFrame(()=>{window.scrollTo(0,y);setTimeout(()=>window.scrollTo(0,y),60)})}
+function show(){if(tab!=="coll")collBack=null;({pack:home,pocket:home,coll:()=>collection(),hof:trophies,btl:battleHome}[tab])();["pack","coll","hof","btl"].forEach((t,i)=>{const b=$("#n"+(i+1));if(b)b.classList.toggle("on",tab===t||(t==="pack"&&tab==="pocket"))});const y=window._hy!=null&&window._ht===tab?window._hy:0;window._hy=null;window.scrollTo(0,y);if(y)requestAnimationFrame(()=>{window.scrollTo(0,y);setTimeout(()=>window.scrollTo(0,y),60)})}
 ["pack","coll","hof","btl"].forEach((t,i)=>{const b=$("#n"+(i+1));if(b)b.onclick=()=>{tab=t==="pack"&&save.bmode==="pocket"?"pocket":t;query="";filt="all";show()}});
 
 const I_LOCK='<svg class="ilk" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -2624,7 +2630,7 @@ function home(){
   dayInit();const L0=byId[save.last],L=L0&&isP(L0)===PTB?L0:null,H=L&&isOpen(L)?L:SS.find(isOpen),D=save.day,g=giftState(),ng0=nextGoal(),ng=ng0&&isP(ng0.s)===PTB?ng0:null;
   const hc=H?own(H.id):0,hp=H&&H.tot?Math.min(100,hc/H.tot*100):0;
   const BM=`<div class="bmode" role="tablist" aria-label="Jeu"><button type="button" role="tab" data-m="pack" aria-selected="${!PTB}" class="${PTB?"":"on"}"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="11" height="15" rx="1.6" transform="rotate(-8 9 12.5)"/><rect x="9.5" y="4" width="11" height="15" rx="1.6"/></svg><span><b>JCC Pokémon</b><small>Les vraies cartes</small></span></button><button type="button" role="tab" data-m="pocket" aria-selected="${PTB}" class="${PTB?"on":""}"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><rect x="9" y="6.5" width="6" height="8.5" rx="1"/><path d="M10.5 18.5h3"/></svg><span><b>TCG Pocket</b><small>Le jeu mobile</small></span></button></div>`;
-  app.innerHTML=BM+`${H?`<section class="play" style="--h:${hue(H.id)}"><div class="pl-in"><span class="lg">${lgImg(H)}</span><div class="pl-t"><small>${L&&isOpen(L)?"Continuer":"Commencer"}</small><h2>${esc(H.fr)}</h2></div></div>
+  app.innerHTML=BM+`${H?`<section class="play" style="--h:${hue(H.id)}"><div class="pl-in" id="plc" role="button" tabindex="0" aria-label="Voir ma collection ${esc(H.fr)}"><span class="lg">${lgImg(H)}</span><div class="pl-t"><small>${L&&isOpen(L)?"Continuer":"Commencer"}</small><h2>${esc(H.fr)}</h2></div></div>
     <div class="pl-pg"><span class="pg"><i style="width:${hp}%"></i></span><small>${hc} / ${H.tot} cartes</small></div>
     <button class="btn pri big" id="rsm">${canPay()?"Ouvrir un booster":"S’entraîner"}</button>
     <div class="enb${save.en<1&&!save.free?" low":""}" id="enb">${enbInner()}</div></section>`:""}
@@ -2643,7 +2649,7 @@ function home(){
         return`<button class="tile${op?"":canPick(s)?" lock pick":" lock"}" data-id="${s.id}" aria-label="${op?"Ouvrir un booster ":"Extension verrouillée : "}${esc(s.fr)}"><span class="lg">${lgImg(s,"",1)}</span><span class="nm">${esc(s.fr)}</span>${sub}${op?(ml?`<span class="med">${MEDAL[ml-1]}</span>`:""):`<span class="lkb">${I_LOCK}</span>`}</button>`}).join("")}</div>`});
     $("#gl").innerHTML=html||`<p class="msg">${filt==="open"&&!q?"Aucune extension débloquée.":`Aucune extension ne correspond à « ${esc(query)} ».`}</p>`;
     app.querySelectorAll(".tile").forEach(t=>t.onclick=()=>openSet(t.dataset.id));mpFill()};
-  draw();if($("#rsm"))$("#rsm").onclick=()=>openSet(H.id);
+  draw();if($("#rsm"))$("#rsm").onclick=()=>openSet(H.id);if($("#plc")){$("#plc").onclick=()=>openColl(H.id);$("#plc").onkeydown=e=>{if(e.key==="Enter")openColl(H.id)}}
   app.querySelectorAll(".bmode button").forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m===tab)return;save.bmode=m;persist();tab=m;query="";filt="all";show();scrollTo(0,0)});
   $("#rm").onclick=missionsSheet;if($("#rn"))$("#rn").onclick=()=>openSet(ng.s.id);
   $("#qb").onclick=()=>{const w=$("#qw");w.classList.toggle("open");if(w.classList.contains("open"))$("#q").focus()};
@@ -2706,8 +2712,8 @@ window.pbErr=im=>{const a=im.dataset.alt,r=im.dataset.raw;if(a){im.dataset.alt="
 function tearPaths(seed){let r=seed*7919+13;const n=30,pts=[];for(let i=0;i<=n;i++){r=(r*9301+49297)%233280;pts.push([+(i/n*100).toFixed(2),+(9+(r/233280-.5)*1.7).toFixed(2)])}
   const f=a=>a.map(p=>`${p[0]}% ${p[1]}%`).join(",");return{top:`polygon(0% 0%,100% 0%,${f(pts.slice().reverse())})`,body:`polygon(${f(pts)},100% 100%,0% 100%)`}}
 const pkHTML=(meta,id,extra)=>{const f=packFace(meta),c=pkCls(meta);return`<div class="pkw ${extra||""}" ${id?`id="${id}"`:""}><div class="pkf"><div class="pkt"><div class="${c} body" data-s="${meta.id}">${f}</div><div class="${c} top" data-s="${meta.id}">${f}</div><i class="tz"></i><i class="tl"></i><i class="burst"></i><div class="rise"><i></i><i></i><i></i></div></div></div></div>`};
-function goalHTML(m){const h=own(m.id);
-  if(lockedIn(m)&&picks(m)>0)return `<button type="button" class="goal gb gpk" data-pick="${m.era}"><span>🔓 Tu peux choisir une nouvelle extension <i class="chev">›</i></span></button>`;
+function goalHTML(m){return (pkNote(m)?`<button type="button" class="goal gb gpk" data-pick="${m.era}"><span>🔓 Tu peux choisir une nouvelle extension <i class="chev">›</i></span></button>`:"")+goalHTML0(m)}
+function goalHTML0(m){const h=own(m.id);
   if(lockedIn(m)&&!setDone(m)){const N=offN(m),k=ownOff(m.id),r=Math.max(0,N-k);return `<button type="button" class="goal gb" data-coll="${m.id}"><span>Encore <b>${r}</b> carte${r>1?"s":""} du set principal pour choisir une nouvelle extension <i class="chev">›</i></span><span class="bar"><i style="width:${Math.min(100,k/N*100)}%"></i></span></button>`}
   const mp=(save.mp||{})[m.id],mdn=(save.md||{})[m.id]!=null;
   if(h>=m.tot&&mdn)return `<button type="button" class="goal gb" data-coll="${m.id}"><span>👑 Master set complet · ${h} / ${m.tot} cartes <i class="chev">›</i></span><span class="bar mst"><i style="width:100%"></i></span></button>`;
@@ -2718,7 +2724,9 @@ let mpBusy=0;async function mpFill(){if(mpBusy)return;mpBusy=1;try{save.mp=save.
   for(const m of L){try{const S=await getSet(m.id),pools=await scan(S),mi=masterInfo(m,msCards(pools));save.mp[m.id]={h:mi.have,t:mi.tot};const t=document.querySelector(`.tile[data-id="${m.id}"]`);
     if(t&&mi.extra){const me=t.querySelector(".meta"),pg=t.querySelector(".pg");if(me)me.textContent=mi.ok?"👑 Master set complet":`Master set ${mi.have} / ${mi.tot}`;if(pg){pg.classList.add("mst");const i=pg.querySelector("i");if(i)i.style.width=Math.min(100,mi.have/mi.tot*100)+"%"}}}catch(e){}}
   persist()}finally{mpBusy=0}}
-const openColl=id=>{closeScene();tab="coll";cview="set";cur=id;show()};
+/* depuis l'ouverture d'un booster : le classeur affiche une flèche « ← Booster » pour y revenir directement */
+let collBack=null;const openColl=id=>{const fromScene=!!scene;closeScene();tab="coll";cview="set";cur=id;show();collBack=fromScene?id:null;drawCollBack()};
+function drawCollBack(){const o=$("#cbk");if(o)o.remove();if(!collBack||tab!=="coll")return;const s=byId[collBack];if(!s)return;const b=document.createElement("button");b.id="cbk";b.className="cbk";b.innerHTML=`<span>←</span> ${esc(s.fr)} · ouvrir un booster`;b.onclick=()=>{const id=collBack;collBack=null;b.remove();openSet(id)};app.prepend(b)}
 document.addEventListener("click",e=>{const b=e.target.closest(".pcs .goal.gb");if(b){e.stopPropagation();openColl(b.dataset.coll)}},true);
 
 /* Pocket : on choisit son booster comme dans le jeu */
@@ -3003,7 +3011,7 @@ function recap(S,meta,list,R){
   ${goalB}
   ${R.train?"":`<div class="xpb"><span>Niveau ${L}</span>${bar(pc)}<span>${save.xp-a} / ${b-a} XP</span></div>`}
   <p class="hint" id="bal">${balT()}</p>
-  <div class="foot">${u0?`<button class="btn pri big" id="gou"${u0.pk?` data-pick="${u0.era}"`:""}>${u0.pk?"🔓 Choisir ma prochaine extension":`Ouvrir « ${esc(u0.fr)} »`}</button>`:""}<div class="fr"><button class="btn" id="fin">Terminer</button><button class="btn${u0?"":" pri"}" id="again">${agT()}</button></div></div></div></div></div>`;
+  <div class="foot">${u0&&!(u0.pk&&!pkNote(meta))?`<button class="btn pri big" id="gou"${u0.pk?` data-pick="${u0.era}"`:""}>${u0.pk?"🔓 Choisir ma prochaine extension":`Ouvrir « ${esc(u0.fr)} »`}</button>`:""}<div class="fr"><button class="btn" id="fin">Terminer</button><button class="btn${u0?"":" pri"}" id="again">${agT()}</button></div></div></div></div></div>`;
   sm.scrollTop=0;
   sm.querySelectorAll(".goal.gb[data-coll]").forEach(b=>b.onclick=()=>openColl(b.dataset.coll));
   sm.querySelectorAll(".card").forEach(c=>c.onclick=()=>{const p=list[c.dataset.k];zoom(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,sub:`${meta.fr} · n° ${p.c.localId}`})});
@@ -3060,7 +3068,7 @@ const SOL=[["recent","Plus récentes"],["rare","Plus rares"],["name","Nom A → 
 const SO={recent:(a,b)=>b.idx-a.idx,rare:(a,b)=>b.rank-a.rank||a.fr.localeCompare(b.fr,"fr"),name:(a,b)=>a.fr.localeCompare(b.fr,"fr")||a.so-b.so,ext:(a,b)=>a.so-b.so||String(a.lid).localeCompare(String(b.lid),undefined,{numeric:true}),qty:(a,b)=>b.n-a.n||b.rank-a.rank};
 async function collAll(){ensSave();
   const miss=Object.keys(save.own).filter(k=>!save.cm[k]);
-  app.innerHTML=segHTML()+`<div id="ca">${miss.length?`<p class="msg">Mise à jour de ton classeur… <b id="hpg">0</b> %</p>`:""}</div>`;bindSeg();
+  app.innerHTML=segHTML()+`<div id="ca">${miss.length?`<p class="msg">Mise à jour de ton classeur… <b id="hpg">0</b> %</p>`:""}</div>`;bindSeg();drawCollBack();
   if(miss.length){await hydrate(p=>{const e=$("#hpg");if(e)e.textContent=Math.round(p*100)});if(tab!=="coll"||cview!=="all")return}
   const total=Object.keys(save.own).length;
   const order={};sets.forEach((s,i)=>order[s.id]=i);
