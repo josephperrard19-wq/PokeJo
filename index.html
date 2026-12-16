@@ -1941,14 +1941,14 @@ function tier(r){const s=(r||"").toLowerCase();if(PT[s])return PT[s];
   if(/holo/.test(s))return"RH";if(/uncommon/.test(s))return"U";if(/common/.test(s))return"C";if(/rare/.test(s))return"R";return"C"}
 const W=l=>{let x=Math.random()*l.reduce((a,b)=>a+b[1],0);for(const[k,w]of l){if((x-=w)<0)return k}return l[0][0]};
 /* Emplacement « rare » (ou « hit ») selon l'ère, en %. Estimations d'après les relevés par ère de Card Codex et de la communauté. */
-/* ===== Taux PokéJo (maison), version 2 — plus durs : les grosses cartes doivent rester un événement.
+/* ===== Taux PokéJo (maison), version 4 — échelle commune à toutes les séries : ex / AR / EX courantes (~1 sur 6 à 15), illustrations spéciales ~1 sur 40, dorées ~1 sur 60 à 200.
    Repères par booster : ex / double rare ~1 sur 6 · ultra rare (EX, GX, V, full art) ~1 sur 8 à 15 · illustration rare ~1 sur 11 ·
    illustration spéciale ~1 sur 50 · carte dorée / secrète ~1 sur 70 à 250. Les éclairs s'adaptent : plus c'est rare, plus ça rapporte. ===== */
 const SLOT={wiz:[[["R",68],["RH",32]]],
- ex:[[["R",64.8],["RH",25],["UR",9],["HR",1.2]]],dp:[[["R",67.8],["RH",25],["UR",6],["HR",1.2]]],bw:[[["R",69.5],["RH",22],["UR",7],["HR",1.5]]],
+ ex:[[["R",64.8],["RH",25],["UR",9],["HR",1.2]]],dp:[[["R",67.8],["RH",25],["UR",6],["HR",1.2]]],bw:[[["R",67.5],["RH",22],["UR",9],["HR",1.5]]],
  xy:[[["R",67.5],["RH",19],["UR",12],["HR",1.5]]],sm:[[["R",66.5],["RH",19],["UR",13],["HR",1.5]]],swsh:[[["R",65.5],["RH",20],["UR",13],["HR",1.5]]],
- sv:[[["R",77],["DR",16],["UR",7]],[["rv",88.2],["IR",9],["SIR",2],["HR",.8]]],
- me:[[["R",76],["DR",16.5],["UR",7.5]],[["rv",88.5],["IR",9],["SIR",2],["HR",.5]]]};
+ sv:[[["R",77],["DR",16],["UR",7]],[["rv",81.8],["IR",15],["SIR",2.5],["HR",.7]]],
+ me:[[["R",76],["DR",16.5],["UR",7.5]],[["rv",82],["IR",15],["SIR",2.5],["HR",.5]]]};
 /* Pocket : taux officiels affichés dans le jeu (4ᵉ et 5ᵉ cartes ; les 3 premières sont toujours ◆). ✧ = chromatiques des extensions récentes. */
 const PS4=[["U",90],["R",5],["DR",1.666],["IR",2.572],["SIR",.5],["HR",.262],["RH",.714],["UR",.333]],PS5=[["U",60],["R",20],["DR",6.664],["IR",10.288],["SIR",2],["HR",1.048],["RH",2.857],["UR",1.333]];
 SLOT.tcgp=[PS5,null];
@@ -1996,16 +1996,16 @@ function pickC(g){if(!priOn())return rnd(g);const PRI=8;let tot=0;const w=g.map(
    Nombre de cartes : 11 (Set de Base à Neo), 9 (séries e-Card et EX), 10 ensuite ; le 30ᵉ Anniversaire n'en a que 5 (hors énergie). */
 const F1=k=>[[k,1]],CC=n=>Array.from({length:n},()=>F1("C")),UU=n=>Array.from({length:n},()=>F1("U"));
 const PKX={
- "30th":{kind:"anniv",n:5,s:[F1("C"),F1("C"),[["C",96.5],["IR",3],["SIR",.5]],[["R",72],["DR",15],["IR",9],["SIR",2],["$fut",.4],["$cl",1.6]],F1("$pika")],
+ "30th":{kind:"anniv",n:5,s:[F1("C"),F1("C"),[["C",94.5],["IR",5],["SIR",.5]],[["R",68],["DR",15],["IR",13],["SIR",2],["$fut",.4],["$cl",1.6]],F1("$pika")],
   txt:()=>"5 cartes, toutes holo : 2 communes, 1 emplacement commune (parfois une illustration rare), 1 emplacement rare et 1 Pikachu rare garantie (30 illustrations différentes). Relevés sur plus de 4 000 boosters : double rare environ 1 sur 4, illustration rare 1 sur 5, illustration spéciale rare 1 sur 20, Futuristic Rare environ 1 sur 100."},
 /* Foudre Noire / Flamme Blanche (taux PokéJo) : beaucoup d'illustrations rares, Black White Rare ~1 sur 250 */
  /* Évolutions Prismatiques (taux PokéJo) : pas d'illustration rare, illustration spéciale ~1 sur 33, dorée ~1 sur 125 */
  "sv08.5":{kind:"modern",rare:[["R",75],["DR",19],["UR",6]],hit:[["rv",96.2],["SIR",3],["HR",.8]]},
- "sv10.5b":{kind:"modern",rare:[["R",77],["DR",16],["UR",7]],hit:[["rv",87.6],["IR",10],["SIR",2],["HR",.4]]},
- "sv10.5w":{kind:"modern",rare:[["R",77],["DR",16],["UR",7]],hit:[["rv",87.6],["IR",10],["SIR",2],["HR",.4]]},
+ "sv10.5b":{kind:"modern",rare:[["R",77],["DR",16],["UR",7]],hit:[["rv",77],["IR",20],["SIR",2.5],["HR",.5]]},
+ "sv10.5w":{kind:"modern",rare:[["R",77],["DR",16],["UR",7]],hit:[["rv",77],["IR",20],["SIR",2.5],["HR",.5]]},
  "swsh3.5":{kind:"leg",rare:[["RH",82],["UR",16],["HR",2]],r:[["C",42],["U",41],["RH",17]]},
  "swsh10.5":{kind:"leg",rare:[["RH",82],["UR",17],["HR",1]]},
- "sv04.5":{kind:"modern",rev1:[["rv",88],["$sh",12]],hit:[["rv",72],["$sh",12],["$shu",6],["IR",6],["UR",2.5],["SIR",1],["HR",.5]],
+ "sv04.5":{kind:"modern",rev1:[["rv",88],["$sh",12]],hit:[["rv",67.8],["$sh",12],["$shu",6],["IR",9],["UR",2.5],["SIR",1.5],["HR",.7]],
   txt:()=>"10 cartes : 4 communes, 3 peu communes, 2 emplacements reverse et 1 rare. Les Shiny prennent la place d’une reverse : Shiny rare dans environ 1 booster sur 4, Shiny ultra rare 1 sur 13, illustration rare 1 sur 12, illustration spéciale rare 1 sur 60, hyper rare 1 sur 65. Relevés TCGplayer (environ 1 500 boosters)."},
  "cel25":{kind:"leg",n:4,s:[F1("RH"),F1("RH"),F1("RH"),[["RH",78],["UR",22]]],txt:()=>"4 cartes, toutes holo, tirées des 25 cartes de Célébrations."},
  "dv1":{kind:"leg",n:3,s:[F1("RH"),F1("RH"),F1("RH")],txt:()=>"3 cartes holo, tirées des 20 cartes du Coffre des Dragons."},
@@ -2562,7 +2562,7 @@ function hitFreq(meta,pools){if(pools.__hf)return pools.__hf;
 const HIT_EV=.7;
 function hitLv(meta,pools,r){if(!pools.__hb){const avg=hitFreq(meta,pools);
     /* toute carte ex / ultra rare / illustration / dorée rapporte au moins 1 ⚡ ; les rares holo seulement si c'est la seule grosse carte du set (séries anciennes) */
-    const only3=avg["3"]<.5&&HKO.every(k=>k==="3"||!(avg[k]>0));let ks=HKO.filter(k=>avg[k]>0&&(k!=="3"||only3)).sort((a,b)=>avg[b]-avg[a]);
+    const only3=avg["3"]<.5&&HKO.every(k=>k==="3"||!(avg[k]>0));let ks=HKO.filter(k=>avg[k]>0&&(k!=="3"||only3||avg[k]<.05)).sort((a,b)=>avg[b]-avg[a]);
     const tab=c=>{const e={};let m=0,pf=0;ks.forEach(k=>{const v=clamp(Math.round(c*Math.pow(1/avg[k],.75)),1,15);/* aussi fréquents (à 20 % près) = même nombre d'éclairs */if(pf&&avg[k]>=pf*.8){m=Math.max(m,v);ks.forEach(j=>{if(e[j]!=null&&avg[j]<=avg[k]/.8)e[j]=m})}else{m=Math.max(m,v);pf=avg[k]}e[k]=m});return e},ev=e=>ks.reduce((v,k)=>v+e[k]*avg[k],0);
     let best={},bd=1e9;for(let c=.1;c<=3;c+=.01){const e=tab(c),d=Math.abs(ev(e)-HIT_EV);if(d<bd-1e-9){bd=d;best=e}}pools.__hb=best}
   return pools.__hb[r]||0}
