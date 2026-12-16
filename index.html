@@ -1171,6 +1171,8 @@ html{background:var(--bg,#f3f5fa)}html[data-th="d"]{background:#070b1c}
 .play .pl-in{cursor:pointer}.play .pl-in:active{opacity:.8}
 
 .cbk{display:inline-flex;align-items:center;gap:8px;margin:2px 0 12px;padding:9px 16px 9px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:inherit;font-weight:800;font-size:.92rem;cursor:pointer}.cbk span{font-size:1.15em}
+
+.gpk2{margin:4px 0 0;font-weight:900;background:linear-gradient(90deg,#ffd76b,#ff9de6,#8fd3ff,#ffd76b);-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>
 <style id="thl">
 /* auto : base.css */
@@ -1948,11 +1950,13 @@ const W=l=>{let x=Math.random()*l.reduce((a,b)=>a+b[1],0);for(const[k,w]of l){if
 /* ===== Taux PokéJo (maison), version 4 — échelle commune à toutes les séries : ex / AR / EX courantes (~1 sur 6 à 15), illustrations spéciales ~1 sur 40, dorées ~1 sur 60 à 200.
    Repères par booster : ex / double rare ~1 sur 6 · ultra rare (EX, GX, V, full art) ~1 sur 8 à 15 · illustration rare ~1 sur 11 ·
    illustration spéciale ~1 sur 50 · carte dorée / secrète ~1 sur 70 à 250. Les éclairs s'adaptent : plus c'est rare, plus ça rapporte. ===== */
-const SLOT={wiz:[[["R",68],["RH",32]]],
- ex:[[["R",64.8],["RH",25],["UR",9],["HR",1.2]]],dp:[[["R",67.8],["RH",25],["UR",6],["HR",1.2]]],bw:[[["R",67.5],["RH",22],["UR",9],["HR",1.5]]],
- xy:[[["R",67.5],["RH",19],["UR",12],["HR",1.5]]],sm:[[["R",66.5],["RH",19],["UR",13],["HR",1.5]]],swsh:[[["R",65.5],["RH",20],["UR",13],["HR",1.5]]],
- sv:[[["R",77],["DR",16],["UR",7]],[["rv",81.8],["IR",15],["SIR",2.5],["HR",.7]]],
- me:[[["R",76],["DR",16.5],["UR",7.5]],[["rv",82],["IR",15],["SIR",2.5],["HR",.5]]]};
+const SLOT={wiz:[[["R",66],["RH",34]]],
+ ex:[[["R",66],["RH",25],["UR",8.3],["HR",.7]]],dp:[[["R",64],["RH",28],["UR",7],["HR",1]]],bw:[[["R",66],["RH",24],["UR",8.5],["HR",1.5]]],
+ xy:[[["R",64],["RH",17],["UR",18],["HR",1]]],sm:[[["R",60],["RH",18],["UR",20],["HR",2]]],swsh:[[["R",57],["RH",20],["UR",21],["HR",2]]],
+ /* Écarlate & Violet : relevés TCGplayer (double rare ~1 sur 6, ultra rare ~1 sur 15, illustration rare ~1 sur 13, illustration spéciale ~1 sur 55, hyper rare ~1 sur 100) */
+ sv:[[["R",76.8],["DR",16.5],["UR",6.7]],[["rv",89.5],["IR",7.7],["SIR",1.8],["HR",1]]],
+/* Méga-Évolution : relevés TCGplayer sur 5 000 boosters (double rare 1 sur 5, ultra rare 1 sur 12, illustration rare 1 sur 9, illustration spéciale 1 sur 101, Méga Hyper Rare 1 sur 1 260) */
+ me:[[["R",70.9],["DR",20.9],["UR",8.2]],[["rv",88.03],["IR",10.9],["SIR",.99],["HR",.08]]]};
 /* Pocket : taux officiels affichés dans le jeu (4ᵉ et 5ᵉ cartes ; les 3 premières sont toujours ◆). ✧ = chromatiques des extensions récentes. */
 const PS4=[["U",90],["R",5],["DR",1.666],["IR",2.572],["SIR",.5],["HR",.262],["RH",.714],["UR",.333]],PS5=[["U",60],["R",20],["DR",6.664],["IR",10.288],["SIR",2],["HR",1.048],["RH",2.857],["UR",1.333]];
 SLOT.tcgp=[PS5,null];
@@ -2000,20 +2004,20 @@ function pickC(g){if(!priOn())return rnd(g);const PRI=8;let tot=0;const w=g.map(
    Nombre de cartes : 11 (Set de Base à Neo), 9 (séries e-Card et EX), 10 ensuite ; le 30ᵉ Anniversaire n'en a que 5 (hors énergie). */
 const F1=k=>[[k,1]],CC=n=>Array.from({length:n},()=>F1("C")),UU=n=>Array.from({length:n},()=>F1("U"));
 const PKX={
- "30th":{kind:"anniv",n:5,s:[F1("C"),F1("C"),[["C",94.5],["IR",5],["SIR",.5]],[["R",68],["DR",15],["IR",13],["SIR",2],["$fut",.4],["$cl",1.6]],F1("$pika")],
+ "30th":{kind:"anniv",n:5,s:[F1("C"),F1("C"),[["C",93.6],["IR",5.4],["SIR",1]],[["R",51.2],["DR",25],["IR",14],["SIR",4],["$fut",.8],["$cl",5]],F1("$pika")],
   txt:()=>"5 cartes, toutes holo : 2 communes, 1 emplacement commune (parfois une illustration rare), 1 emplacement rare et 1 Pikachu rare garantie (30 illustrations différentes). Relevés sur plus de 4 000 boosters : double rare environ 1 sur 4, illustration rare 1 sur 5, illustration spéciale rare 1 sur 20, Futuristic Rare environ 1 sur 100."},
 /* Foudre Noire / Flamme Blanche (taux PokéJo) : beaucoup d'illustrations rares, Black White Rare ~1 sur 250 */
  /* Évolutions Prismatiques (taux PokéJo) : pas d'illustration rare, illustration spéciale ~1 sur 33, dorée ~1 sur 125 */
- "sv08.5":{kind:"modern",rare:[["R",75],["DR",19],["UR",6]],hit:[["rv",96.2],["SIR",3],["HR",.8]]},
- "sv10.5b":{kind:"modern",rare:[["R",77],["DR",16],["UR",7]],hit:[["rv",77],["IR",20],["SIR",2.5],["HR",.5]]},
- "sv10.5w":{kind:"modern",rare:[["R",77],["DR",16],["UR",7]],hit:[["rv",77],["IR",20],["SIR",2.5],["HR",.5]]},
- "swsh3.5":{kind:"leg",rare:[["RH",82],["UR",16],["HR",2]],r:[["C",42],["U",41],["RH",17]]},
- "swsh10.5":{kind:"leg",rare:[["RH",82],["UR",17],["HR",1]]},
- "sv04.5":{kind:"modern",rev1:[["rv",88],["$sh",12]],hit:[["rv",67.8],["$sh",12],["$shu",6],["IR",9],["UR",2.5],["SIR",1.5],["HR",.7]],
+ "sv08.5":{kind:"modern",rare:[["R",75],["DR",18.3],["UR",6.7]],hit:[["rv",97.25],["SIR",2.2],["HR",.55]]},
+ "sv10.5b":{kind:"modern",rare:[["R",80],["DR",14],["UR",6]],hit:[["rv",81.95],["IR",16.7],["SIR",1.3],["HR",.05]]},
+ "sv10.5w":{kind:"modern",rare:[["R",80],["DR",14],["UR",6]],hit:[["rv",81.95],["IR",16.7],["SIR",1.3],["HR",.05]]},
+ "swsh3.5":{kind:"leg",rare:[["RH",71.4],["UR",25.5],["HR",3.1]],r:[["C",42],["U",41],["RH",17]]},
+ "swsh10.5":{kind:"leg",rare:[["RH",71.4],["UR",27.4],["HR",1.2]]},
+ "sv04.5":{kind:"modern",rev1:[["rv",88],["$sh",12]],hit:[["rv",60.6],["$sh",13],["$shu",7.7],["IR",8.5],["UR",7],["SIR",1.7],["HR",1.5]],
   txt:()=>"10 cartes : 4 communes, 3 peu communes, 2 emplacements reverse et 1 rare. Les Shiny prennent la place d’une reverse : Shiny rare dans environ 1 booster sur 4, Shiny ultra rare 1 sur 13, illustration rare 1 sur 12, illustration spéciale rare 1 sur 60, hyper rare 1 sur 65. Relevés TCGplayer (environ 1 500 boosters)."},
- "cel25":{kind:"leg",n:4,s:[F1("RH"),F1("RH"),F1("RH"),[["RH",78],["UR",22]]],txt:()=>"4 cartes, toutes holo, tirées des 25 cartes de Célébrations."},
+ "cel25":{kind:"leg",n:4,s:[F1("RH"),F1("RH"),F1("RH"),[["RH",65],["UR",35]]],txt:()=>"4 cartes, toutes holo, tirées des 25 cartes de Célébrations."},
  "dv1":{kind:"leg",n:3,s:[F1("RH"),F1("RH"),F1("RH")],txt:()=>"3 cartes holo, tirées des 20 cartes du Coffre des Dragons."},
- "det1":{kind:"leg",n:4,s:[F1("C"),F1("U"),F1("RH"),[["RH",85],["UR",15]]],txt:()=>"4 cartes : 1 commune, 1 peu commune et 2 emplacements holo, tirées des 18 cartes de Détective Pikachu."},
+ "det1":{kind:"leg",n:4,s:[F1("C"),F1("U"),F1("RH"),[["RH",75],["UR",25]]],txt:()=>"4 cartes : 1 commune, 1 peu commune et 2 emplacements holo, tirées des 18 cartes de Détective Pikachu."},
  "dc1":{kind:"leg",n:4,s:[F1("C"),F1("C"),F1("U"),[["R",65],["RH",30],["UR",5]]],txt:()=>"4 cartes : 2 communes, 1 peu commune et 1 rare ou mieux, tirées des 34 cartes de Double Danger."}};
 const SPC={};
 function spec(m){if(SPC[m.id])return SPC[m.id];const x=PKX[m.id]||{};let sp;
@@ -2024,22 +2028,47 @@ function spec(m){if(SPC[m.id])return SPC[m.id];const x=PKX[m.id]||{};let sp;
     else if(kind==="e9")sp={kind,n:9,s:[...CC(5),...UU(2),F1("rv"),rare],r};
     else if(kind==="modern")sp={kind,n:10,s:[...CC(4),...UU(3),x.rev1||F1("rv"),x.hit||sl[1],rare],r:REV,txt:x.txt};
     else sp={kind:"leg",n:10,s:[...CC(5),...UU(3),F1("rv"),rare],r,txt:x.txt}}
-  return SPC[m.id]=sp}
+  return SPC[m.id]=easy(sp)}
+/* « plus facile » : on part des VRAIS taux des boosters (relevés), et on donne un coup de pouce d'autant plus fort que la carte est rare en vrai :
+   facteur = (25 / taux réel en %)^0,28, au moins ×1,25, au plus ×6 (rares holo : ×1,15). Ex. : 1 sur 6 → ~1 sur 5 · 1 sur 55 → ~1 sur 27 · 1 sur 1 260 → ~1 sur 250.
+   L'ordre des raretés reste celui des vrais boosters. Pas pour Pocket (taux officiels). */
+const easyF=w=>Math.min(6,Math.max(1.25,Math.pow(25/w,.28)));
+function easy(sp){if(!sp||sp.kind==="pocket"||!sp.s)return sp;const base=["R","rv","C","U"];
+  sp.s=sp.s.map(sl=>{if(!Array.isArray(sl)||sl.length<2)return sl;const b=sl.find(x=>base.includes(x[0]));if(!b)return sl;let add=0;
+    const out=sl.map(([k,w])=>{if(base.includes(k))return[k,w];const f=k==="RH"?1.15:easyF(w),nw=w*f;add+=nw-w;return[k,+nw.toFixed(3)]});
+    const bi=out.findIndex(x=>x[0]===b[0]);out[bi]=[b[0],Math.max(1,+(out[bi][1]-add).toFixed(3))];return out});return sp}
 const nCards=m=>spec(m).n;
 /* quel niveau de rareté sort vraiment quand l'emplacement demande « t » (si l'extension n'en contient aucune, on prend la plus proche : jamais en dessous de « rare » pour un emplacement rare) */
 function tierFor(pools,t,rev){const i=LG.indexOf(t),has=k=>pools[LG[k]]&&pools[LG[k]].length;if(has(i))return i;
   const up=[],dn=[];for(let j=i+1;j<LG.length;j++)up.push(j);for(let j=i-1;j>=0;j--)dn.push(j);
   /* rare holo absente (TCGdex ne la distingue pas dans certains sets) : on retombe sur une rare, jamais sur une ultra rare */const ord=rev||i<2||i===3?[...dn,...up]:i<=3?[...up.slice(0,2),...dn.filter(j=>j>=2),...up.slice(2),...dn.filter(j=>j<2)]:[...dn.filter(j=>j>=2),...up,...dn.filter(j=>j<2)];
   const k=ord.find(has);return k==null?-1:k}
+/* ===== RÈGLE SIMPLE (toutes séries, JCC et Pocket) =====
+   Toutes les grosses cartes (au-dessus de rare holo : ex, EX, GX, V, full art, illustrations rares et spéciales, dorées, rééditions…) ont EXACTEMENT
+   la même chance. Environ 1 booster sur 3 contient au moins une grosse carte. Les extensions récentes à deux emplacements (rare + hit) gardent le
+   double hit : chaque emplacement a sa chance, donc deux grosses cartes peuvent sortir ensemble. */
+const ULT_PACK=1/3;
+const ultraOf=pools=>{if(pools.ULTRA)return pools.ULTRA;const m=new Map();for(const k in pools){const g=pools[k];if(Array.isArray(g))g.forEach(c=>{if((RANK[c.t]||0)>=4)m.set(c.id,c)})}return pools.ULTRA=[...m.values()]};
+const isUltKey=(k,pools)=>{if(k==="-"||k==="rv")return false;if(k[0]==="$"){const g=pools[k];return Array.isArray(g)&&g.length>0&&g.every(c=>(RANK[c.t]||0)>=4)}return (RANK[k]||0)>=4};
+function specP(meta,pools){if(pools.__sp)return pools.__sp;const sp0=spec(meta);if(!sp0.s||!ultraOf(pools).length)return pools.__sp=sp0;
+  const has=sl=>Array.isArray(sl)&&sl.some(x=>isUltKey(x[0],pools)),k=sp0.s.filter(has).length;if(!k)return pools.__sp=sp0;
+  const p=1-Math.pow(1-ULT_PACK,1/k);
+  const s=sp0.s.map(sl=>{if(!has(sl))return sl;const tot=sl.reduce((a,x)=>a+x[1],0),rest=sl.filter(x=>!isUltKey(x[0],pools)),rt=rest.reduce((a,x)=>a+x[1],0);
+    if(!rest.length||rt<=0)return[["ULT",tot]];return[...rest.map(([kk,w])=>[kk,+(w/rt*tot*(1-p)).toFixed(4)]),["ULT",+(tot*p).toFixed(4)]]});
+  return pools.__sp=Object.assign({},sp0,{s})}
+/* GOD PACK : 1 booster sur 500, JCC comme TCG Pocket — toutes les cartes du booster sont des grosses cartes. */
+const GOD_P=1/500;
+const godSlot=(m,pools)=>m.era==="wiz"||!(pools&&pools.UR&&pools.UR.length)?[["RH",100]]:[["UR",80],["HR",20]];
 function roll(meta,pools){
-  const sp=spec(meta),out=[];
+  const sp=specP(meta,pools),out=[];
   const take=(g,t,rev)=>{if(rev){const h=g.filter(x=>!isBE(x));if(h.length)g=h}let c;for(let n=0;n<8;n++){c=pickC(g);if(!out.some(o=>o.c.id===c.id&&o.rev===!!rev))break}const tt=t||c.t;out.push({c,t:tt,rank:RANK[tt],rev:!!rev,fx:sp.kind==="anniv"&&RANK[tt]<3,si})};
   const add=(t,rev)=>{const k=tierFor(pools,t,rev);if(k>=0)take(pools[LG[k]],LG[k],rev)};
-  const god=sp.kind==="pocket"&&sp.n>=5&&Math.random()<.0005&&(sp.rare?sp.rare.some(x=>pools[x[0]]&&pools[x[0]].length):["IR","SIR","HR"].some(t=>pools[t]&&pools[t].length));
-  let si=0;(god?sp.s.filter(l=>!l.some(x=>x[0]==="-")).map(()=>sp.rare||[["IR",80],["SIR",15],["HR",5]]):sp.s).forEach((sl,ix)=>{si=ix;if(sp.kind==="pocket"){sl=sl.filter(x=>x[0]==="-"||pools[x[0]]&&pools[x[0]].length);if(!sl.length)return}const k=W(sl);if(k==="-")return;if(k==="rv")add(W(sp.r),1);else if(k[0]==="$"){const g=pools[k];if(g&&g.length)take(g,null,0);else add("RH")}else add(k)});
+  const god=sp.kind==="pocket"?sp.n>=5&&Math.random()<GOD_P&&(sp.rare?sp.rare.some(x=>pools[x[0]]&&pools[x[0]].length):["IR","SIR","HR"].some(t=>pools[t]&&pools[t].length)):Math.random()<GOD_P;
+  let si=0;(god?sp.s.filter(l=>!l.some(x=>x[0]==="-")).map(()=>sp.kind==="pocket"?(sp.rare||[["IR",80],["SIR",15],["HR",5]]):(ultraOf(pools).length?[["ULT",1]]:godSlot(meta,pools))):sp.s).forEach((sl,ix)=>{si=ix;if(sp.kind==="pocket"){sl=sl.filter(x=>x[0]==="-"||x[0]==="ULT"||pools[x[0]]&&pools[x[0]].length);if(!sl.length)return}const k=W(sl);if(k==="-")return;if(k==="rv")add(W(sp.r),1);else if(k==="ULT"){const g=ultraOf(pools);if(g.length)take(g,null,0);else add("RH")}else if(k[0]==="$"){const g=pools[k];if(g&&g.length)take(g,null,0);else add("RH")}else add(k)});
   /* ordre réel : communes, peu communes, reverse(s), puis la rare, puis le « hit » ; la meilleure carte est donc toujours la dernière */
   /* Écarlate & Violet / Méga-Évolution : ordre des emplacements du vrai booster — l'illustration rare (ou SIR, hyper rare) prend la place
      de la 2ᵉ reverse, puis vient la rare (rare, ex, ultra rare) en dernier */
+  out.god=god;if(god){out.sort((a,b)=>a.rank-b.rank);return out}
   if(sp.kind==="modern"){out.forEach((o,i)=>o.k=o.si*100+i);return out.sort((a,b)=>a.k-b.k)}
   const grp=o=>o.rev?1:o.rank>=2?2:0;out.forEach(o=>o.k=grp(o)*10+o.rank+Math.random()*.1);return out.sort((a,b)=>a.k-b.k);
 }
@@ -2098,8 +2127,14 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 const MSB=20,MS=[[.25,1,"25 %"],[.5,2,"50 %"],[.75,3,"75 %"],[1,10,"100 %"]],MEDAL=["🥉","🥈","🥇","💎"];
 /* Master set : chaque carte dans toutes ses versions trouvables en booster (normale + reverse quand elle existe ; version holo pour les cartes « anniversaire »).
    On garde aussi le nombre de boosters ouverts au moment où le set puis le master set ont été complétés. */
+/* raretés qui existent vraiment en reverse dans cette extension : on ouvre 2 000 boosters « figés » (même graine) et on note les raretés
+   sorties en reverse. Une extension sans reverse dans ses boosters (ex. Double Danger) a donc un master set = le set. */
+function revTiers(meta,pools){if(pools.__rt)return pools.__rt;const sp=spec(meta),ok=new Set();
+  if(!meta.pk&&sp.kind!=="pocket"){let st=7;for(const ch of meta.id)st=(st*31+ch.charCodeAt(0))>>>0;const r0=Math.random,o0=save.own,p0=save.prm;Math.random=()=>{st=(st+0x6D2B79F5)>>>0;let t=st;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};save.own={};save.prm=false;
+    try{for(let i=0;i<2000;i++)roll(meta,pools).forEach(x=>{if(x.rev&&x.c&&x.c.t)ok.add(x.c.t)})}finally{Math.random=r0;save.own=o0;save.prm=p0}}
+  const a=[...ok].sort();save.rvt=save.rvt||{};if(JSON.stringify(save.rvt[meta.id]||null)!==JSON.stringify(a)){save.rvt[meta.id]=a;persist()}return pools.__rt=ok}
 function msCards(pools){const m=new Map();for(const k in pools){const g=pools[k];if(Array.isArray(g))g.forEach(c=>m.set(c.id,c))}return[...m.values()]}
-function masterInfo(meta,cards){const sp=spec(meta),rt=new Set((sp.kind!=="pocket"&&sp.r||[]).filter(x=>x[1]>0).map(x=>x[0])),an=sp.kind==="anniv";let tot=0,have=0;
+function masterInfo(meta,cards,pools){const sp=spec(meta),rt=pools?revTiers(meta,pools):(save.rvt||{})[meta.id]?new Set(save.rvt[meta.id]):new Set((sp.kind!=="pocket"&&sp.r||[]).filter(x=>x[1]>0).map(x=>x[0])),an=sp.kind==="anniv";let tot=0,have=0;
   cards.forEach(c=>{const n=save.own[c.id]||0,r=(save.rv||{})[c.id]||0,x=(save.fx||{})[c.id]||0,rk=RANK[c.t]||0;
     tot++;if(an&&rk<3?x>0:n-r-x>0)have++;
     if(rt.has(c.t)&&!isBE(c)){tot++;if(r>0)have++}});
@@ -2578,12 +2613,9 @@ function hitFreq(meta,pools){if(pools.__hf)return pools.__hf;
   try{for(let i=0;i<N;i++)roll(meta,pools).forEach(x=>{if(!x.rev&&x.rank>=3){const k=hk(meta,x);avg[k]=(avg[k]||0)+1/N}})}finally{Math.random=rnd0;save.own=own0;save.prm=pr}
   return pools.__hf=avg}
 const HIT_EV=.7;
-function hitLv(meta,pools,r){if(!pools.__hb){const avg=hitFreq(meta,pools);
-    /* toute carte ex / ultra rare / illustration / dorée rapporte au moins 1 ⚡ ; les rares holo seulement si c'est la seule grosse carte du set (séries anciennes) */
-    const only3=avg["3"]<.5&&HKO.every(k=>k==="3"||!(avg[k]>0));let ks=HKO.filter(k=>avg[k]>0&&(k!=="3"||only3||avg[k]<.05)).sort((a,b)=>avg[b]-avg[a]);
-    const tab=c=>{const e={};let m=0,pf=0;ks.forEach(k=>{const v=clamp(Math.round(c*Math.pow(1/avg[k],.75)),1,15);/* aussi fréquents (à 20 % près) = même nombre d'éclairs */if(pf&&avg[k]>=pf*.8){m=Math.max(m,v);ks.forEach(j=>{if(e[j]!=null&&avg[j]<=avg[k]/.8)e[j]=m})}else{m=Math.max(m,v);pf=avg[k]}e[k]=m});return e},ev=e=>ks.reduce((v,k)=>v+e[k]*avg[k],0);
-    let best={},bd=1e9;for(let c=.1;c<=3;c+=.01){const e=tab(c),d=Math.abs(ev(e)-HIT_EV);if(d<bd-1e-9){bd=d;best=e}}pools.__hb=best}
-  return pools.__hb[r]||0}
+/* éclairs : chaque grosse carte rapporte 2 ⚡ ; dans les séries sans grosse carte (Wizards…), chaque rare holo rapporte 2 ⚡ */
+const ULT_EN=2;
+function hitLv(meta,pools,r){const u=ultraOf(pools).length>0;if(r==="3")return u?0:ULT_EN;return["4","5","5f","6","7"].includes(r)?ULT_EN:0}
 /* toutes les grosses cartes du booster comptent (hors reverse) */
 function hitEn(meta,pools,list){const hs=list.filter(p=>!p.rev&&p.rank>=3).map(p=>({p,e:hitLv(meta,pools,hk(meta,p))})).filter(h=>h.e);
   const b=list.filter(p=>!p.rev).reduce((a,p)=>!a||p.rank>a.rank?p:a,null);return{en:hs.reduce((a,h)=>a+h.e,0),p:b,hs}}
@@ -2733,7 +2765,7 @@ function goalHTML0(m){const h=own(m.id);
   return `<button type="button" class="goal gb" data-coll="${m.id}"><span>Ma collection : <b>${h}</b> / ${m.tot} cartes <i class="chev">›</i></span><span class="bar"><i style="width:${m.tot?Math.min(100,h/m.tot*100):0}%"></i></span></button>`}
 /* tuiles de l'accueil : calcule en arrière-plan la progression du master set des extensions complètes, puis met la tuile à jour */
 let mpBusy=0;async function mpFill(){if(mpBusy)return;mpBusy=1;try{save.mp=save.mp||{};const L=sets.filter(s=>!s.pk&&isOpen(s)&&own(s.id)>=s.tot&&s.tot>0&&!(save.mp[s.id])&&(save.md||{})[s.id]==null);
-  for(const m of L){try{const S=await getSet(m.id),pools=await scan(S),mi=masterInfo(m,msCards(pools));save.mp[m.id]={h:mi.have,t:mi.tot};const t=document.querySelector(`.tile[data-id="${m.id}"]`);
+  for(const m of L){try{const S=await getSet(m.id),pools=await scan(S),mi=masterInfo(m,msCards(pools),pools);if(mi.extra)save.mp[m.id]={h:mi.have,t:mi.tot};else{delete save.mp[m.id];if(mi.ok&&(save.md||{})[m.id]==null){save.md[m.id]=save.pb[m.id]||0;save.mda[m.id]=1;earn(MSB)}}const t=document.querySelector(`.tile[data-id="${m.id}"]`);
     if(t&&mi.extra){const me=t.querySelector(".meta"),pg=t.querySelector(".pg");if(me)me.textContent=mi.ok?"👑 Master set complet":`Master set ${mi.have} / ${mi.tot}`;if(pg){pg.classList.add("mst");const i=pg.querySelector("i");if(i)i.style.width=Math.min(100,mi.have/mi.tot*100)+"%"}}}catch(e){}}
   persist()}finally{mpBusy=0}}
 /* depuis l'ouverture d'un booster : le classeur affiche une flèche « ← Booster » pour y revenir directement */
@@ -2830,9 +2862,13 @@ async function openSet(id,bid){
   $("#more").onclick=()=>{const o=document.createElement("div");o.className="modal";const nb=save.pb[id]||0;
     o.innerHTML=`<div class="panel" role="dialog" aria-label="${esc(meta.fr)}"><h3>${esc(meta.fr)}</h3>
      <p class="dn">${nb} booster${nb>1?"s":""} ouvert${nb>1?"s":""} dans cette extension.</p>
-     ${(()=>{const F=hitFreq(meta,pools),ks=HKO.filter(k=>F[k]>0).sort((a,b)=>F[b]-F[a]);const n=spec(meta).s?spec(meta).s.length:10;
-       return `<div class="rts"><h4>Dans un booster</h4><p class="rtn">${n} cartes. Les grosses cartes (hors reverse) :</p><ul class="rsim">${ks.map(k=>{const x=1/F[k],e=hitLv(meta,pools,k);return`<li><span>${hl(k)}</span><span class="rx">${x<1.5?"presque à chaque booster":`1 booster sur ${x<20?Math.round(x):Math.round(x/5)*5}`}</span><b>${e?`⚡ ${e}`:"—"}</b></li>`}).join("")}</ul>
-       <p class="rtn">Taux PokéJo, inspirés des vrais boosters. Plus une carte est rare, plus elle rapporte d’éclairs.${HT.length?" En entraînement (sans éclairs) : 1 point par carte rare ou mieux, plus le double des éclairs en points. 10 points = 1 ⚡.":""}</p></div>`})()}
+     ${(()=>{const F=hitFreq(meta,pools),u=ultraOf(pools),n=spec(meta).n||10,big=["4","5","5f","6","7"].reduce((a,k)=>a+(F[k]||0),0),rh=F["3"]||0;
+       const one=x=>x<1.5?"presque à chaque booster":`1 booster sur ${x<20?Math.round(x):Math.round(x/5)*5}`;
+       return `<div class="rts"><h4>Dans un booster</h4><p class="rtn">${n} cartes.</p><ul class="rsim">
+         ${u.length?`<li><span>Grosse carte (n’importe laquelle des ${u.length} : ex, EX, GX, V, full art, illustrations, dorées…)</span><span class="rx">${big?one(1/big):"—"}</span><b>⚡ ${ULT_EN}</b></li>`:""}
+         ${!u.length&&rh?`<li><span>Rare holo</span><span class="rx">${one(1/rh)}</span><b>⚡ ${ULT_EN}</b></li>`:""}
+         <li><span>✨ God Pack (que des grosses cartes)</span><span class="rx">1 booster sur 500</span><b>—</b></li></ul>
+       <p class="rtn">Toutes les grosses cartes ont exactement la même chance de sortir.${u.length&&spec(meta).kind==="modern"?" Double hit possible : deux grosses cartes dans le même booster.":""} Avec la priorité aux cartes manquantes (réglages), celles que tu n’as pas sortent bien plus souvent.</p></div>`})()}
      ${enN?`<p class="dn">${enN>S.cards.length/2?"Version française sans illustrations dans TCGdex : les images sont en anglais.":`${enN} carte${enN>1?"s":""} avec une illustration en anglais (version française indisponible).`}</p>`:""}
      <div class="row"><button class="btn sm" id="mine">Voir mes cartes</button></div>
      <button class="btn pri" id="x">Fermer</button></div>`;
@@ -2884,7 +2920,7 @@ function settle(meta,list,chal){ensSave();
   const mt=dayTrack(meta,list,fresh);R.missions=mt.done;R.bonus=mt.bonus;mt.done.forEach(m=>earn(m.en));earn(mt.bonus);
   const ml=masteryLv(meta),old=save.ms[meta.id]||0;if(ml>old){for(let x=old;x<ml;x++){R.mast.push({s:meta,t:MS[x][2],en:MS[x][1]});earn(MS[x][1])}save.ms[meta.id]=ml}
   if(ml>=4&&save.sd[meta.id]==null){save.sd[meta.id]=save.pb[meta.id]||0;delete save.sda[meta.id]}
-  if(chal&&chal.pools&&ml>=4){const mi=masterInfo(meta,msCards(chal.pools));save.mp=save.mp||{};if(mi.extra)save.mp[meta.id]={h:mi.have,t:mi.tot};if(save.md[meta.id]==null&&mi.ok&&mi.extra){save.md[meta.id]=save.pb[meta.id]||0;R.mast.push({s:meta,t:"Master set",en:MSB});earn(MSB)}}
+  if(chal&&chal.pools&&ml>=4){const mi=masterInfo(meta,msCards(chal.pools),chal.pools);save.mp=save.mp||{};if(mi.extra)save.mp[meta.id]={h:mi.have,t:mi.tot};else delete save.mp[meta.id];if(save.md[meta.id]==null&&mi.ok){save.md[meta.id]=save.pb[meta.id]||0;R.mast.push({s:meta,t:"Master set",en:MSB});earn(MSB)}}
   const after=openIds();R.unl=sets.filter(s=>after.has(s.id)&&!before.has(s.id));R.pick=lockedIn(meta)&&picks(meta)>pk0;
   R.won=checkAch();R.L1=lv();R.en=save.en-en0;persist();stat();return R}
 /* Booster d'entraînement (sans énergie) : on voit les cartes, rien n'est enregistré */
@@ -2904,6 +2940,7 @@ function immersive(p,sc,force){if(!sc||(REDUCED&&!force))return;const u=cardImg(
   o.innerHTML=`<div class="imm-in" style="background-image:url('${u.replace(/'/g,"%27")}')"></div><div class="imm-ray"></div><div class="imm-vg"></div><p class="imm-t">${esc(nm(p.c))}</p><p class="imm-s">Touche pour passer</p>`;
   sc.appendChild(o);snd("top");hap("x");let done=0;const end=()=>{if(done)return;done=1;o.classList.add("out");setTimeout(()=>o.remove(),550)};o.onclick=e=>{e.stopPropagation();end()};setTimeout(end,3600)}
 function reveal(S,meta,list,R){
+  if(list.god)setTimeout(()=>{toast("✨ GOD PACK ! Que des grosses cartes ✨",1);try{snd("top")}catch(e){}},400);
   const sm=$("#sm"),sc=scene,n=list.length,fresh=R.fresh,chal=R.chal,mq=R.mq;let i=0,timer=0,flipped=true,busy=false,act=null;
   /* ouverture ×10 : à la fin d'un booster on enchaîne sur le suivant ; « Tout passer » va au résumé des 10 */
   const end=()=>mq?mqNext(mq):recap(S,meta,list,R),skip=()=>mq?mqEnd(mq):recap(S,meta,list,R);
@@ -2989,7 +3026,7 @@ function mqEnd(mq){if(!scene||scene!==mq.sc)return;const sm=$("#sm");sm.onclick=
   const all=[];mq.lists.forEach((l,b)=>l.forEach((p,k)=>all.push({p,b,k,f:mq.Rs[b].fresh[k]})));
   const best=all.reduce((a,x)=>(x.p.rank>a.p.rank?x:a),all[0]),nn=all.filter(x=>x.f).length,xp=mq.Rs.reduce((a,R)=>a+R.xp,0),en=mq.Rs.reduce((a,R)=>a+(R.en||0),0),unl=[...new Map(mq.Rs.flatMap(R=>R.unl).map(s=>[s.id,s])).values()],hits=all.filter(x=>x.p.rank>=4).length;
   const can10=()=>save.free||save.en>=10,meta=mq.meta,S=mq.S;const chs=mq.Rs.filter(R=>R.chal&&!R.chal.auto),chw=chs.length?{ok:chs.filter(R=>R.chal.ok).length}:null,hb=mq.Rs.reduce((a,R)=>a+(R.chal&&R.chal.auto?R.chal.en:0),0);
-  sm.innerHTML=`<div class="stg rcp mqs"><div class="rt"><h3>10 boosters ouverts</h3><p>Meilleure carte : <b>${esc(nm(best.p.c))}</b> · ${labOf(best.p)}</p></div>
+  sm.innerHTML=`<div class="stg rcp mqs"><div class="rt"><h3>10 boosters ouverts</h3>${mq.lists&&mq.lists.some(l=>l.god)?`<p class="gpk2">✨ GOD PACK dans cette ouverture ✨</p>`:""}<p>Meilleure carte : <b>${esc(nm(best.p.c))}</b> · ${labOf(best.p)}</p></div>
    <div class="stats"><div><b>${nn}</b><small>nouvelle${nn>1?"s":""}</small></div><div><b>${hits}</b><small>carte${hits>1?"s":""} rare${hits>1?"s":""}</small></div>${chw?`<div><b>${chw.ok}/10</b><small>défis réussis</small></div>`:hb?`<div><b>+${hb} ⚡</b><small>bonus rareté</small></div>`:`<div><b>+${xp}</b><small>XP</small></div>`}${en?`<div class="g"><b>+${en}</b><small>⚡</small></div>`:""}</div>
    ${mqEvs(mq)}
    ${mq.Rs.some(R=>R.pick)?`<div class="unl"><b>Set principal complet !</b><span>Tu peux choisir une nouvelle extension de la série</span><button class="btn pri" data-pick="${mq.meta.era}">🔓 Choisir</button></div>`:unl.length?`<div class="unl"><b>Nouvelle extension débloquée</b><span>${unl.map(s=>esc(s.fr)).join(" · ")}</span></div>`:""}
@@ -3017,7 +3054,7 @@ function recap(S,meta,list,R){
   const u0=R.pick?{pk:1,era:meta.era,fr:""}:R.unl[0],balT=()=>R.train?"Entraînement : cartes et XP non enregistrés":save.free?"":`Énergie : <b style="color:var(--gold)">⚡ ${enTxt()}</b>${save.en<ENMAX?` · prochain dans ${mmss(enWait())}`:""}`,agT=()=>canPay()?"Retour au booster":"S’entraîner encore";
   const nmv=(R.mv||[]).filter(Boolean).length;const stats=R.train?`<div class="stats"><div><b>+${R.pts}</b><small>point${R.pts>1?"s":""}</small></div><div><b>${save.tp||0}/${TRN}</b><small>charge</small></div>${R.en?`<div class="g"><b>+${R.en}</b><small>⚡</small></div>`:""}</div>`:`<div class="stats"><div><b>${nn}</b><small>nouvelle${nn>1?"s":""}</small></div>${nmv?`<div class="mvs"><b>✦ ${nmv}</b><small>master set</small></div>`:""}<div><b>+${R.xp}</b><small>XP</small></div>${R.en?`<div class="g"><b>+${R.en}</b><small>⚡</small></div>`:""}</div>`;
   sm.innerHTML=`<div class="stg rcp"><div class="rcx"><div class="rcl"><div class="recap${n===10||n===5?" n5":n===9?" n3":""}">${list.map((p,k)=>`<div class="rc">${cardHTML(p.c,{t:p.t,rank:p.rank,rev:p.rev,fx:p.fx,on:1,hov:1,attr:`data-k="${k}"`})}${R.fresh[k]||p.rev||(R.mv||[])[k]?`<div class="tag">${R.fresh[k]?'<span class="new">NOUVEAU</span>':(R.mv||[])[k]?'<span class="new mvn">✦ MASTER</span>':'<span>Reverse</span>'}</div>`:""}</div>`).join("")}</div><p class="hint">Touche une carte pour l’agrandir</p></div>
-  <div class="rcr"><div class="rt"><h3>${R.train?"Entraînement":"Résultat"}</h3><p>Meilleure carte : <b>${esc(nm(list[top].c))}</b> · ${labOf(list[top])}</p></div>
+  <div class="rcr"><div class="rt"><h3>${list.god?"✨ GOD PACK ✨":R.train?"Entraînement":"Résultat"}</h3><p>Meilleure carte : <b>${esc(nm(list[top].c))}</b> · ${labOf(list[top])}</p></div>
   ${stats}${vd}
   ${R.pick?`<div class="unl"><b>Set principal complet !</b><span>Tu peux choisir une nouvelle extension de la série</span></div>`:R.unl.length?`<div class="unl"><b>Nouvelle extension débloquée</b><span>${R.unl.map(s=>esc(s.fr)).join(" · ")}</span></div>`:""}
   ${evs.length?`<details class="evd"${evs.length<=2?" open":""}><summary>Autres récompenses <em>${evs.length}</em></summary><div class="evs">${evs.map(e=>`<span class="pill ${e[0]}">${esc(e[1])}</span>`).join("")}</div></details>`:""}
@@ -3053,7 +3090,7 @@ function zoom(c,o){
    celles pas encore obtenues sont affichées mais marquées */
 function cvers(c,t){const n=save.own[c.id]||0,r=(save.rv||{})[c.id]||0,x=(save.fx||{})[c.id]||0,nn=Math.max(0,n-r-x),rk=RANK[t]||0,v=[];
   const sid=(save.cm[c.id]||[])[3]||c.id.slice(0,c.id.lastIndexOf("-")),m=byId[sid],sp=m?spec(m):{},an=sp.kind==="anniv"&&rk<3,
-    rvOk=!c.pk&&sp.kind!=="pocket"&&(sp.r||[]).some(y=>y[0]===t&&y[1]>0)&&!isBE(c);
+    rvOk=!c.pk&&sp.kind!=="pocket"&&((save.rvt||{})[sid]?save.rvt[sid].includes(t):(sp.r||[]).some(y=>y[0]===t&&y[1]>0))&&!isBE(c);
   if(!an||nn)v.push({l:rk>=3||hrId(c.id,rk)?"Holo":"Normale",n:nn,o:{}});if(rvOk||r)v.push({l:"Reverse",n:r,o:{rev:true}});if(an||x)v.push({l:"Holo",n:x,o:{fx:true,rank:Math.min(rk,2)}});
   if(!v.some(y=>y.n)&&v.length)v[0].n=n;return v}
 
@@ -3110,7 +3147,7 @@ async function collAll(){ensSave();
       <div class="xmt"><button type="button" data-m="0" class="${CF.m?"":"on"}">Mes cartes</button><button type="button" data-m="1" class="${CF.m===true?"on":""}">Avec manquantes</button><button type="button" data-m="2" class="${CF.m==="x"?"on":""}">Manquantes</button></div></div>`;
       xh.querySelectorAll(".xmt button").forEach(b=>b.onclick=()=>{const v=b.dataset.m;CF.m=v==="1"?true:v==="2"?"x":false;draw()});
       /* master set : toutes les versions (normale + reverse) */
-      const sid=sb.id;(async()=>{try{const S=await getSet(sid),pools=await scan(S);const el=$("#xms");if(!el||CF.s!==sid)return;const mi=masterInfo(sb,msCards(pools));save.mp=save.mp||{};if(mi.extra){save.mp[sid]={h:mi.have,t:mi.tot};persist()}if(!mi.extra){el.innerHTML="";return}
+      const sid=sb.id;(async()=>{try{const S=await getSet(sid),pools=await scan(S);const el=$("#xms");if(!el||CF.s!==sid)return;const mi=masterInfo(sb,msCards(pools),pools);save.mp=save.mp||{};if(mi.extra){save.mp[sid]={h:mi.have,t:mi.tot};persist()}else if(save.mp[sid]){delete save.mp[sid];persist()}if(!mi.extra&&!(mi.ok&&save.md[sid]==null)&&save.md[sid]==null){el.innerHTML="";return}
         if(mi.ok&&save.md[sid]==null){save.md[sid]=save.pb[sid]||0;save.mda[sid]=1;earn(MSB);persist()}
         el.innerHTML=save.md[sid]!=null?`<p class="cbn">👑 Master set complété en <b>${save.mda[sid]?"≈ ":""}${save.md[sid]}</b> booster${save.md[sid]>1?"s":""}</p>`
           :`<div class="prog msp"><span>Master set : ${mi.have} / ${mi.tot} versions</span><span class="pg"><i style="width:${Math.min(100,mi.have/mi.tot*100)}%"></i></span></div><p class="cbn dim">Toutes les cartes en normale et en reverse · +${MSB} ⚡ une fois complété</p>`}catch(e){}})()}else xh.innerHTML="";
