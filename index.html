@@ -2001,7 +2001,7 @@ const REVS={ex:[["C",29],["U",46],["R",11],["RH",14]],dp:[["C",30],["U",30],["R"
 /* « Priorité aux cartes manquantes » (réglage, activé par défaut) : dans une même rareté, une carte manquante pèse 8 fois plus ;
    les taux de rareté ne changent pas. Calibré par simulation : environ 3 fois moins de boosters pour finir un set principal. */
 const priOn=()=>save.prm!==false;
-function pickC(g){if(!priOn())return rnd(g);const PRI=8;let tot=0;const w=g.map(c=>{const x=save.own[c.id]?1:PRI;tot+=x;return x});let r=Math.random()*tot;for(let i=0;i<g.length;i++){r-=w[i];if(r<=0)return g[i]}return g[g.length-1]}
+function pickC(g,wf){if(!priOn()&&!wf)return rnd(g);const PRI=priOn()?8:1;let tot=0;const w=g.map(c=>{const x=(save.own[c.id]?1:PRI)*(wf?wf(c):1);tot+=x;return x});let r=Math.random()*tot;for(let i=0;i<g.length;i++){r-=w[i];if(r<=0)return g[i]}return g[g.length-1]}
 /* Structure du booster : une liste d'emplacements, chacun tire une catégorie selon des poids.
    « rv » = carte reverse ; « $xx » = lot propre à l'extension (Pikachu du 30ᵉ Anniversaire, Shiny de Destinées de Paldea…).
    Nombre de cartes : 11 (Set de Base à Neo), 9 (séries e-Card et EX), 10 ensuite ; le 30ᵉ Anniversaire n'en a que 5 (hors énergie). */
@@ -2050,6 +2050,8 @@ function tierFor(pools,t,rev){const i=LG.indexOf(t),has=k=>pools[LG[k]]&&pools[L
    double hit : chaque emplacement a sa chance, donc deux grosses cartes peuvent sortir ensemble. */
 const ULT_PACK=1/3;
 const ultraOf=pools=>{if(pools.ULTRA)return pools.ULTRA;const m=new Map();for(const k in pools){const g=pools[k];if(Array.isArray(g))g.forEach(c=>{if((RANK[c.t]||0)>=4)m.set(c.id,c)})}return pools.ULTRA=[...m.values()]};
+/* grosses cartes « dans le set » (numérotées jusqu’au total officiel, ex. 1 à 86 de Foudre Noire) : 4 fois plus de chances que les secrètes (après 86/86, galeries…) */
+const IN_W=4,inSetW=(c,m)=>m&&m.off&&!isP(m)&&/^\d+$/.test(c.localId||"")&&+c.localId<=m.off?IN_W:1;
 const isUltKey=(k,pools)=>{if(k==="-"||k==="rv")return false;if(k[0]==="$"){const g=pools[k];return Array.isArray(g)&&g.length>0&&g.every(c=>(RANK[c.t]||0)>=4)}return (RANK[k]||0)>=4};
 function specP(meta,pools){if(pools.__sp)return pools.__sp;const sp0=spec(meta);if(!sp0.s)return pools.__sp=sp0;
   /* s'il n'y a aucune grosse carte dans l'extension (Wizards…), c'est la rare holo qui joue ce rôle : même règle, 1 booster sur 3 */
@@ -2068,10 +2070,10 @@ const GOD_P=1/500;
 const godSlot=(m,pools)=>m.era==="wiz"||!(pools&&pools.UR&&pools.UR.length)?[["RH",100]]:[["UR",80],["HR",20]];
 function roll(meta,pools){
   const sp=specP(meta,pools),out=[];
-  const take=(g,t,rev)=>{if(rev){const h=g.filter(x=>!isBE(x));if(h.length)g=h}let c;for(let n=0;n<8;n++){c=pickC(g);if(!out.some(o=>o.c.id===c.id&&o.rev===!!rev))break}const tt=t||c.t;out.push({c,t:tt,rank:RANK[tt],rev:!!rev,fx:sp.kind==="anniv"&&RANK[tt]<3,si})};
+  const take=(g,t,rev,wf)=>{if(rev){const h=g.filter(x=>!isBE(x));if(h.length)g=h}let c;for(let n=0;n<8;n++){c=pickC(g,wf);if(!out.some(o=>o.c.id===c.id&&o.rev===!!rev))break}const tt=t||c.t;out.push({c,t:tt,rank:RANK[tt],rev:!!rev,fx:sp.kind==="anniv"&&RANK[tt]<3,si})};
   const add=(t,rev)=>{const k=tierFor(pools,t,rev);if(k>=0)take(pools[LG[k]],LG[k],rev)};
   const god=sp.kind==="pocket"?sp.n>=5&&Math.random()<GOD_P&&(sp.rare?sp.rare.some(x=>pools[x[0]]&&pools[x[0]].length):["IR","SIR","HR"].some(t=>pools[t]&&pools[t].length)):Math.random()<GOD_P;
-  let si=0;(god?sp.s.filter(l=>!l.some(x=>x[0]==="-")).map(()=>sp.kind==="pocket"?(sp.rare||[["IR",80],["SIR",15],["HR",5]]):(ultraOf(pools).length?[["ULT",1]]:godSlot(meta,pools))):sp.s).forEach((sl,ix)=>{si=ix;if(sp.kind==="pocket"){sl=sl.filter(x=>x[0]==="-"||x[0]==="ULT"||pools[x[0]]&&pools[x[0]].length);if(!sl.length)return}const k=W(sl);if(k==="-")return;if(k==="rv")add(W(sp.r),1);else if(k==="ULT"){const g=ultraOf(pools);if(g.length)take(g,null,0);else add("RH")}else if(k[0]==="$"){/* lot mélangé (rééditions du 30ᵉ…) : ses grosses cartes ne sortent que par la règle commune, comme toutes les autres */let g=pools[k];if(g&&g.length&&ultraOf(pools).length){const h=g.filter(c=>(RANK[c.t]||0)<4);if(h.length)g=h}if(g&&g.length)take(g,null,0);else add("RH")}else add(k)});
+  let si=0;(god?sp.s.filter(l=>!l.some(x=>x[0]==="-")).map(()=>sp.kind==="pocket"?(sp.rare||[["IR",80],["SIR",15],["HR",5]]):(ultraOf(pools).length?[["ULT",1]]:godSlot(meta,pools))):sp.s).forEach((sl,ix)=>{si=ix;if(sp.kind==="pocket"){sl=sl.filter(x=>x[0]==="-"||x[0]==="ULT"||pools[x[0]]&&pools[x[0]].length);if(!sl.length)return}const k=W(sl);if(k==="-")return;if(k==="rv")add(W(sp.r),1);else if(k==="ULT"){const g=ultraOf(pools);if(g.length)take(g,null,0,c=>inSetW(c,meta));else add("RH")}else if(k[0]==="$"){/* lot mélangé (rééditions du 30ᵉ…) : ses grosses cartes ne sortent que par la règle commune, comme toutes les autres */let g=pools[k];if(g&&g.length&&ultraOf(pools).length){const h=g.filter(c=>(RANK[c.t]||0)<4);if(h.length)g=h}if(g&&g.length)take(g,null,0);else add("RH")}else add(k)});
   /* ordre réel : communes, peu communes, reverse(s), puis la rare, puis le « hit » ; la meilleure carte est donc toujours la dernière */
   /* Écarlate & Violet / Méga-Évolution : ordre des emplacements du vrai booster — l'illustration rare (ou SIR, hyper rare) prend la place
      de la 2ᵉ reverse, puis vient la rare (rare, ex, ultra rare) en dernier */
@@ -2708,7 +2710,7 @@ function info(){
   const o=document.createElement("div");o.className="modal";
   o.innerHTML=`<div class="panel" role="dialog" aria-label="Comment ça marche"><h3>Comment ça marche</h3><ul class="how">
    <li><span class="i">1</span><span><b>1 booster = 1 énergie ⚡.</b> Tu pars avec ${ENMAX} ⚡. Elle se recharge toute seule : +1 ⚡ toutes les ${ENT/60000} minutes, même page fermée, jusqu’à ${ENMAX}.</span></li>
-   <li><span class="i">2</span><span><b>Les grosses cartes rendent de l’énergie.</b> Environ 1 booster sur 3 contient une grosse carte (ex, EX, GX, V, full art, illustrations, dorées…). Elles ont toutes la même chance de sortir et chacune rapporte ${ULT_EN} ⚡. Dans les anciennes extensions qui n’en ont pas, c’est la rare holo qui compte.</span></li>
+   <li><span class="i">2</span><span><b>Les grosses cartes rendent de l’énergie.</b> Environ 1 booster sur 3 contient une grosse carte (ex, EX, GX, V, full art, illustrations, dorées…). Celles du set (numérotées jusqu’au total, par exemple 1 à 86/86) sortent 4 fois plus souvent que les secrètes (après 86/86). Chacune rapporte ${ULT_EN} ⚡. Dans les anciennes extensions qui n’en ont pas, c’est la rare holo qui compte.</span></li>
    <li><span class="i">3</span><span><b>God Pack.</b> Environ 1 booster sur 500 ne contient que des grosses cartes.</span></li>
    <li><span class="i">4</span><span><b>Choisis tes extensions.</b> Dans chaque série, tu choisis l’extension par laquelle commencer. Complète son set principal (les cartes numérotées classiques, sans les grosses cartes) pour en choisir une nouvelle.</span></li>
    <li><span class="i">5</span><span><b>Priorité aux cartes manquantes.</b> Activée par défaut (Réglages) : les cartes qui te manquent sortent plus souvent que celles que tu as déjà.</span></li>
@@ -2857,7 +2859,7 @@ async function openSet(id,bid){
          ${u.length?`<li><span>Grosse carte (n’importe laquelle des ${u.length} : ex, EX, GX, V, full art, illustrations, dorées…)</span><span class="rx">${big?one(1/big):"—"}</span><b>⚡ ${ULT_EN}</b></li>`:""}
          ${!u.length&&rh?`<li><span>Rare holo</span><span class="rx">${one(1/rh)}</span><b>⚡ ${ULT_EN}</b></li>`:""}
          <li><span>✨ God Pack (que des ${u.length?"grosses cartes":"rares holo"})</span><span class="rx">1 booster sur 500</span><b>—</b></li></ul>
-       <p class="rtn">Toutes les grosses cartes ont exactement la même chance de sortir.${u.length&&spec(meta).kind==="modern"?" Double hit possible : deux grosses cartes dans le même booster.":""} Avec la priorité aux cartes manquantes (réglages), celles que tu n’as pas sortent bien plus souvent.</p></div>`})()}
+       <p class="rtn">${(()=>{const ni=u.filter(c=>inSetW(c,meta)>1).length;return ni&&ni<u.length?"Les grosses cartes du set (numérotées jusqu’à "+meta.off+"/"+meta.off+") sortent 4 fois plus souvent que les secrètes.":"Toutes les grosses cartes ont exactement la même chance de sortir."})()}${u.length&&spec(meta).kind==="modern"?" Double hit possible : deux grosses cartes dans le même booster.":""} Avec la priorité aux cartes manquantes (réglages), celles que tu n’as pas sortent bien plus souvent.</p></div>`})()}
      ${enN?`<p class="dn">${enN>S.cards.length/2?"Version française sans illustrations dans TCGdex : les images sont en anglais.":`${enN} carte${enN>1?"s":""} avec une illustration en anglais (version française indisponible).`}</p>`:""}
      <div class="row"><button class="btn sm" id="mine">Voir mes cartes</button></div>
      <button class="btn pri" id="x">Fermer</button></div>`;
