@@ -1781,6 +1781,7 @@ save.sd=save.sd||{};save.sda=save.sda||{};save.md=save.md||{};save.mda=save.mda|
 for(const k in save.ms||{})if(save.ms[k]>=4&&save.sd[k]==null){save.sd[k]=(save.pb||{})[k]||0;save.sda[k]=1}
 if(save.en==null){save.en=ENMAX;save.enT=Date.now();delete save.ec;delete save.fx;save.xp=Math.max(save.xp||0,save.packs*14+Object.keys(save.own).length*3)}
 const persist=()=>{if(window.__noSave)return;try{localStorage.setItem("pkb8",JSON.stringify(save))}catch(e){}};
+/* cartes « 92a » (rééditions de Dresseurs…) notées à tort « ultra rare » par une ancienne version : on corrige le classeur */try{const FX={"ecard2-50a":"U","ecard2-74a":"C","ecard2-95a":"C","ecard2-103a":"C","xya-92a":"U","xya-107a":"U","xy2-88a":"U","xy6-92a":"U","xy7-75a":"U","xy8-146a":"C","xy9-98a":"U","xy9-107a":"U","g1-73a":"U","xy10-111a":"U"};let ch=0;for(const k in FX){const e=save.cm&&save.cm[k];if(e&&e[2]!==FX[k]){e[2]=FX[k];ch=1}}if(ch)persist()}catch(e){}
 /* « Économiser les données » retiré : il coupait les effets Pokéos (holo + relief) */if(save.lite){delete save.lite;persist()}
 
 /* ---------- Énergie ⚡ ---------- */
@@ -2362,7 +2363,7 @@ async function rarmap(S,prog){
 /* rareté d’une carte : TCGdex, sinon celle de Pokéos ; les cartes de galerie « Rare » sont toutes holo */
 const rsOf=(c,m)=>{let r=m[c.id]||(c.xt&&TX[c.xt])||"Common";if(c.sub&&/^rare$/i.test(r))r="Rare Holo";/* EX, GX, V… : ultra rares partout (booster, classeur, master set), jamais en reverse */const nm=(c.name||"").trim();if(/^(rare|rare holo|holo rare)$/i.test(r)&&(/[\s-](EX|GX|V|VMAX|VSTAR|V-UNION|BREAK)(\s+δ)?$/.test(nm)||/\sex(\s+δ)?$/.test(nm)||/☆/.test(nm)||/-SL\d+$/.test(c.id||"")))r="Ultra Rare";return r};
 async function scan(S,prog){
-  if(S.pk){const pools={};S.cards.forEach(c=>{c.t=PRT[c.ri];const cd=c.id.slice(0,c.id.lastIndexOf("-")),bb=PBB[cd]&&PBB[cd].includes(+c.id.slice(c.id.lastIndexOf("-")+1));[c.t,"$"+c.rs,"$#"+(bb?"baby":PTI[c.ri])].forEach(k=>(pools[k]=pools[k]||[]).push(c))});try{setRq(S)}catch(e){}prog&&prog(1);return pools}
+  if(S.pk){const pools={};S.cards.forEach(c=>{c.t=PRT[c.ri];const cd=c.id.slice(0,c.id.lastIndexOf("-")),bb=PBB[cd]&&PBB[cd].includes(+c.id.slice(c.id.lastIndexOf("-")+1));[c.t,"$"+c.rs,"$#"+(bb?"baby":PTI[c.ri])].forEach(k=>(pools[k]=pools[k]||[]).push(c))});try{setRq(S)}catch(e){}/* le classeur garde la rareté notée au moment du tirage : on la remet à jour si elle a changé */try{let ch=0;S.cards.forEach(c=>{const e=save.cm&&save.cm[c.id];if(e&&c.t&&e[2]!==c.t){e[2]=c.t;ch=1}});if(ch)persist()}catch(e){}prog&&prog(1);return pools}
   const m=await rarmap(S,prog),pools={};
   /* cartes « 75a », « 99a »… : versions alternatives full art (ex. Mystimaniac 75a/98 d'Origines Antiques) → ultra rares, pas des peu communes */
   const nums=new Set(S.cards.map(c=>c.localId)),mm=byId[S.id]||{},OF=mm.off&&mm.off<mm.tot&&["wiz","ex","dp"].includes(mm.era)?mm.off:0;
