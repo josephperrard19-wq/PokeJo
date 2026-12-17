@@ -1784,6 +1784,7 @@ for(const k in save.ms||{})if(save.ms[k]>=4&&save.sd[k]==null){save.sd[k]=(save.
 if(save.en==null){save.en=ENMAX;save.enT=Date.now();delete save.ec;delete save.fx;save.xp=Math.max(save.xp||0,save.packs*14+Object.keys(save.own).length*3)}
 const persist=()=>{if(window.__noSave)return;try{localStorage.setItem("pkb8",JSON.stringify(save))}catch(e){}};
 /* cartes « 92a » (rééditions de Dresseurs…) notées à tort « ultra rare » par une ancienne version : on corrige le classeur */try{const FX={"ecard2-50a":"U","ecard2-74a":"C","ecard2-95a":"C","ecard2-103a":"C","xya-92a":"U","xya-107a":"U","xy2-88a":"U","xy6-92a":"U","xy7-75a":"U","xy8-146a":"C","xy9-98a":"U","xy9-107a":"U","g1-73a":"U","xy10-111a":"U"};let ch=0;for(const k in FX){const e=save.cm&&save.cm[k];if(e&&e[2]!==FX[k]){e[2]=FX[k];ch=1}}if(ch)persist()}catch(e){}
+/* nouvelle règle du set principal (toutes les cartes numérotées) : on recalcule */if((save.rqm||0)<2){delete save.rq;save.rqm=2;save.rqv=(save.rqv||0)+1;persist()}
 /* « Économiser les données » retiré : il coupait les effets Pokéos (holo + relief) */if(save.lite){delete save.lite;persist()}
 
 /* ---------- Énergie ⚡ ---------- */
@@ -2051,7 +2052,7 @@ function tierFor(pools,t,rev){const i=LG.indexOf(t),has=k=>pools[LG[k]]&&pools[L
 const ULT_PACK=1/3;
 const ultraOf=pools=>{if(pools.ULTRA)return pools.ULTRA;const m=new Map();for(const k in pools){const g=pools[k];if(Array.isArray(g))g.forEach(c=>{if((RANK[c.t]||0)>=4)m.set(c.id,c)})}return pools.ULTRA=[...m.values()]};
 /* grosses cartes « dans le set » (numérotées jusqu’au total officiel, ex. 1 à 86 de Foudre Noire) : 4 fois plus de chances que les secrètes (après 86/86, galeries…) */
-const IN_W=4,inSetW=(c,m)=>m&&m.off&&!isP(m)&&/^\d+$/.test(c.localId||"")&&+c.localId<=m.off?IN_W:1;
+const IN_W=4,inSetW=(c,m)=>!m?1:isP(m)?((RANK[c.t]||0)<=4?IN_W:1):m.off&&/^\d+$/.test(c.localId||"")&&+c.localId<=m.off?IN_W:1;
 const isUltKey=(k,pools)=>{if(k==="-"||k==="rv")return false;if(k[0]==="$"){const g=pools[k];return Array.isArray(g)&&g.length>0&&g.every(c=>(RANK[c.t]||0)>=4)}return (RANK[k]||0)>=4};
 function specP(meta,pools){if(pools.__sp)return pools.__sp;const sp0=spec(meta);if(!sp0.s)return pools.__sp=sp0;
   /* s'il n'y a aucune grosse carte dans l'extension (Wizards…), c'est la rare holo qui joue ce rôle : même règle, 1 booster sur 3 */
@@ -2100,7 +2101,8 @@ const baseN=s=>s.off&&s.off<s.tot?s.off:(s.tot||1),rqL=s=>((save.rq||{})[s.id])|
 const offN=s=>Math.max(1,baseN(s)-rqL(s).length);
 let OFm=null,OFk=null,OFr=0;const ownOff=id=>{const s=byId[id];if(!s)return own(id);const o=OC();if(OFk!==o||OFr!==(save.rqv||0)){OFk=o;OFr=save.rqv||0;OFm={};const X={};
   for(const k in save.own){const i=k.lastIndexOf("-"),sid=k.slice(0,i),n=k.slice(i+1),m=byId[sid];if(!m||!/^\d+$/.test(n))continue;const v=+n;if(v<1||v>baseN(m))continue;const x=X[sid]||(X[sid]=new Set(rqL(m)));if(!x.has(v))OFm[sid]=(OFm[sid]||0)+1}}return OFm[id]||0};
-function setRq(S){const m=byId[S.id];if(!m)return;const B=baseN(m),ex=S.cards.filter(c=>/^\d+$/.test(c.localId||"")&&+c.localId>=1&&+c.localId<=B&&!/^(C|U|R|RH)$/.test(c.t||"")).map(c=>+c.localId).sort((a,b)=>a-b);
+/* set principal = TOUTES les cartes numérotées de 1 au total officiel (ex. 1 à 159), grosses cartes comprises ; on n’écarte que les numéros absents de la base de cartes (introuvables) */
+function setRq(S){const m=byId[S.id];if(!m)return;const B=baseN(m),has=new Set(S.cards.filter(c=>/^\d+$/.test(c.localId||"")).map(c=>+c.localId)),ex=[];for(let v=1;v<=B;v++)if(!has.has(v))ex.push(v);/* TCG Pocket : le total officiel ne compte que les cartes ◆ à ◆◆◆◆ ; les ☆, chromatiques et couronnes sont les secrètes */if(isP(m))S.cards.forEach(c=>{if(/^\d+$/.test(c.localId||"")&&(RANK[c.t]||0)>4&&+c.localId<=B)ex.push(+c.localId)});ex.sort((a,b)=>a-b);
   save.rq=save.rq||{};if(!save.rq[S.id]||JSON.stringify(save.rq[S.id])!==JSON.stringify(ex)){save.rq[S.id]=ex;save.rqv=(save.rqv||0)+1;persist()}}
 const setDone=s=>ownOff(s.id)>=offN(s);
 const eraL=s=>sets.filter(x=>x.era===s.era);
@@ -2710,7 +2712,7 @@ function info(){
    <li><span class="i">1</span><span><b>1 booster = 1 énergie ⚡.</b> Tu pars avec ${ENMAX} ⚡. Elle se recharge toute seule : +1 ⚡ toutes les ${ENT/60000} minutes, même page fermée, jusqu’à ${ENMAX}.</span></li>
    <li><span class="i">2</span><span><b>Les grosses cartes rendent de l’énergie.</b> Environ 1 booster sur 3 contient une grosse carte (ex, EX, GX, V, full art, illustrations, dorées…). Celles du set (numérotées jusqu’au total, par exemple 1 à 86/86) sortent 4 fois plus souvent que les secrètes (après 86/86). Chacune rapporte ${ULT_EN} ⚡. Dans les anciennes extensions qui n’en ont pas, c’est la rare holo qui compte.</span></li>
    <li><span class="i">3</span><span><b>God Pack.</b> Environ 1 booster sur 500 ne contient que des grosses cartes.</span></li>
-   <li><span class="i">4</span><span><b>Choisis tes extensions.</b> Dans chaque série, tu choisis l’extension par laquelle commencer. Complète son set principal (les cartes numérotées classiques, sans les grosses cartes) pour en choisir une nouvelle.</span></li>
+   <li><span class="i">4</span><span><b>Choisis tes extensions.</b> Dans chaque série, tu choisis l’extension par laquelle commencer. Complète son set principal pour en choisir une nouvelle : toutes les cartes numérotées jusqu’au total de l’extension (par exemple 1 à 159 sur 159), grosses cartes comprises. Les cartes secrètes, numérotées après, ne comptent pas.</span></li>
    <li><span class="i">5</span><span><b>Priorité aux cartes manquantes.</b> Activée par défaut (Réglages) : les cartes qui te manquent sortent plus souvent que celles que tu as déjà.</span></li>
    <li><span class="i">6</span><span><b>Duels.</b> Chaque victoire rapporte des ⚡, d’autant plus que ta série de victoires est longue (jusqu’à 10 ⚡).</span></li>
    <li><span class="i">7</span><span><b>Sans énergie, entraîne-toi.</b> Cartes et XP ne sont pas enregistrés, mais chaque booster charge une jauge : ${TRN} points = 1 ⚡.</span></li>
