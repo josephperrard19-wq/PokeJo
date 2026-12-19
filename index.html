@@ -2328,7 +2328,7 @@ const pkFx=(c,o,old)=>{const f=FLM[c.id];if(f==null||o.miss)return old;if(o.rev)
 async function getSet(id){if(cache[id])return cache[id];if(byId[id]&&byId[id].pk)return pkSet(byId[id]);
   /* cartes de Pokéos : numéro, nom français, nom anglais, rareté, variantes (1 normale, 2 holo, 4 reverse), type, PV */
   const P=typeof PKO!=="undefined"&&PKO[id];
-  if(P){const S={id,name:P.en,pko:1,cards:P.k.split("~").map(r=>{const[l,fr,en,rs,fl,ty,hp]=r.split("|");const c={id:`${id}-${l}`,localId:l,name:en||fr,fr,prs:PKORS[+rs],fl:+fl,ty:ty||"",hp:+hp||0};FLM[c.id]=c.fl;if(id==="30th"&&/c$/i.test(l))c.xt="UR";if(/^[A-Z]+\d+$/.test(l)&&!/^\d/.test(l))c.sub=1;return c})};return cache[id]=S}
+  if(P){const S={id,name:P.en,pko:1,cards:P.k.split("~").map(r=>{const[l,fr,en,rs,fl,ty,hp]=r.split("|");const c={id:`${id}-${l}`,localId:l,name:en||fr,fr,prs:PKORS[+rs],fl:+fl,ty:ty||"",hp:+hp||0};FLM[c.id]=c.fl;/* 30ᵉ Anniversaire : les rééditions « c » (cartes classiques) sont des grosses cartes */if(id==="30th"&&/c$/i.test(l)){c.xt="UR";c.prs="Ultra Rare"}if(/^[A-Z]+\d+$/.test(l)&&!/^\d/.test(l))c.sub=1;return c})};return cache[id]=S}
   const m=byId[id],[en,fr]=await Promise.all([j(EN+"/sets/"+id).catch(()=>null),m&&m.hasFr===false?null:j(FR+"/sets/"+id).catch(()=>null)]);
   if(!en&&!fr)throw 0;let S;
   if(fr&&fr.cards&&fr.cards.length){const em={};((en&&en.cards)||[]).forEach(c=>em[c.id]=c);
